@@ -34,7 +34,7 @@ window.GARY_WORKS = [
     id: 'phuket-skyline',
     title: '普吉岛天际线沙盘 · 利润版',
     subtitle: 'Phuket island. Terrain, beaches and hotels.',
-    description: '真实地形的 3D 普吉岛，834 家表内酒店（地图上 651 家）：P1–P4 分级、房价及利润（2024 全年、2026 年 1–8 月），附海滩、机场和码头距离。',
+    description: '真实地形的 3D 普吉岛，834 家表内酒店（地图上 651 家）：P1–P4 分级、房价及利润（2024 全年、2026 年 1–8 月），附海滩、机场和码头距离。每家酒店都能一键切到 Google 实景 3D，看真实的楼、泳池和海滩。',
     categories: ['interactive'],
     label: '交互工具',
     type: '交互',
@@ -42,6 +42,6 @@ window.GARY_WORKS = [
     dateLabel: '2026.11.07',
     cover: 'library/previews/phuket-skyline.jpg',
     url: 'phuket/',
-    keywords: '普吉 普吉岛 地图 地形 沙盘 海滩 芭东 卡伦 卡塔 利润 2024 2026 P1 P2 P3 P4 房价 酒店经营 Phuket Patong Karon Kata skyline map profit',
+    keywords: '普吉 普吉岛 地图 地形 沙盘 实景 3D 谷歌 Google 3D 海滩 芭东 卡伦 卡塔 利润 2024 2026 P1 P2 P3 P4 房价 酒店经营 Phuket Patong Karon Kata skyline map profit',
   },
 ];
