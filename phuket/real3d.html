@@ -352,7 +352,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 const fmt = n => n == null ? '—' : Math.round(n).toLocaleString('en-US');
 const money = v => v == null ? '<small style="margin:0">表内无数据</small>' : (v < 0 ? '−¥' : '¥') + fmt(Math.abs(v));
 const fdist = m => m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
-const shortCN = s => (s || '').replace(/[（(].*?[)）]/g, '').replace(/-.*$/, '').replace(/^(普吉岛|普吉)/, '').replace(/(度假村|度假酒店|大酒店|酒店)$/, '').trim().slice(0, 10);
+const shortCN = s => (s || '').replace(/[（(].*?[)）]/g, '').replace(/-.*$/, '').replace(/^(普吉岛|普吉|曼谷)/, '').replace(/(度假村|度假酒店|大酒店|酒店)$/, '').trim().slice(0, 10);
 const shortEN = s => (s || '').replace(/\(.*?\)/g, '').replace(/\b(hotel|resort|phuket|the|and|spa|sha|plus|extra)\b/ig, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 3).join(' ');
 const TIER = {hi: '房价 ¥1000+', mid: '房价 ¥500–1000', lo: '房价 ¥500 以下'};
 const COLOR = {hi: '#D2283F', mid: '#16788A', lo: '#5B6B7C'};
@@ -422,7 +422,7 @@ async function initMap() {
   openFromURL(true);
 }
 function startCamera() {
-  return {center: {lat: 7.955, lng: 98.318, altitude: 0}, range: 52000, tilt: 40, heading: 8};
+  return {"center": {"lat": 7.955, "lng": 98.318, "altitude": 0}, "range": 52000, "tilt": 40, "heading": 8};
 }
 function pinFor(h, sel) {
   const big = h.pr === 'P1' || h.pr === 'P2';
@@ -449,9 +449,11 @@ function makeMarker(h) {
 }
 function setPin(h, sel) {
   if (!h._m || !G) return;
-  h._m.replaceChildren(pinFor(h, sel));
-  h._m.zIndex = sel ? 9999 : prio(h);
-  h._m.collisionBehavior = sel || h.pr === 'P1' || h.pr === 'P2' ? 'REQUIRED' : 'OPTIONAL_AND_HIDES_LOWER_PRIORITY';
+  try {
+    h._m.replaceChildren(pinFor(h, sel));
+    h._m.zIndex = sel ? 9999 : prio(h);
+    h._m.collisionBehavior = sel || h.pr === 'P1' || h.pr === 'P2' ? 'REQUIRED' : 'OPTIONAL_AND_HIDES_LOWER_PRIORITY';
+  } catch (e) { /* map unavailable */ }
 }
 // names next to the pins only when the camera is close, otherwise the whole island turns into text
 function syncLabels() {
@@ -459,7 +461,7 @@ function syncLabels() {
   const near = (map.range || 1e9) < 9000;
   if (near === S.near && !syncLabels.force) return;
   S.near = near; syncLabels.force = false;
-  for (const h of D.hotels) if (h._m) h._m.label = S.labels && (near || h === S.sel) ? labelFor(h) : '';
+  try { for (const h of D.hotels) if (h._m) h._m.label = S.labels && (near || h === S.sel) ? labelFor(h) : ''; } catch (e) { /* map unavailable */ }
 }
 function applyFilters(first) {
   let n = 0;
@@ -467,7 +469,7 @@ function applyFilters(first) {
     const on = hotelOn(h) || h === S.sel;
     if (on) n++;
     if (!h._m || on === h._on) continue;
-    if (on) map.append(h._m); else h._m.remove();
+    try { if (on) map.append(h._m); else h._m.remove(); } catch (e) { /* map unavailable */ }
     h._on = on;
   }
   syncChips();
@@ -586,26 +588,29 @@ function closeCard() {
   $('#main').classList.remove('open');
   selectHotel(null);
 }
+// the map can fail on its own (no connection to Google, a refused key); the card and list must still work then
+const onMap = fn => { try { fn(); } catch (e) { /* map unavailable: keep the rest of the page working */ } };
 function selectHotel(h, fly) {
   const prev = S.sel;
   S.sel = h;
-  if (prev && prev !== h) { setPin(prev, false); if (prev._m) prev._m.label = S.labels && S.near ? labelFor(prev) : ''; }
-  if (!h) { if (popover) popover.open = false; applyFilters(); setURL(null); return; }
-  if (!hotelOn(h)) applyFilters();
-  setPin(h, true);
-  if (h._m) h._m.label = S.labels ? labelFor(h) : '';
-  if (popover && h._m) {
-    popover.replaceChildren();
-    const box = document.createElement('div');
-    box.style.cssText = 'font:600 13px/1.35 var(--f-ui);color:#15202A;max-width:220px';
-    box.textContent = (h.cn || h.en) + (h.price ? ` · ¥${fmt(h.price)}` : '');
-    popover.append(box);
-    popover.positionAnchor = h._m;
-    popover.open = true;
-  }
-  openCard(hotelCard(h));
-  setURL(h);
-  if (fly) flyHotel(h);
+  if (h) { openCard(hotelCard(h)); setURL(h); }
+  onMap(() => { if (prev && prev !== h) { setPin(prev, false); if (prev._m) prev._m.label = S.labels && S.near ? labelFor(prev) : ''; } });
+  if (!h) { onMap(() => { if (popover) popover.open = false; applyFilters(); }); setURL(null); return; }
+  onMap(() => {
+    if (!hotelOn(h)) applyFilters();
+    setPin(h, true);
+    if (h._m) h._m.label = S.labels ? labelFor(h) : '';
+    if (popover && h._m) {
+      popover.replaceChildren();
+      const box = document.createElement('div');
+      box.style.cssText = 'font:600 13px/1.35 var(--f-ui);color:#15202A;max-width:220px';
+      box.textContent = (h.cn || h.en) + (h.price ? ` · ¥${fmt(h.price)}` : '');
+      popover.append(box);
+      popover.positionAnchor = h._m;
+      popover.open = true;
+    }
+  });
+  if (fly) onMap(() => flyHotel(h));
 }
 function setURL(h) {
   try {
@@ -633,7 +638,7 @@ function buildAreas() {
     b.onclick = fn;
     nav.appendChild(b);
   };
-  add('all', '全岛', null, () => { markArea('all'); flyIsland(); S.from = null; if (!S.scope) closeCard(); });
+  add('all', '全岛', null, () => { markArea('all'); onMap(flyIsland); S.from = null; if (!S.scope) closeCard(); });
   for (const a of D.areas) if (a.n) add(a.k, a.zh, a.n, () => pickArea(a));
 }
 function markArea(k) { document.querySelectorAll('#areas button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k))); }
@@ -641,7 +646,7 @@ function pickArea(a) {
   markArea(a.k); S.from = a.k;
   if (S.sel) { setPin(S.sel, false); S.sel = null; if (popover) popover.open = false; }
   openCard(areaCard(a));
-  flyArea(a);
+  onMap(() => flyArea(a));
 }
 function chipGroup(title, items, key, cls) {
   return `<div><h4>${title}</h4><div class="chips">${items.map(([v, label, c, n]) =>
@@ -694,7 +699,7 @@ function setScope(q, quiet) {
   pill.querySelector('span').innerHTML = `只看 <b>${esc(scopeLabel(S.scope))}</b> · 地图上 ${on.length} 家`;
   pill.hidden = false;
   openCard(scopeCard(S.scope));
-  if (on.length) flyFit(on);
+  if (on.length) onMap(() => flyFit(on));
   else say(`${scopeLabel(S.scope)}的酒店都还没定位，地图上暂时没有`);
 }
 
@@ -838,7 +843,7 @@ document.addEventListener('click', e => {
   const hb = t.closest('[data-hotel]');
   if (hb && !hb.disabled) { selectHotel(D.hotels[+hb.dataset.hotel], true); return; }
   const ac = t.closest('[data-act]');
-  if (ac && S.sel) { ({close: () => flyHotel(S.sel, true), orbit: () => orbit(S.sel), top: () => topDown(S.sel), fly: () => flyHotel(S.sel)})[ac.dataset.act](); return; }
+  if (ac && S.sel) { const go = ({close: () => flyHotel(S.sel, true), orbit: () => orbit(S.sel), top: () => topDown(S.sel), fly: () => flyHotel(S.sel)})[ac.dataset.act]; if (go) onMap(go); return; }
   if (t.closest('[data-scope-clear]')) { setScope(null); return; }
   if (t.closest('[data-scope-list]') && S.scope) { if (S.sel) { setPin(S.sel, false); S.sel = null; if (popover) popover.open = false; } openCard(scopeCard(S.scope)); return; }
   const al = t.closest('[data-area-list]');

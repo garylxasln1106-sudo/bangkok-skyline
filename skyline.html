@@ -241,6 +241,8 @@ body.photo .rail{display:none}
   .scope{top:8px}
 }
 /* search:end */
+.links a.r3d{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:600}
+.r3d-top{white-space:nowrap;text-decoration:none;font-size:13px;font-weight:600;border-radius:999px;padding:6px 12px;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent)}
 </style>
 
 <div class="app">
@@ -255,6 +257,7 @@ body.photo .rail{display:none}
       <button data-view="ne" aria-pressed="false">东北 · 伦披尼</button>
       <button data-view="s" aria-pressed="false">南 · 绿肺</button>
     </nav>
+    <a class="r3d-top" href="bangkok/real3d.html" target="_blank" rel="noopener" title="Google 实景 3D：真实的楼、街道和河流">实景 3D ↗</a>
   </header>
   <main class="wrap" id="wrap">
     <div class="stage" id="stage">
@@ -530,6 +533,8 @@ const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fmt = n => n == null ? '—' : Math.round(n).toLocaleString('en-US');
 const money = v => v == null ? '<small style="margin:0">表内无数据</small>' : (v < 0 ? '−¥' : '¥') + fmt(Math.abs(v));
+const REAL3D = 'bangkok/real3d.html';
+const real3dFor = h => REAL3D + '?' + (h.hid ? 'h=' + h.hid : 'n=' + encodeURIComponent(h.en || h.cn || ''));
 const fdist = m => m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
 const shortCN = s => (s || '').replace(/[（(].*?[)）]/g, '').replace(/-.*$/, '').replace(/^曼谷/, '').replace(/酒店$|大酒店$/, '').trim().slice(0, 12) || s;
 
@@ -903,6 +908,7 @@ function hotelCard(h) {
     ${aroundSection(h)}
     ${viewSection(h, h.h)}
     <div class="links">
+      <a class="r3d" href="${real3dFor(h)}" target="_blank" rel="noopener">看实景 3D</a>
       <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.en + ' Bangkok')}" target="_blank" rel="noopener">Google 地图</a>
     </div>
     <p class="src">${h.hid ? `表内 Hotel ID ${esc(h.hid)}。` : ''}房价取自全量表 Starting rate / night (CNY)，利润取自 2024 full-year profit 与 2026 Jan–Aug profit (CNY)，点评分和点评数取自表内携程数据。坐标来自 OpenStreetMap 名称比对，标"待核实"的请在 Google 地图确认。</p>`;
@@ -1611,6 +1617,11 @@ Promise.resolve(window.CITY).then(data => {
   buildFilters();
   buildPins();
   initSearch();
+  try {   // opened from the 3D page: ?h=<Hotel ID> or ?n=<name>
+    const u = new URLSearchParams(location.search), id = u.get('h'), n = u.get('n');
+    const h0 = id ? D.hotels.find(h => String(h.hid) === id) : n ? D.hotels.find(h => h.en === n || h.cn === n) : null;
+    if (h0) setTimeout(() => selectHotel(h0, true), 400);
+  } catch (e) {}
   new ResizeObserver(() => { layout(); if (mode === 'photo') applyPhotoCam(); }).observe(wrap);
   layout();
   $('#loading').hidden = true;

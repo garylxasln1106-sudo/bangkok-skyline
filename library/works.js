@@ -20,7 +20,7 @@ window.GARY_WORKS = [
     id: 'bangkok-skyline',
     title: '曼谷天际线沙盘 · 利润版',
     subtitle: 'Bangkok hotels. Location meets performance.',
-    description: '点击酒店查看 P1–P4 分级、房价及利润：2024 全年、2026 年 1–8 月。原版未包含 2025 年。',
+    description: '点击酒店查看 P1–P4 分级、房价及利润：2024 全年、2026 年 1–8 月。原版未包含 2025 年。每家酒店都能一键切到 Google 实景 3D。',
     categories: ['interactive'],
     label: '交互工具',
     type: '交互',
