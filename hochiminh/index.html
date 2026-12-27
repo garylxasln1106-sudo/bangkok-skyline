@@ -1,0 +1,1369 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>胡志明市天际线沙盘</title>
+<meta name="description" content="胡志明市 3D 沙盘：真实地形、真实颜色的立体地图，可以看第一郡、阮惠大街、地标塔 81、草田、守添、堤岸和富美兴，搜索或用语音找景点、商场和地铁站，点楼看名称和高度">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap'; document.head.appendChild(l); }</script>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<style>
+/* Layout: one-screen app. Top bar = name + 视角切换; the 3D stage fills the rest; filters float on the left,
+   the detail card slides in on the right (bottom sheet on phones). Price tier is the loudest color on screen. */
+:root{
+  --bg:#ECEFF1; --panel:#FFFFFF; --panel-2:#F3F5F6; --ink:#15202A; --muted:#5A6874; --line:#D5DCE1;
+  --accent:#FFC21A; --accent-ink:#1E1600;
+  --hi:#D2283F; --mid:#16788A; --lo:#64748B; --mall:#D88400; --sight:#2C9A5A; --transit:#3B5BC6; --office:#5B21B6; --night:#C026D3; --area:#475569;
+  --sky-top:#BFD1DF; --sky-bot:#EDEBE6; --ground:#E3E0D9; --clay:#F7F5F1; --water:#94C0CE; --park:#B6D29F; --road:#D3CDC0; --rail:#55A563;
+  --sand:#EADFC0; --land-lo:#D3DDBD; --land-mid:#A6BD8A; --land-hi:#6C8A5A; --runway:#8B8F96; --beach:#0E8F9C; --view:#7C3AED;
+  --f-ui:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-num:"Barlow Condensed","DIN Alternate","Arial Narrow",sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1218; --panel:#151E27; --panel-2:#1B2631; --ink:#E5ECF2; --muted:#94A3B1; --line:#283541;
+    --accent:#FFC21A; --accent-ink:#1E1600;
+    --hi:#FF4E62; --mid:#3DB6CC; --lo:#9AA8BA; --mall:#FFA62B; --sight:#4CC27E; --transit:#7C9CFF; --office:#A78BFA; --night:#E879F9; --area:#A3B1C2;
+    --sky-top:#08101C; --sky-bot:#1F2C42; --ground:#111922; --clay:#3B4756; --water:#1B4156; --park:#1E3828; --road:#2A3543; --rail:#4D9C5B;
+    --sand:#5A5340; --land-lo:#2D3B2C; --land-mid:#26412D; --land-hi:#1B3423; --runway:#3D4652; --beach:#3CC8D4; --view:#A78BFA;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1218; --panel:#151E27; --panel-2:#1B2631; --ink:#E5ECF2; --muted:#94A3B1; --line:#283541;
+  --accent:#FFC21A; --accent-ink:#1E1600;
+  --hi:#FF4E62; --mid:#3DB6CC; --lo:#9AA8BA; --mall:#FFA62B; --sight:#4CC27E; --transit:#7C9CFF; --office:#A78BFA; --night:#E879F9; --area:#A3B1C2;
+  --sky-top:#08101C; --sky-bot:#1F2C42; --ground:#111922; --clay:#3B4756; --water:#1B4156; --park:#1E3828; --road:#2A3543; --rail:#4D9C5B;
+  --sand:#5A5340; --land-lo:#2D3B2C; --land-mid:#26412D; --land-hi:#1B3423; --runway:#3D4652; --beach:#3CC8D4; --view:#A78BFA;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);overflow:hidden}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{height:100%;display:flex;flex-direction:column}
+
+/* top bar */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:10px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:var(--panel);border-bottom:1px solid var(--line);position:relative;z-index:5}
+.brand{display:flex;flex-direction:column;min-width:0}
+.chip.wide{border-radius:8px}
+.brand b{font-size:17px;letter-spacing:.02em;text-wrap:balance}
+.brand span{font-family:var(--f-num);font-size:13px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.views{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none;align-items:center}
+.views::-webkit-scrollbar{display:none}
+.views .lbl{font-size:11px;color:var(--muted);letter-spacing:.08em;white-space:nowrap;padding-left:6px}
+.views button{white-space:nowrap;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.views button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+/* stage */
+.wrap{position:relative;flex:1;min-height:0;overflow:hidden;background:linear-gradient(var(--sky-top),var(--sky-bot) 58%,var(--sky-bot))}
+.stage{position:absolute;left:0;top:0;overflow:hidden;z-index:1}
+#gl{display:block;width:100%;height:100%;touch-action:none}
+#photo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .25s}
+.pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+
+/* pins: a stem from the roof, a bubble on top */
+.pin{position:absolute;left:0;top:0;pointer-events:auto;border:0;background:none;padding:0;margin:0;cursor:pointer;--c:var(--muted)}
+.pin[hidden]{display:none}
+.pin::before{content:"";position:absolute;left:-1px;bottom:3px;width:2px;height:15px;background:var(--c);opacity:.9}
+.pin::after{content:"";position:absolute;left:-4px;bottom:-1px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--panel)}
+.pin .b{position:absolute;bottom:17px;left:0;transform:translateX(-50%);transform-origin:50% 100%;display:flex;align-items:center;gap:5px;
+  white-space:nowrap;padding:2px 9px 2px 3px;border-radius:999px;font-size:12px;font-weight:600;line-height:18px;
+  background:var(--panel);color:var(--ink);border:1.5px solid var(--c);box-shadow:0 3px 10px rgba(10,20,30,.22)}
+.pin .b i{font-style:normal;font-family:var(--f-num);font-weight:700;min-width:20px;height:18px;border-radius:9px;padding:0 4px;
+  background:var(--c);color:#fff;display:grid;place-items:center;font-size:12px;letter-spacing:.02em}
+.pin.hi{--c:var(--hi)} .pin.hi .b{background:var(--hi);color:#fff} .pin.hi .b i{background:#fff;color:var(--hi)}
+.pin.mid{--c:var(--mid)} .pin.lo{--c:var(--lo)} .pin.lo .b{border-style:dashed}
+.pin.mall{--c:var(--mall)} .pin.sight{--c:var(--sight)} .pin.transit{--c:var(--transit)}
+.pin.transit .b{font-size:11px;padding-right:7px}
+.pin.here{--c:var(--accent)} .pin.here .b{background:var(--accent);color:var(--accent-ink);border-color:var(--accent-ink)} .pin.here .b i{background:var(--accent-ink);color:var(--accent)}
+.pin.tmp{--c:var(--ink)}
+.pin.office{--c:var(--office)} .pin.office .b{background:var(--office);color:#fff;font-size:13px;padding:4px 12px 4px 4px;border-color:#fff}
+.pin.office .b i{background:#fff;color:var(--office);min-width:22px;height:22px;border-radius:11px}
+.pin.office::after{width:12px;height:12px;left:-6px;bottom:-3px;animation:ring 1.8s ease-out infinite}
+@keyframes ring{0%{box-shadow:0 0 0 2px var(--panel),0 0 0 2px var(--office)}100%{box-shadow:0 0 0 2px var(--panel),0 0 0 18px transparent}}
+.pin.night{--c:var(--night)}
+.pin.beach{--c:var(--beach)} .pin.view{--c:var(--view)} .pin.port{--c:var(--transit)} .pin.island{--c:var(--sight)} .pin.island .b{border-style:dashed}
+.pin.area{--c:var(--area)} .pin.area .b{border-style:dashed}
+.pin.transit .b i{background:var(--lc,var(--transit))}
+.pin.transit .b{border-color:var(--lc,var(--transit))}
+.pin.transit::before,.pin.transit::after{background:var(--lc,var(--transit))}
+.pin.p4 .b{opacity:.88}
+.pin.dot .b,.pin.dot::before{display:none}
+.pin.dot::after{width:7px;height:7px;left:-3.5px}
+.pin.sel{z-index:5000!important}
+.pin.sel .b{box-shadow:0 0 0 3px var(--accent),0 4px 14px rgba(10,20,30,.3)}
+.pin.pop .b{animation:pop .55s cubic-bezier(.3,1.7,.5,1) both}
+.pin.pop.dot::after{animation:dotpop .4s ease-out both}
+@keyframes pop{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
+@keyframes dotpop{from{transform:scale(0)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pin.pop .b,.pin.pop.dot::after,.pin.office::after{animation:none}}
+
+/* floating panels */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px rgba(10,20,30,.16)}
+.rail{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:12px;width:212px;max-height:calc(100% - 24px);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px;z-index:3}
+.rail h4{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:3px 9px;font-size:12px;cursor:pointer}
+.chip .sw{width:9px;height:9px;border-radius:50%;background:var(--c,var(--muted))}
+.chip .n{font-family:var(--f-num);font-size:13px;color:var(--muted)}
+.chip[aria-pressed="false"]{opacity:.45}
+.chip[aria-pressed="false"] .sw{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c,var(--muted))}
+.legend-tag{display:flex;align-items:center;gap:8px;font-size:12px}
+.legend-tag .demo{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 8px 1px 2px;font-weight:600;border:1.5px solid var(--c)}
+.legend-tag .demo i{font-style:normal;font-family:var(--f-num);font-weight:700;background:var(--c);color:#fff;border-radius:8px;padding:0 4px;font-size:11px}
+.legend-tag.hi .demo{--c:var(--hi);background:var(--hi);color:#fff} .legend-tag.hi .demo i{background:#fff;color:var(--hi)}
+.legend-tag.mid .demo{--c:var(--mid);background:var(--panel)}
+.legend-tag.lo .demo{--c:var(--lo);background:var(--panel);border-style:dashed}
+.row-btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.hint{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
+.legend2{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12px;margin-top:8px}
+.legend2 span{display:inline-flex;align-items:center;white-space:nowrap}
+.legend2 i{font-style:normal;display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--c);color:#fff;font-size:11px;margin-right:4px;font-weight:700;padding:0 3px}
+.chip .bar{width:14px;height:5px;border-radius:3px;background:var(--c)}
+
+.card{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:12px;width:350px;max-height:calc(100% - 24px);overflow:auto;z-index:4;padding:16px 16px 14px}
+.card .x{position:absolute;right:10px;top:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;font-size:15px;line-height:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap;padding-right:34px}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line)}
+.tag.hi{background:var(--hi);color:#fff;border-color:var(--hi)}
+.tag.mid{color:var(--mid);border-color:var(--mid)}
+.tag.lo{color:var(--lo);border-color:var(--lo)}
+.card h2{font-size:19px;line-height:1.3;margin:10px 0 2px;text-wrap:balance}
+.card .en{margin:0;color:var(--muted);font-size:13px}
+.stars{color:#E0A100;font-size:13px;margin-top:4px;letter-spacing:1px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:12px 0 4px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kpi div{padding:8px 10px;background:var(--panel-2)}
+.kpi div+div{border-left:1px solid var(--line)}
+.kpi.profit{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px;border-color:var(--ink)}
+.kpi.profit div{background:var(--panel)}
+.kpi.profit dt{color:var(--ink);font-weight:600}
+.kpi .neg{color:var(--hi)}
+.kpi dt{font-size:11px;color:var(--muted)}
+.kpi dd{margin:2px 0 0;font-family:var(--f-num);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.05}
+.kpi dd small{font-family:var(--f-ui);font-size:11px;font-weight:400;color:var(--muted);margin-left:2px}
+.sec{margin-top:12px}
+.sec h3{margin:0 0 5px;font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--muted)}
+.sec p,.sec li{font-size:13px;line-height:1.6;margin:0}
+.sec ul{margin:0;padding-left:0;list-style:none}
+.sec li{display:flex;justify-content:space-between;gap:10px}
+.sec li span:last-child{font-family:var(--f-num);font-size:14px;color:var(--muted);white-space:nowrap}
+.bearing{font-family:var(--f-num);font-size:15px}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.card .x{z-index:2}
+.ph{display:block;width:calc(100% + 32px);max-width:none;margin:-16px -16px 6px;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r) var(--r) 0 0;cursor:zoom-in;background:var(--panel-2);animation:phpop .45s cubic-bezier(.2,1.25,.4,1) both}
+@keyframes phpop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.credit{font-size:10.5px;color:var(--muted);margin:0 0 10px;line-height:1.4}
+.credit a{color:var(--muted)}
+.card p.en-p{color:var(--muted);font-size:12.5px;margin-top:5px}
+.hl{display:grid;gap:8px}
+.sec .hl li{display:block;padding-left:15px;position:relative}
+.hl li::before{content:"";position:absolute;left:1px;top:.55em;width:6px;height:6px;border-radius:1px;background:var(--hc,var(--accent));transform:rotate(45deg)}
+.hl small{display:block;color:var(--muted);font-size:12px;line-height:1.45}
+.lightbox{position:fixed;inset:0;z-index:60;background:rgba(6,10,16,.86);display:grid;place-items:center;cursor:zoom-out;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.lightbox figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%}
+.lightbox img{max-width:min(1100px,100%);max-height:78vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lightbox figcaption{color:#E2E8EE;font-size:13px;text-align:center;line-height:1.5}
+.lightbox figcaption small{display:block;color:#A9B4BF;font-size:11px}
+@media (prefers-reduced-motion:reduce){.ph{animation:none}}
+.links a{font-size:12px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel-2)}
+.src{margin:12px 0 0;font-size:11px;color:var(--muted);line-height:1.5}
+.conf{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line)}
+.conf.ok{border-color:var(--sight);color:var(--sight)}
+.conf.warn{border-color:var(--mall);color:var(--mall)}
+
+.list-head{display:flex;flex-direction:column;gap:8px;padding-right:34px}
+.list-head input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;color:var(--ink)}
+.hlist{list-style:none;margin:10px 0 0;padding:0}
+.hlist li{border-top:1px solid var(--line)}
+.hlist button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 2px;cursor:pointer}
+.hlist .pb{font-family:var(--f-num);font-weight:700;font-size:12px;border-radius:6px;padding:0 5px;color:#fff;background:var(--c)}
+.hlist .hi{--c:var(--hi)} .hlist .mid{--c:var(--mid)} .hlist .lo{--c:var(--lo)}
+.hlist .nm{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hlist .pv{font-family:var(--f-num);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hlist .off .nm{color:var(--muted)}
+.hlist h5{margin:14px 0 4px;font-size:11px;letter-spacing:.1em;color:var(--muted)}
+
+.calib{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:3;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;width:min(560px,calc(100% - 24px));box-sizing:border-box}
+.calib label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);flex:1 1 260px}
+.calib input[type=range]{flex:1;accent-color:var(--ink)}
+.calib .nudge{display:flex;gap:4px;flex-wrap:wrap}
+.calib .nudge button{border:1px solid var(--line);background:var(--panel-2);border-radius:6px;padding:3px 7px;font-size:12px;cursor:pointer}
+.calib .read{font-family:var(--f-num);font-size:13px;color:var(--muted);letter-spacing:.03em}
+
+.loading{position:absolute;inset:0;display:grid;place-items:center;z-index:6;background:color-mix(in srgb,var(--bg) 70%,transparent);font-size:14px;color:var(--muted)}
+.loading b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px;text-align:center}
+
+@media (max-width:760px){
+  .rail{top:auto;bottom:max(10px,env(safe-area-inset-bottom,0px));left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));width:auto;max-height:none;flex-direction:row;overflow-x:auto;gap:14px;padding:10px}
+  .rail>div{flex:0 0 auto}
+  .rail .hint,.rail .legend{display:none}
+  .card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:64%;border-radius:16px 16px 0 0;
+    padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
+  .calib{bottom:auto;top:10px}
+}
+body.photo .rail{display:none}
+/* search:start */
+/* search box + voice (top bar), BD scope pill (map) */
+.srch{position:relative;flex:1 1 260px;max-width:430px;margin-left:auto;min-width:0}
+.srch-box{display:flex;align-items:center;gap:2px;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:3px 3px 3px 11px;transition:border-color .15s,box-shadow .15s}
+.srch-box:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}
+.srch-ic{width:16px;height:16px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.srch-box input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:14px;color:var(--ink);padding:6px 6px;outline:none;-webkit-appearance:none;appearance:none}
+.srch-box input:focus-visible{outline:none}
+.srch-box input::placeholder{color:var(--muted)}
+.srch-box button{flex:none;border:0;background:transparent;border-radius:999px;height:32px;min-width:32px;display:grid;place-items:center;cursor:pointer;color:var(--muted);padding:0}
+.srch-lang{font-family:var(--f-num);font-size:13px;font-weight:700;padding:0 8px!important;letter-spacing:.04em}
+.srch-lang:hover{color:var(--ink)}
+.srch-mic{background:var(--ink)!important;color:var(--panel)!important;width:34px;height:34px!important}
+.srch-mic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.srch-mic.on{background:var(--hi)!important;color:#fff!important;animation:srch-pulse 1.1s ease-in-out infinite}
+@keyframes srch-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hi) 55%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--hi) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.srch-mic.on{animation:none}}
+.srch-list{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:min(62vh,440px);overflow:auto;padding:4px;z-index:30}
+.srch-list button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:8px 9px;border-radius:8px;cursor:pointer}
+.srch-list button[aria-selected="true"],.srch-list button:hover{background:var(--panel-2)}
+.srch-list .nm{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srch-list .nm small{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.srch-list .off .nm{color:var(--muted)}
+.srch-list .pv{font-family:var(--f-num);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.srch-list .pb{font-family:var(--f-num);font-weight:700;font-size:12px;border-radius:6px;padding:0 5px;color:#fff;background:var(--c)}
+.srch-list .hi{--c:var(--hi)} .srch-list .mid{--c:var(--mid)} .srch-list .lo{--c:var(--lo)} .srch-list .pb.bd{--c:var(--ink);color:var(--panel)}
+.srch-msg{position:absolute;right:0;top:calc(100% + 6px);max-width:100%;box-sizing:border-box;background:var(--ink);color:var(--panel);font-size:12px;line-height:1.5;padding:6px 11px;border-radius:10px;z-index:29;box-shadow:0 8px 24px rgba(10,20,30,.2)}
+.srch-list:not([hidden])~.srch-msg{top:auto;bottom:calc(100% + 6px)}
+.scope{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:6px;padding:5px 5px 5px 14px;border-radius:999px;font-size:13px;white-space:nowrap;max-width:calc(100% - 24px)}
+.scope span{overflow:hidden;text-overflow:ellipsis}
+.scope button{flex:none;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.srch-back,.srch-clear{border:0;background:none;padding:0 0 8px;font-size:12px;color:var(--muted);cursor:pointer;text-align:left}
+.srch-back:hover,.srch-clear:hover{color:var(--ink)}
+.srch-clear{padding:0;align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:760px){
+  .srch{flex-basis:100%;max-width:none;margin-left:0}
+  .scope{top:8px}
+}
+/* search:end */
+.links a.r3d{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:600}
+.r3d-top{white-space:nowrap;text-decoration:none;font-size:13px;font-weight:600;border-radius:999px;padding:6px 12px;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent)}
+
+.wrap{background:linear-gradient(#6fa3d8,#c4d5e2 56%,#c4d5e2)}
+.wrap.night{background:linear-gradient(#070b1c,#3a2f4e 52%,#2b2a44 58%,#2b2a44)}
+.load{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:12px;overflow:hidden}
+.load u{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><b>胡志明市天际线沙盘</b><span>Ho Chi Minh City · 3D</span></div>
+    <nav class="views" id="views" aria-label="区域">
+      <button data-area="all" aria-pressed="true">全城</button>
+      <button data-area="d1" aria-pressed="false">第一郡</button>
+      <button data-area="river" aria-pressed="false">滨江 · 巴山大桥</button>
+      <button data-area="landmark" aria-pressed="false">地标塔 81</button>
+      <button data-area="d3" aria-pressed="false">第三郡</button>
+      <button data-area="thaodien" aria-pressed="false">草田</button>
+      <button data-area="thuthiem" aria-pressed="false">守添</button>
+      <button data-area="cholon" aria-pressed="false">堤岸</button>
+      <button data-area="phumyhung" aria-pressed="false">富美兴</button>
+      <button data-area="airport" aria-pressed="false">机场</button>
+    </nav>
+  </header>
+  <main class="wrap" id="wrap">
+    <div class="stage" id="stage">
+      <canvas id="gl"></canvas>
+      <div class="pins" id="pins"></div>
+    </div>
+
+    <aside class="rail panel" id="rail">
+      <div class="legend">
+        <h4>标签含义</h4>
+        <div class="legend2">
+          <span><i style="--c:var(--mall)">综</i>商场</span>
+          <span><i style="--c:var(--sight)">景</i>景点</span>
+          <span><i style="--c:var(--view)">观</i>观景台</span>
+
+          <span><i style="--c:var(--night)">食</i>美食 / 夜生活</span>
+          <span><i style="--c:var(--area)">街</i>特色街区</span>
+          <span><i style="--c:var(--transit)">港</i>机场 / 车站 / 码头</span>
+          <span><i style="--c:var(--transit)">M</i>地铁站</span>
+        </div>
+      </div>
+      <div><h4>城市要素</h4><div class="chips" id="f-poi"></div></div>
+      <div><h4>地铁</h4><div class="chips" id="f-lines"></div></div>
+      <div><h4>工具</h4><div class="row-btns">
+        <button class="btn primary" id="b-office">飞到机场</button>
+        <button class="btn" id="b-kp">全城视角</button>
+        <button class="btn" id="b-list">地点清单</button>
+        <button class="btn" id="b-use" aria-pressed="false">按用途给楼上色</button>
+        <button class="btn" id="b-night" aria-pressed="false">夜景</button>
+        <button class="btn" id="b-sound" aria-pressed="true">叮声 开</button>
+      </div></div>
+      <p class="hint">像地图一样操作：拖动平移，滚轮或双指捏合缩放（以鼠标/手指位置为中心），右键拖动或双指旋转改变角度。点标签看卡片，点任意一栋楼看它的名字和高度。酒店还没放上来，以后再加。</p>
+      <p class="hint">地形来自 AWS Terrain Tiles；楼、路和地铁来自 © OpenStreetMap，缺的房子用 Overture Maps（Google Open Buildings、Microsoft ML Buildings）的卫星识别轮廓补上；地面、河水和屋顶颜色取自 Copernicus Sentinel-2 卫星影像（2026，经处理）。市中心的房子逐栋都在，外围把连成一排的窄楼合并成段，很小的棚屋没有放。绝大多数楼的高度按类型和周边估计，外墙颜色和窗户也有估计成分；树、车和船的摆放是示意。</p>
+    </aside>
+
+    <section class="card panel" id="card" hidden></section>
+
+    <div class="lightbox" id="lb" hidden><figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure></div>
+
+    <div class="loading" id="loading"><div><b>正在搭建 3D 胡志明市…</b>载入地形、31.1 万栋楼、地铁和真实的地面、河水颜色<i class="load"><u id="load-bar"></u></i></div></div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="city3d.js"></script>
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const wrap = $('#wrap'), stage = $('#stage'), canvas = $('#gl'), photo = $('#photo'), pinLayer = $('#pins'), card = $('#card');
+const AREAS = {                        // 区域快捷视角：中心点 + 镜头距离（米）
+  all: {ll: [10.7830, 106.6980], d: 21000, from: [.42, .56, .72]}, d1: {ll: [10.7755, 106.7005], d: 2100, from: [.72, .44, -.54]}, river: {ll: [10.7795, 106.7085], d: 2300, from: [.90, .34, .28]}, landmark: {ll: [10.7945, 106.7215], d: 1900, from: [.86, .32, .40]}, d3: {ll: [10.7830, 106.6880], d: 2300, from: [.40, .48, .78]},
+  thaodien: {ll: [10.8040, 106.7360], d: 3000, from: [.50, .46, .74]}, thuthiem: {ll: [10.7730, 106.7170], d: 2900, from: [.62, .40, .68]}, cholon: {ll: [10.7520, 106.6570], d: 2600, from: [.46, .48, .74]}, phumyhung: {ll: [10.7280, 106.7120], d: 2900, from: [.42, .46, .78]}, airport: {ll: [10.8170, 106.6600], d: 5200, from: [-.40, .52, .75]},
+};
+const CAT_ZH = {low: '低层建筑 / 排屋', home: '住宅 / 公寓', office: '写字楼 / 商业', mall: '商场 / 零售', hotel: '酒店', temple: '寺庙 / 宗教', civic: '学校 / 医院 / 公共', other: '未分类建筑'};
+const USE_TINT = {home: '#8E79C4', office: '#5A82B6', mall: '#E08A00', hotel: '#D2283F', temple: '#D4A72C', civic: '#4FA383'};
+
+const NOTES = [], FAR = [];
+
+const MALL_CLS = {lux: ['奢', '高端奢侈'], big: ['综', '大型综合'], value: ['平', '平价 / 批发'], street: ['潮', '潮流街区']};
+const PLACES = { // 坐标来自 OpenStreetMap，见 hcm-blender/build/places_src.py；hi = 亮点 [中文, English]
+  landmark81: {type: "sight", prio: 700, zh: "地标塔 81 Landmark 81", en: "Landmark 81",
+    txt: "越南最高的楼，461.2 米、81 层，2018 年启用。下面是商场，上面是酒店，最顶上几层是观景台。",
+    txt_en: "The tallest building in Vietnam: 461.2 m and 81 floors, opened in 2018, with a mall below, a hotel above and an observation deck at the top.",
+    hi: [["越南最高", "Tallest in Vietnam"], ["79–81 层观景", "Deck on floors 79–81"], ["楼下就是商场和江边公园", "Mall and river park below"]]},
+  bitexco: {type: "sight", prio: 690, zh: "金融塔 Bitexco", en: "Bitexco Financial Tower",
+    txt: "262.5 米、68 层，外形像含苞的莲花，52 层伸出一块直升机坪。2010 年落成时是全市最高的楼。",
+    txt_en: "A 262.5 m, 68-storey tower shaped like a lotus bud, with a helipad sticking out at floor 52; the tallest in the city when it opened in 2010.",
+    hi: [["49 层观景台", "Deck on floor 49"], ["悬挑停机坪", "Cantilevered helipad"], ["走到阮惠大街 5 分钟", "Five minutes from Nguyen Hue"]]},
+  notredame: {type: "sight", prio: 680, zh: "西贡圣母大教堂（红教堂）", en: "Notre-Dame Cathedral of Saigon",
+    txt: "1880 年落成的红砖教堂，两座钟塔高约 58 米。2017 年起一直在大修，目标是 2027 年完工，外面可能有脚手架，平时不能进去参观。",
+    txt_en: "Red-brick cathedral finished in 1880 with two bell towers of about 58 m. Under restoration since 2017, with 2027 as the target; expect scaffolding and no sightseeing inside.",
+    hi: [["正在大修", "Under restoration"], ["和邮局一起逛", "See it with the post office"], ["门前有圣母像", "Statue of Mary in front"]]},
+  postoffice: {type: "sight", prio: 675, zh: "中央邮局", en: "Central Post Office",
+    txt: "1891 年建成的法式邮局，黄墙绿窗，里面是高高的拱顶大厅和两幅老地图。现在还能寄明信片。",
+    txt_en: "French-era post office of 1891 with a yellow front, a tall vaulted hall and two old painted maps. It still sends your postcards.",
+    hi: [["免费进", "Free to enter"], ["寄明信片", "Send a postcard"], ["就在红教堂旁边", "Next to the cathedral"]]},
+  palace: {type: "sight", prio: 670, zh: "统一宫（独立宫）", en: "Independence Palace",
+    txt: "1966 年建成的总统府，1975 年 4 月 30 日坦克撞开大门，战争结束。会议厅、地下指挥室都保留着原样。",
+    txt_en: "The presidential palace of 1966. Tanks broke through its gates on 30 April 1975 and the war ended; the state rooms and the bunker are kept as they were.",
+    hi: [["看地下指挥室", "Command bunker below"], ["屋顶停机坪", "Rooftop helipad"], ["约 1–1.5 小时", "Allow 1–1.5 hours"]]},
+  benthanh: {type: "area", prio: 672, zh: "滨城市场 Ben Thanh", en: "Ben Thanh Market",
+    txt: "1914 年开业的老市场，南门的钟楼是城市标志。衣服、咖啡、干货和小吃都有，要砍价。地铁 1 号线的起点就在门口。",
+    txt_en: "Market hall of 1914 with the clock gate everyone photographs. Clothes, coffee, dried goods and food; bargaining is normal. Metro line 1 starts at the door.",
+    hi: [["钟楼拍照", "The clock gate"], ["买东西要砍价", "Bargain"], ["地铁 1 号线起点", "Start of metro line 1"]]},
+  cityhall: {type: "sight", prio: 640, zh: "市政厅（人民委员会）", en: "City Hall",
+    txt: "1900 年代建的法式市政厅，正对阮惠步行街，晚上亮灯最好看。里面是办公的，平时不开放。",
+    txt_en: "French-style city hall of the 1900s at the head of Nguyen Hue, best when lit at night. A working office, normally closed to visitors.",
+    hi: [["夜景好看", "Lit at night"], ["门前是步行街", "Faces the walking street"], ["平时不开放", "Usually not open inside"]]},
+  opera: {type: "sight", prio: 638, zh: "西贡歌剧院", en: "Saigon Opera House",
+    txt: "1900 年落成的小剧场，大拱门很显眼。常演竹艺杂技秀《AO Show》。",
+    txt_en: "Small theatre of 1900 with a great arched front; often home to the bamboo circus \"AO Show\".",
+    hi: [["看 AO Show", "Home of the AO Show"], ["地铁站就在旁边", "Metro station next door"], ["周围是老牌酒店", "Classic hotels around it"]]},
+  nguyenhue: {type: "area", prio: 668, zh: "阮惠步行街", en: "Nguyen Hue Walking Street",
+    txt: "从市政厅一直通到江边的大道，2015 年改成步行街，约 670 米长。晚上和周末最热闹，春节有花街。",
+    txt_en: "Boulevard from City Hall to the river, a walking street of about 670 m since 2015. Liveliest in the evening; the Tet flower street is held here.",
+    hi: [["晚上最热闹", "Best after dark"], ["春节花街", "Tet flower street"], ["两边是酒店和商场", "Hotels and malls on both sides"]]},
+  bookstreet: {type: "area", zh: "书街 Nguyen Van Binh", en: "Book Street",
+    txt: "邮局旁边的一条短街，2016 年开成书街，树荫下全是书店和咖啡摊。",
+    txt_en: "Short shady lane beside the post office, lined with bookshops and cafés since 2016.",
+    hi: [["树荫好歇脚", "Shady place to rest"], ["有中英文书", "Some foreign books"], ["紧挨邮局", "Next to the post office"]]},
+  warmuseum: {type: "sight", prio: 630, zh: "战争遗迹博物馆", en: "War Remnants Museum",
+    txt: "讲越南战争的博物馆，照片很直接，院子里停着飞机和坦克。带孩子的客人先提醒一声。",
+    txt_en: "Museum of the Vietnam War with very direct photographs; aircraft and tanks stand in the yard. Warn guests with children.",
+    hi: [["照片内容较沉重", "Disturbing photographs"], ["约 1.5 小时", "About 1.5 hours"], ["院子里有实物飞机", "Aircraft in the yard"]]},
+  historymuseum: {type: "sight", zh: "历史博物馆", en: "Museum of History",
+    txt: "动物园门口的老馆，从史前、占婆讲到阮朝，还有水上木偶表演。",
+    txt_en: "At the gate of the zoo: from prehistory and Champa to the Nguyen dynasty, with a small water-puppet show.",
+    hi: [["占婆石雕", "Cham sculpture"], ["水上木偶", "Water puppets"], ["和动物园一起逛", "Combine with the zoo"]]},
+  finearts: {type: "sight", zh: "美术博物馆（黄文华大宅）", en: "Fine Arts Museum",
+    txt: "华人富商黄文华家族的旧宅，黄墙、彩窗和老电梯，本身就很好拍。",
+    txt_en: "The former mansion of the Hui-Bon-Hoa family: yellow walls, stained glass and one of the first lifts in the city.",
+    hi: [["老宅子好拍", "Photogenic mansion"], ["离滨城市场近", "Near Ben Thanh Market"], ["人不多", "Rarely crowded"]]},
+  nharong: {type: "sight", zh: "龙屋码头（胡志明博物馆）", en: "Nha Rong Wharf",
+    txt: "屋脊有双龙的老轮船公司，1911 年胡志明从这里上船离开越南。",
+    txt_en: "Shipping office with dragons on its roof; Ho Chi Minh left Vietnam from this quay in 1911.",
+    hi: [["江边看船", "River views"], ["屋顶双龙", "Dragons on the roof"], ["走桥就到第四郡", "A bridge away from District 4"]]},
+  zoo: {type: "area", zh: "西贡动植物园", en: "Saigon Zoo and Botanical Gardens",
+    txt: "1860 年代建的动植物园，是亚洲最老的动物园之一，大树多，适合带孩子。",
+    txt_en: "Founded in the 1860s and among the oldest zoos in Asia; big old trees and an easy outing with children.",
+    hi: [["适合带孩子", "Good with children"], ["老树成荫", "Old shade trees"], ["离市中心近", "Close to the centre"]]},
+  taodan: {type: "area", zh: "骚坛公园 Tao Dan", en: "Tao Dan Park",
+    txt: "市中心最大的一片树荫，早上有人打太极、遛鸟。",
+    txt_en: "The largest shady park in the centre; tai chi and songbird cafés in the morning.",
+    hi: [["早上去", "Go early"], ["免费", "Free"], ["走到统一宫 5 分钟", "Five minutes to the palace"]]},
+  bason: {type: "view", prio: 636, zh: "巴山大桥 Ba Son Bridge", en: "Ba Son Bridge",
+    txt: "2022 年通车的斜拉桥，一根约 113 米的斜塔朝守添方向倾斜。晚上亮灯，两岸都是拍天际线的位置。",
+    txt_en: "Cable-stayed bridge opened in 2022 with a single leaning pylon of about 113 m; lit at night and a frame for the skyline.",
+    hi: [["晚上亮灯", "Lit at night"], ["拍天际线", "Skyline photos"], ["连着守添新区", "Leads to Thu Thiem"]]},
+  marinaifc: {type: "sight", zh: "西贡码头国际金融中心", en: "Saigon Marina IFC",
+    txt: "55 层、240 米，2025 年启用的新办公塔，外墙晚上放灯光秀，是江边天际线的新主角。",
+    txt_en: "Office tower of 55 floors and 240 m, opened in 2025; its front is a light show at night.",
+    hi: [["外墙灯光秀", "Light shows on the facade"], ["2025 年新开", "New in 2025"], ["旁边是巴山地铁站", "By Ba Son metro station"]]},
+  bachdang: {type: "port", prio: 634, zh: "白藤码头 Bach Dang", en: "Bach Dang Wharf",
+    txt: "江边的公园和码头，水上巴士、快船和游船晚餐都从这里走。傍晚吹风看对岸最舒服。",
+    txt_en: "Riverside park and pier for the water bus, speedboats and dinner cruises; pleasant at dusk.",
+    hi: [["坐水上巴士", "Take the water bus"], ["游船晚餐", "Dinner cruises"], ["傍晚散步", "Evening walk"]]},
+  vinhnghiem: {type: "sight", prio: 620, zh: "永严寺 Vinh Nghiem", en: "Vinh Nghiem Pagoda",
+    txt: "1971 年建成的大寺，七层塔高约 40 米。在机场和市中心之间，顺路就能看。",
+    txt_en: "Large pagoda finished in 1971 with a seven-storey tower of about 40 m, on the way between the airport and the centre.",
+    hi: [["七层宝塔", "Seven-storey tower"], ["机场路上", "On the airport road"], ["穿着得体", "Dress modestly"]]},
+  jadeemperor: {type: "sight", prio: 622, zh: "玉皇庙（福海寺）", en: "Jade Emperor Pagoda",
+    txt: "二十世纪初广东人建的道观，木雕和香火气都很重，美国前总统奥巴马 2016 年来过。",
+    txt_en: "Built by the Cantonese community around 1900: carved wood, heavy incense, and a visit by President Obama in 2016.",
+    hi: [["木雕精细", "Fine wood carving"], ["求子求姻缘", "Prayers for children and love"], ["初一十五人多", "Busy on lunar 1st and 15th"]]},
+  tandinh: {type: "sight", prio: 632, zh: "粉红教堂 Tan Dinh", en: "Tan Dinh Church",
+    txt: "1876 年建的哥特式教堂，1957 年刷成粉色，现在是最火的打卡点。平时在马路对面拍，做弥撒时别进去拍照。",
+    txt_en: "Gothic-style church of 1876, painted pink in 1957 and now a favourite photo stop. Photograph from across the street and not during mass.",
+    hi: [["整座粉色", "Pink all over"], ["对面咖啡馆机位好", "Shoot from the café opposite"], ["弥撒时别拍", "No photos during mass"]]},
+  thienhau: {type: "sight", prio: 624, zh: "堤岸天后宫（穗城会馆）", en: "Thien Hau Temple, Cholon",
+    txt: "广东移民建的妈祖庙，约有两百六十年历史，屋脊上的陶塑人物很精彩，头顶挂着大盘香。",
+    txt_en: "Temple to the sea goddess built by Cantonese settlers some 260 years ago; look up at the ceramic figures on the ridge and the hanging incense coils.",
+    hi: [["屋脊陶塑", "Ceramic roof figures"], ["大盘香", "Giant incense coils"], ["免费", "Free"]]},
+  giaclam: {type: "sight", zh: "觉林寺 Giac Lam", en: "Giac Lam Pagoda",
+    txt: "1744 年建的，被看作城里最老的寺，院子安静，另有一座七层塔。",
+    txt_en: "Built in 1744 and regarded as the oldest pagoda in the city; quiet courts and a seven-storey tower.",
+    hi: [["城里最老的寺", "Oldest in the city"], ["很安静", "Quiet"], ["离富寿、堤岸不远", "Not far from Cholon"]]},
+  mariamman: {type: "sight", zh: "马里安曼印度庙", en: "Mariamman Hindu Temple",
+    txt: "滨城市场附近的彩色印度庙，十九世纪末由南印度人建。",
+    txt_en: "Colourful temple near Ben Thanh, built by South Indian settlers in the late 19th century.",
+    hi: [["彩色神像塔", "Painted gate tower"], ["进门脱鞋", "Shoes off"], ["走路到滨城市场", "Walk to Ben Thanh"]]},
+  dongkhoi: {type: "area", prio: 650, zh: "同起街 Dong Khoi", en: "Dong Khoi Street",
+    txt: "老西贡最体面的一条街，从红教堂到江边，老牌五星酒店、大牌店和画廊都在这里。",
+    txt_en: "The smart street of old Saigon, from the cathedral to the river, with heritage hotels, luxury shops and galleries.",
+    hi: [["老牌五星酒店", "Heritage hotels"], ["步行看遍一区", "Walk the whole centre"], ["住这里最省心", "Easiest place to stay"]]},
+  buivien: {type: "night", prio: 648, zh: "范五老 · 碧文街", en: "Bui Vien Walking Street",
+    txt: "背包客区，晚上是全城最吵的酒吧街，周末封路。便宜住宿多，想睡好觉别住街面上。",
+    txt_en: "The backpacker quarter; at night the loudest bar street in town, closed to traffic at weekends. Cheap rooms, little sleep.",
+    hi: [["酒吧街", "Bar street"], ["便宜住宿多", "Budget rooms"], ["夜里很吵", "Loud until late"]]},
+  thaodien: {type: "area", prio: 646, zh: "草田 Thao Dien", en: "Thao Dien",
+    txt: "江湾里的外国人社区，国际学校、西餐、精品咖啡和别墅区集中。适合长住和带孩子的客人，进市区坐地铁。",
+    txt_en: "Expat neighbourhood in a bend of the river: international schools, restaurants, cafés and villas. Suits long stays; the metro goes to the centre.",
+    hi: [["外国人社区", "Expat area"], ["餐厅咖啡好", "Good food and coffee"], ["地铁 1 号线可达", "On metro line 1"]]},
+  thuthiem: {type: "area", prio: 642, zh: "守添新区 Thu Thiem", en: "Thu Thiem",
+    txt: "一区对岸正在开发的新金融区，江边公园看市中心天际线最完整，路宽车少。",
+    txt_en: "The new financial district growing across the river from District 1; its riverside park has the best full view of the skyline.",
+    hi: [["看全景天际线", "Full skyline view"], ["还在大开发", "Still being built"], ["晚上江边散步", "Evening river walk"]]},
+  cholon: {type: "area", prio: 644, zh: "堤岸（华人区）", en: "Cholon",
+    txt: "越南最大的华人区，会馆、药材街、批发市场和粤菜都在这儿。说粤语、普通话有时能通。",
+    txt_en: "The largest Chinatown in Vietnam: assembly halls, herbal-medicine streets, wholesale markets and Cantonese food.",
+    hi: [["会馆和庙多", "Assembly halls and temples"], ["粤菜、药材", "Cantonese food, herbs"], ["离一区约 6 公里", "About 6 km from District 1"]]},
+  phumyhung: {type: "area", prio: 640, zh: "富美兴（第七郡）", en: "Phu My Hung",
+    txt: "台资开发的新城，路宽、楼新、绿化好，韩国人和台湾人多。会展中心在旁边。",
+    txt_en: "Planned new town with wide roads and greenery, popular with Korean and Taiwanese residents; the exhibition centre is next door.",
+    hi: [["近会展中心 SECC", "Next to the SECC"], ["环境安静", "Quiet and green"], ["到一区约 30 分钟车", "About 30 minutes to District 1"]]},
+  district3: {type: "area", zh: "第三郡", en: "District 3",
+    txt: "紧挨一区，法式老别墅、咖啡馆和本地餐厅多，比一区安静，房价低一些。",
+    txt_en: "Next to District 1: old French villas, cafés and local food, calmer and a little cheaper.",
+    hi: [["老别墅多", "Old villas"], ["本地味足", "Local feel"], ["走到一区不远", "Walk to District 1"]]},
+  binhthanh: {type: "area", zh: "平盛郡 Binh Thanh", en: "Binh Thanh",
+    txt: "一区北边的大居住区，地标塔 81 就在这里，服务式公寓多。",
+    txt_en: "Large residential district north of the centre, home of Landmark 81 and many serviced apartments.",
+    hi: [["服务式公寓多", "Serviced apartments"], ["有地标塔 81", "Home of Landmark 81"], ["高峰堵车", "Rush-hour traffic"]]},
+  phunhuan: {type: "area", zh: "富润郡 Phu Nhuan", en: "Phu Nhuan",
+    txt: "机场和市中心中间的老居住区，商务酒店多，赶飞机方便。",
+    txt_en: "Older residential area between the airport and the centre with many business hotels.",
+    hi: [["离机场近", "Close to the airport"], ["商务酒店多", "Business hotels"], ["本地美食街", "Local food streets"]]},
+  tanbinh: {type: "area", zh: "新平郡（机场区）", en: "Tan Binh",
+    txt: "新山一机场所在的区，早班机、转机住这里最省事。",
+    txt_en: "The district around Tan Son Nhat airport, handy for early flights and transfers.",
+    hi: [["早班机首选", "For early flights"], ["接驳方便", "Short transfers"], ["离景点远一些", "Farther from the sights"]]},
+  vinhomes: {type: "area", zh: "Vinhomes 中央公园", en: "Vinhomes Central Park",
+    txt: "地标塔 81 脚下的大型公寓区，十几栋高楼围着 14 公顷江边公园，民宿公寓很多。",
+    txt_en: "High-rise estate at the foot of Landmark 81 around a 14-hectare river park; many short-stay flats.",
+    hi: [["江边大公园", "Big river park"], ["短租公寓多", "Short-stay flats"], ["看地标塔最近", "Closest view of the tower"]]},
+  binhtay: {type: "area", prio: 628, zh: "平西市场", en: "Binh Tay Market",
+    txt: "1930 年前后由潮州商人郭琰出钱建的批发市场，黄墙、中式屋顶、中间有天井。",
+    txt_en: "Wholesale market built around 1930 by the merchant Quach Dam: yellow walls, Chinese roofs and an inner court.",
+    hi: [["堤岸的批发市场", "Cholon's wholesale market"], ["早上去", "Go in the morning"], ["看中式钟楼", "Chinese clock tower"]]},
+  andong: {type: "area", zh: "安东市场", en: "An Dong Market",
+    txt: "做服装和干货批发的大楼市场，腰果、鱿鱼干、现成衣服价格比滨城低。",
+    txt_en: "Multi-storey wholesale market for clothes and dried food; cheaper than Ben Thanh.",
+    hi: [["批发价", "Wholesale prices"], ["干货、服装", "Dried food, clothes"], ["下午收摊早", "Closes early"]]},
+  tandinhmarket: {type: "area", zh: "新定市场", en: "Tan Dinh Market",
+    txt: "粉红教堂斜对面的本地市场，布料出名，旁边小吃多。",
+    txt_en: "Local market near the pink church, known for fabric and street food.",
+    hi: [["布料出名", "Known for fabric"], ["离粉红教堂近", "Near the pink church"], ["吃本地小吃", "Local snacks"]]},
+  landmarksky: {type: "view", prio: 638, zh: "地标塔 81 观景台", en: "Landmark 81 SkyView",
+    txt: "79 到 81 层，全越南最高的观景点。傍晚上去，日落和夜景一次看完。",
+    txt_en: "Floors 79 to 81, the highest viewpoint in Vietnam; go up at dusk for sunset and night lights together.",
+    hi: [["傍晚最好", "Best at dusk"], ["提前看天气", "Check the weather"], ["楼下可吃饭购物", "Eat and shop below"]]},
+  bitexcosky: {type: "view", zh: "西贡观景台 Skydeck", en: "Saigon Skydeck",
+    txt: "金融塔 49 层，360 度看一区和西贡河，位置比地标塔更靠市中心。",
+    txt_en: "Floor 49 of the Bitexco tower: a full circle over District 1 and the river, right in the centre.",
+    hi: [["就在一区", "Right in District 1"], ["360 度", "All-round view"], ["约 45 分钟", "About 45 minutes"]]},
+  turtlelake: {type: "area", zh: "龟湖 Turtle Lake", en: "Turtle Lake",
+    txt: "第三郡的圆形转盘，年轻人晚上坐在路边喝咖啡、吃小吃。",
+    txt_en: "Round junction in District 3 where young people gather in the evening for coffee and snacks.",
+    hi: [["晚上热闹", "Lively in the evening"], ["路边小吃", "Street food"], ["离红教堂 10 分钟", "Ten minutes from the cathedral"]]},
+  nguyenhuecafe: {type: "night", zh: "阮惠街 42 号咖啡公寓", en: "Café Apartments, 42 Nguyen Hue",
+    txt: "一整栋老公寓，每个阳台都是一家小店：咖啡、奶茶、服装。坐电梯要付小费用。",
+    txt_en: "An old apartment block where every balcony is a small café or shop; there is a small fee for the lift.",
+    hi: [["整栋都是小店", "A café on every balcony"], ["晚上亮灯好拍", "Pretty when lit"], ["俯看步行街", "Looks over the walking street"]]},
+  phutho: {type: "sight", zh: "富寿体育馆", en: "Phu Tho Stadium",
+    txt: "圆顶体育馆，办球赛、演唱会和展会。",
+    txt_en: "Domed arena for matches, concerts and fairs.",
+    hi: [["演唱会场地", "Concert venue"], ["旁边是万幸商场", "Van Hanh Mall nearby"]]},
+  damsen: {type: "area", zh: "莲潭公园 Dam Sen", en: "Dam Sen Park",
+    txt: "老牌游乐园加水上乐园，本地家庭周末去。",
+    txt_en: "Long-running amusement park with a water park next door, popular with local families.",
+    hi: [["有水上乐园", "Water park"], ["适合带孩子", "Good with children"], ["周末人多", "Busy at weekends"]]},
+  suoitien: {type: "area", zh: "仙泉乐园 Suoi Tien", en: "Suoi Tien Theme Park",
+    txt: "用佛教和传说做主题的大乐园，造型很夸张。地铁 1 号线终点附近。",
+    txt_en: "Large theme park built on Buddhist and folk legends, near the end of metro line 1.",
+    hi: [["造型夸张", "Wild decoration"], ["地铁 1 号线终点", "End of metro line 1"], ["玩一整天", "A full day"]]},
+  crescentlake: {type: "area", zh: "半月湖 Crescent Lake", en: "Crescent Lake",
+    txt: "富美兴的人工湖步道，傍晚散步、看星光桥亮灯，旁边就是商场和餐厅。",
+    txt_en: "Lakeside promenade of Phu My Hung; walk at dusk with malls and restaurants alongside.",
+    hi: [["傍晚散步", "Evening walk"], ["餐厅集中", "Restaurants"], ["适合家庭", "Family friendly"]]},
+  starlight: {type: "view", zh: "星光桥", en: "Starlight Bridge",
+    txt: "半月湖上的步行桥，晚上有彩灯和水幕。",
+    txt_en: "Footbridge over Crescent Lake with coloured lights and falling water at night.",
+    hi: [["晚上亮灯", "Lit at night"], ["情侣拍照", "Couples' photos"], ["免费", "Free"]]},
+  secc: {type: "sight", prio: 610, zh: "西贡会展中心 SECC", en: "Saigon Exhibition and Convention Center",
+    txt: "胡志明市主要的展馆，展期周边酒店会涨价、会满房。",
+    txt_en: "The main exhibition halls of the city; hotels nearby fill up during fairs.",
+    hi: [["展会期间早订房", "Book early for fairs"], ["住富美兴最近", "Stay in Phu My Hung"], ["离机场约 12 公里", "About 12 km from the airport"]]},
+  vincomdk: {type: "mall", prio: 600, cls: "big", zh: "Vincom 同起店", en: "Vincom Center Dong Khoi",
+    txt: "红教堂旁边的大商场，国际品牌、超市和餐厅都有，市中心补给最方便。",
+    txt_en: "Big mall beside the cathedral with international brands, a supermarket and restaurants.",
+    hi: [["市中心补给", "Handy for supplies"], ["地下有餐饮", "Food hall below"], ["走到邮局 3 分钟", "Three minutes to the post office"]]},
+  saigoncentre: {type: "mall", prio: 602, cls: "lux", zh: "西贡中心 · 高岛屋", en: "Saigon Centre / Takashimaya",
+    txt: "日本高岛屋百货所在的商场，地下美食街很受欢迎。",
+    txt_en: "Mall with the Japanese department store Takashimaya and a popular food basement.",
+    hi: [["高岛屋百货", "Takashimaya"], ["地下美食", "Food basement"], ["楼上是服务公寓", "Serviced flats above"]]},
+  diamond: {type: "mall", cls: "big", zh: "钻石广场", en: "Diamond Plaza",
+    txt: "红教堂后面的老牌百货，二楼以上有餐厅和影院。",
+    txt_en: "Long-established department store behind the cathedral with restaurants and a cinema.",
+    hi: [["红教堂正后方", "Behind the cathedral"], ["老牌百货", "Classic department store"]]},
+  unionsquare: {type: "mall", cls: "lux", zh: "联合广场 Union Square", en: "Union Square",
+    txt: "市政厅和歌剧院之间的高端商场，四面都是大街。",
+    txt_en: "Upmarket mall on the block between City Hall and the Opera House.",
+    hi: [["位置最中心", "As central as it gets"], ["大牌店", "Luxury brands"]]},
+  vincom81: {type: "mall", cls: "big", zh: "Vincom 地标塔 81 店", en: "Vincom Center Landmark 81",
+    txt: "地标塔 81 底下的商场，有真冰溜冰场和超市。",
+    txt_en: "Mall at the foot of Landmark 81 with an ice rink and a supermarket.",
+    hi: [["室内溜冰场", "Ice rink"], ["和观景台一起逛", "Combine with the deck"]]},
+  gigamall: {type: "mall", cls: "big", zh: "Gigamall", en: "Gigamall",
+    txt: "守德方向的大型家庭商场，机场到草田的路上。",
+    txt_en: "Large family mall on the way to Thu Duc.",
+    hi: [["家庭商场", "Family mall"], ["孩子玩的多", "Lots for children"]]},
+  crescentmall: {type: "mall", cls: "big", zh: "半月商场 Crescent Mall", en: "Crescent Mall",
+    txt: "富美兴最大的商场，挨着半月湖。",
+    txt_en: "The main mall of Phu My Hung, next to Crescent Lake.",
+    hi: [["湖边餐厅", "Lakeside dining"], ["富美兴中心", "Heart of Phu My Hung"]]},
+  vivocity: {type: "mall", cls: "big", zh: "SC VivoCity", en: "SC VivoCity",
+    txt: "第七郡的大商场，影院、超市和亲子项目齐全。",
+    txt_en: "Large mall in District 7 with cinema, supermarket and play areas.",
+    hi: [["离会展中心不远", "Not far from the SECC"], ["亲子项目多", "Good with children"]]},
+  estella: {type: "mall", cls: "street", zh: "Estella Place", en: "Estella Place",
+    txt: "草田、安富一带的社区商场，外国人常去。",
+    txt_en: "Neighbourhood mall for Thao Dien and An Phu.",
+    hi: [["草田附近", "Near Thao Dien"], ["超市齐全", "Good supermarket"]]},
+  aeontanphu: {type: "mall", cls: "big", zh: "永旺 AEON 新富店", en: "AEON Mall Tan Phu",
+    txt: "日本永旺在越南开的第一家店，便宜好吃的熟食很多。",
+    txt_en: "The first AEON mall in Vietnam, with a large and cheap deli.",
+    hi: [["日式超市", "Japanese supermarket"], ["离机场不远", "Not far from the airport"]]},
+  vanhanh: {type: "mall", cls: "street", zh: "万幸商场 Van Hanh", en: "Van Hanh Mall",
+    txt: "第十郡年轻人逛的商场，餐饮楼层热闹。",
+    txt_en: "Mall in District 10 with busy dining floors.",
+    hi: [["年轻人多", "Young crowd"], ["餐饮集中", "Lots of dining"]]},
+  thisomall: {type: "mall", cls: "big", zh: "Thiso 商场（Sala）", en: "Thiso Mall Sala",
+    txt: "守添新区里的商场，过巴山大桥就到。",
+    txt_en: "Mall in the Sala estate of Thu Thiem, just over the Ba Son bridge.",
+    hi: [["过桥就到", "Just over the bridge"], ["守添唯一大商场", "The big mall of Thu Thiem"]]},
+  airport: {type: "port", prio: 700, zh: "新山一国际机场 SGN", en: "Tan Son Nhat International Airport",
+    txt: "离市中心只有约 7 公里，不堵车 25 分钟，高峰可能一小时。国际航班在 T2，T1 和 2025 年新开的 T3 走国内。",
+    txt_en: "Only about 7 km from the centre: 25 minutes without traffic, up to an hour at rush hour. T2 is international; T1 and T3, new in 2025, are domestic.",
+    hi: [["国际航班 T2", "International: T2"], ["高峰留一小时", "Allow an hour at rush hour"], ["航站楼别走错", "Check your terminal"]]},
+  airportt3: {type: "port", zh: "新山一 T3 航站楼", en: "Tan Son Nhat Terminal 3",
+    txt: "2025 年启用的国内航站楼，和 T1、T2 不在一起，要坐接驳车。",
+    txt_en: "Domestic terminal opened in 2025, apart from T1 and T2 and linked by shuttle bus.",
+    hi: [["国内航班", "Domestic flights"], ["和 T2 分开", "Separate from T2"], ["换楼坐接驳车", "Shuttle between terminals"]]},
+  station: {type: "port", zh: "西贡火车站", en: "Saigon Railway Station",
+    txt: "南北铁路的终点，去芽庄、岘港的火车从这里开。",
+    txt_en: "Southern end of the north–south railway, for trains to Nha Trang and Da Nang.",
+    hi: [["去芽庄的卧铺", "Sleepers to Nha Trang"], ["在第三郡", "In District 3"]]},
+  longthanh: {type: "port", prio: 660, far: 1, zh: "隆城国际机场（新）", en: "Long Thanh International Airport",
+    txt: "同奈省的新机场，离市区约 40 公里。官方通知从 2026 年 12 月 24 日起商业运营，航班分批搬过去，订票和接机前先核对是哪个机场。",
+    txt_en: "New airport in Dong Nai, about 40 km out. The operator announced commercial flights from 24 December 2026; airlines move in stages, so check which airport a ticket says.",
+    hi: [["先核对机场", "Check the airport on the ticket"], ["离市区约 40 公里", "About 40 km out"], ["航班分批搬迁", "Flights move in stages"]]},
+  caymarket: {type: "port", zh: "东线长途汽车站", en: "Mien Dong Bus Station",
+    txt: "老的东线汽车站，部分线路已搬到守德的新站，买票时问清楚。",
+    txt_en: "The old eastern bus station; many routes have moved to the new one in Thu Duc, so ask first.",
+    hi: [["问清新站旧站", "Old or new station: ask"], ["去大叻、头顿", "For Da Lat and Vung Tau"]]},
+  cuchi: {type: "sight", prio: 640, far: 1, zh: "古芝地道 Cu Chi", en: "Cu Chi Tunnels",
+    txt: "战争时期挖的两百多公里地道，可以钻一小段。离市区约 60 公里，半天或一天的行程。",
+    txt_en: "More than 200 km of wartime tunnels; visitors can crawl through a short stretch. About 60 km out, half a day or more.",
+    hi: [["半日游", "Half-day trip"], ["可以钻地道", "Crawl a short tunnel"], ["怕窄的客人注意", "Not for the claustrophobic"]]},
+  cangio: {type: "sight", far: 1, zh: "芹滁红树林 Can Gio", en: "Can Gio Mangroves",
+    txt: "市区南边的大片红树林，联合国生物圈保护区，有猴岛。坐渡轮再开车，约 2 小时。",
+    txt_en: "Vast mangrove forest south of the city, a UNESCO biosphere reserve with a monkey island; about two hours by ferry and road.",
+    hi: [["生物圈保护区", "Biosphere reserve"], ["猴岛", "Monkey island"], ["约 2 小时", "About two hours"]]}
+};
+const IMG = {"landmark81": {"f": "img/landmark81.jpg", "artist": "Lê Minh Phát", "license": "CC BY 2.0", "page": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_City_panorama_2019_(cropped).jpg"}, "bitexco": {"f": "img/bitexco.jpg", "artist": "Lê  Minh Phát", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:DJI_0550-HDR-Pano_Bitexco_Financial_Tower.jpg"}, "notredame": {"f": "img/notredame.jpg", "artist": "Kevin1243", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Notre_dame_saigon.jpg"}, "postoffice": {"f": "img/postoffice.jpg", "artist": "Kevin Rutherford", "license": "CC BY-SA 2.0", "page": "https://commons.wikimedia.org/wiki/File:Saigon_Central_Post_Office_(52681461470).jpg"}, "palace": {"f": "img/palace.jpg", "artist": "Balon Greyjoy", "license": "CC0", "page": "https://commons.wikimedia.org/wiki/File:20190923_Independence_Palace-10.jpg"}, "benthanh": {"f": "img/benthanh.jpg", "artist": "Diego Delso", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Ben_Thanh,_Ciudad_Ho_Chi_Minh,_Vietnam,_2013-08-14,_DD_01.JPG"}, "cityhall": {"f": "img/cityhall.jpg", "artist": "Steffen Schmitz (more photos)", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_City,_City_Hall,_2020-01_CN-02.jpg"}, "opera": {"f": "img/opera.jpg", "artist": "Jorge Láscar from Australia", "license": "CC BY 2.0", "page": "https://commons.wikimedia.org/wiki/File:Lascar_Municipal_Theatre_(4608017466).jpg"}, "nguyenhue": {"f": "img/nguyenhue.jpg", "artist": "Timback", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Nguyen_Hue_Street_2020.jpg"}, "warmuseum": {"f": "img/warmuseum.jpg", "artist": "Prenn", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:War_Remnants_Museum,_HCMC,_front.JPG"}, "finearts": {"f": "img/finearts.jpg", "artist": "Phương Huy", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:B%E1%BA%A3o_t%C3%A0ng_M%E1%BB%B9_thu%E1%BA%ADt_Tp_(ki%E1%BA%BFn_tr%C3%BAc_t%E1%BB%95ng_th%E1%BB%83)_(2).jpg"}, "zoo": {"f": "img/zoo.jpg", "artist": "trungydang", "license": "CC BY 3.0", "page": "https://commons.wikimedia.org/wiki/File:Thao_cam_vien_,_Phuong_Da_kao,_quan_1,_tphcmvn_-_panoramio.jpg"}, "taodan": {"f": "img/taodan.jpg", "artist": "源義信", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:2023-12-10_Tao_%C4%90%C3%A0n_Park,_Saigon_01.jpg"}, "bason": {"f": "img/bason.jpg", "artist": "Prenn", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:C%E1%BA%A7u_Ba_Son,_TP.HCM,_042022.jpg"}, "bachdang": {"f": "img/bachdang.jpg", "artist": "David Stanley", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:Saigon_Skyline.jpg"}, "vinhnghiem": {"f": "img/vinhnghiem.jpg", "artist": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:C%E1%BB%95ng_ch%C3%B9a_V%C4%A9nh_Nghi%C3%AAm.jpg"}, "jadeemperor": {"f": "img/jadeemperor.jpg", "artist": "Ymblanter", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Jade_Emperor_Pagoda_Saigon.jpg"}, "tandinh": {"f": "img/tandinh.jpg", "artist": "Suicasmo", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:T%C3%A2n_%C4%90%E1%BB%8Bnh_Church_20190922.jpg"}, "thienhau": {"f": "img/thienhau.jpg", "artist": "Balon Greyjoy", "license": "CC0", "page": "https://commons.wikimedia.org/wiki/File:20190923_Thien_Hau_Temple_front.jpg"}, "giaclam": {"f": "img/giaclam.jpg", "artist": "Phan Ba at vi.wikipedia", "license": "Public domain", "page": "https://commons.wikimedia.org/wiki/File:ChuaGiacLam02.jpg"}, "mariamman": {"f": "img/mariamman.jpg", "artist": "Dragfyre", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Mariamman_Temple,_HCMC.jpg"}, "dongkhoi": {"f": "img/dongkhoi.jpg", "artist": "TomW712", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Dong_Khoi_Street,_Ho_Chi_Minh_City_2013.jpg"}, "buivien": {"f": "img/buivien.jpg", "artist": "Christophe95", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Bui_Vien_Walking_Street_1.jpg"}, "thaodien": {"f": "img/thaodien.jpg", "artist": "David Lienemann", "license": "Public domain", "page": "https://commons.wikimedia.org/wiki/File:Jill_Biden_in_Hanoi,_Vietnam_(2015-07-19)_11.jpg"}, "thuthiem": {"f": "img/thuthiem.jpg", "artist": "Syced", "license": "CC0", "page": "https://commons.wikimedia.org/wiki/File:Container_ships_on_Saigon_River_2.jpg"}, "cholon": {"f": "img/cholon.jpg", "artist": "Christopher from Shanghai, China", "license": "CC BY 2.0", "page": "https://commons.wikimedia.org/wiki/File:H%E1%BB%99i_qu%C3%A1n_Tu%E1%BB%87_Th%C3%A0nh.jpg"}, "phumyhung": {"f": "img/phumyhung.jpg", "artist": "Jack Nguyen 64", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Khu_%C4%91%C3%B4_th%E1%BB%8B_Ph%C3%BA_M%E1%BB%B9_H%C6%B0ng_Qu%E1%BA%ADn_7_Th%C3%A0nh_Ph%E1%BB%91_H%E1%BB%93_Ch%C3%AD_Minh.jpg"}, "vinhomes": {"f": "img/vinhomes.jpg", "artist": "Xuanphuocle", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:C%C3%B4ng_vi%C3%AAn_Vinhomes_Central_Park,_B%C3%ACnh_Th%E1%BA%A1nh,_Th%C3%A0nh_ph%E1%BB%91_H%E1%BB%93_Ch%C3%AD_Minh_25-05-2024_3.jpg"}, "binhtay": {"f": "img/binhtay.jpg", "artist": "Bgabel", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Vn-hcm-cho-binh-tay-27-07-07.JPG"}, "tandinhmarket": {"f": "img/tandinhmarket.jpg", "artist": "trungydang", "license": "CC BY 3.0", "page": "https://commons.wikimedia.org/wiki/File:T%C3%A2n_%C4%90%E1%BB%8Bnh,_Qu%E1%BA%ADn_1,_TPHCM,_Vietnam_-_panoramio.jpg"}, "turtlelake": {"f": "img/turtlelake.jpg", "artist": "P4ntt", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Cong_truong_con_rua.jpg"}, "damsen": {"f": "img/damsen.jpg", "artist": "Prenn", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:H%E1%BB%93_%C4%90%E1%BA%A7m_Sen.jpg"}, "suoitien": {"f": "img/suoitien.jpg", "artist": "MyName (Genghiskhanviet)", "license": "Public domain", "page": "https://commons.wikimedia.org/wiki/File:SuoiTien1.JPG"}, "secc": {"f": "img/secc.jpg", "artist": "trungydang", "license": "CC BY 3.0", "page": "https://commons.wikimedia.org/wiki/File:Trung_tam_hoi_cho_trien_lam_saigon,_q7_tphcmvn_-_panoramio.jpg"}, "saigoncentre": {"f": "img/saigoncentre.jpg", "artist": "Steffen Schmitz (more photos)", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_City,_Saigon_Centre,_2020-01_CN-01.jpg"}, "unionsquare": {"f": "img/unionsquare.jpg", "artist": "trungydang", "license": "CC BY 3.0", "page": "https://commons.wikimedia.org/wiki/File:Vincom_A_center,_q1,_tp_Hcm_,_Dyt_-_panoramio.jpg"}, "crescentmall": {"f": "img/crescentmall.jpg", "artist": "Jack Nguyen 64", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Ph%C3%BA_M%E1%BB%B9_H%C6%B0ng_-_%C4%90%E1%BA%A1i_L%E1%BB%99_Nguy%E1%BB%85n_V%C4%83n_Linh.jpg"}, "aeontanphu": {"f": "img/aeontanphu.jpg", "artist": "掬茶", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Aeon_Tower_2.jpg"}, "airport": {"f": "img/airport.jpg", "artist": "Hwi.padam", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Tan_Son_Nhat_ramp_(08.2026).jpg"}, "longthanh": {"f": "img/longthanh.jpg", "artist": "Hehebisbis", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Dji-0031-2479-7509-26233946999421542541397.jpg"}, "cuchi": {"f": "img/cuchi.jpg", "artist": "Lars Curfs (Grashoofd)", "license": "CC BY-SA 3.0 nl", "page": "https://commons.wikimedia.org/wiki/File:C%E1%BB%A7_Chi_tunnels_entrance.JPG"}, "cangio": {"f": "img/cangio.jpg", "artist": "Tho nau", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Mangrove_in_Can_Gio_forest.jpg"}};
+let ROUTE = {}, SELF = new Set(), OFFICE_BI = -1, PLACE_MALL_BI = new Set();
+
+let D = null, renderer, scene, camera, controls, city = null, flats = [];      // city = City3D: the island modelled in Blender
+let mode = 'sky', viewKey = null, dirty = true, sw = 1, sh = 1, savedSky = null;
+const S = {tier: {hi: true, mid: true, lo: true}, pr: {P1: true, P2: true, P3: true, P4: true}, star: {5: true, 4: true, 3: true},
+           poi: {mall: true, sight: true, view: true, beach: true, night: true, area: true, port: true, transit: true}, lines: {}, night: null, use: false, sound: true, sel: null};
+const pins = [];
+const poiByB = new Map();
+let PAL = {};
+
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = n => n == null ? '—' : Math.round(n).toLocaleString('en-US');
+const money = v => v == null ? '<small style="margin:0">表内无数据</small>' : (v < 0 ? '−¥' : '¥') + fmt(Math.abs(v));
+const fdist = m => m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
+const shortCN = s => (s || '').replace(/[（(].*?[)）]/g, '').replace(/-.*$/, '').replace(/^(胡志明市|胡志明|西贡)/, '').replace(/酒店$|大酒店$/, '').trim().slice(0, 12) || s;
+
+function readPalette() {
+  for (const k of ['--clay', '--ground', '--water', '--park', '--road', '--rail', '--sky-bot', '--hi', '--mid', '--lo', '--mall', '--accent', '--office', '--sand', '--land-lo', '--land-mid', '--land-hi', '--runway'])
+    PAL[k] = new THREE.Color(tok(k));
+}
+
+// ---------- geometry ----------
+const xyToLL = (x, y) => [D.origin[0] + y / 110574, D.origin[1] + x / (111320 * Math.cos(D.origin[0] * Math.PI / 180))];
+const llToXY = (lat, lon) => [(lon - D.origin[1]) * 111320 * Math.cos(D.origin[0] * Math.PI / 180), (lat - D.origin[0]) * 110574];
+
+const tintC = new THREE.Color();
+const paint = (bi, col, a) => { for (const i of city.group(bi)) city.tint(i, col.r, col.g, col.b, a); };
+// buildings keep their real colours; hotels (with every house on their grounds), malls and the picked building get a tint on top
+function recolor() {
+  if (!city) return;
+  city.clear();
+  if (S.use) for (let i = 0; i < city.count; i++) { const c = USE_TINT[city.cat(i)]; if (c) { tintC.set(c); city.tint(i, tintC.r, tintC.g, tintC.b, 0.62); } }
+  if (S.poi.mall) for (const bi of PLACE_MALL_BI) paint(bi, PAL['--mall'], 0.42);
+
+  if (S.sel && S.sel.bi >= 0) paint(S.sel.bi, PAL['--accent'], 0.78);
+  city.flush();
+  dirty = true;
+}
+
+// ---------- terrain: heights come from the model ----------
+const hAt = (x, y) => city ? city.gy(x, y) : 0;
+function terrainHit(r, out) {                // where a view ray meets the hills or the sea
+  const p = city && city.ground(r);
+  if (!p) return false;
+  out.set(p.x, p.y, p.z); return true;
+}
+
+// ---------- MRT and LRT: a coloured band over the ground where a line is in a tunnel, over the track where it is on a viaduct ----------
+function lineMesh(r) {
+  const P = [], I = [];
+  r.lines.forEach((l, li) => {
+    const up = r.up[li], w = up ? 3.2 : 5, pts = [];
+    for (let i = 0; i + 3 < l.length; i += 2) { const a = l[i], b = l[i + 1], c = l[i + 2], d = l[i + 3], m = Math.max(1, Math.ceil(Math.hypot(c - a, d - b) / 45)); for (let k = 0; k < m; k++) pts.push([a + (c - a) * k / m, b + (d - b) * k / m]); }
+    pts.push([l[l.length - 2], l[l.length - 1]]);
+    const base = P.length / 3;
+    pts.forEach(([x, y], i) => {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L * w, ny = (b[0] - a[0]) / L * w;
+      const h = Math.max(city.gy(x + nx, y + ny), city.gy(x - nx, y - ny), city.gy(x, y), 0) + (up ? 17.5 : 4);
+      P.push(x + nx, h, -(y + ny), x - nx, h, -(y - ny));
+      if (i) I.push(base + i * 2 - 2, base + i * 2 - 1, base + i * 2, base + i * 2 - 1, base + i * 2 + 1, base + i * 2);
+    });
+  });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: r.colour, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40}));
+  m.frustumCulled = false; m.renderOrder = 3; return m;
+}
+
+// ---------- scene ----------
+const VIEW_DIR = new THREE.Vector3(-0.22, 0.78, 0.58).normalize();   // look north-north-east, tilted
+async function initScene(E) {
+  readPalette();
+  renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(PAL['--sky-bot'], 9000, 60000);
+  camera = new THREE.PerspectiveCamera(42, 1, 10, 500000);
+  const tex = f => new Promise((ok, no) => new THREE.TextureLoader().load(f, ok, undefined, () => no(new Error(f + ' 没有载入'))));
+  const q = LITE ? '_s' : '', pair = async k => { const [map, water] = await Promise.all([tex(`ground_${k}${q}.jpg`), tex(`water_${k}${q}.png`)]); water.format = THREE.RedFormat; return {map, water}; };      // phones load the pictures at half size
+  const sheets = await Promise.all(['0', 'far'].map(pair)), wide = sheets.pop();
+  city = await City3D.create({data: E, renderer, scene, ground: sheets, far: wide, lite: LITE, progress: k => loadBar(0.35 + k * 0.65)});
+  D.places.forEach(p => { if (PLACES[p.key]?.type === 'mall' && p.bi >= 0) PLACE_MALL_BI.add(p.bi); });
+  for (const r of D.routes) { ROUTE[r.id] = r; S.lines[r.id] = true; r.mesh = lineMesh(r); scene.add(r.mesh); }
+  applyLook();
+
+  // map-style controls: drag = pan on the ground, right-drag / two fingers = rotate & tilt, wheel = zoom at the cursor
+  controls = new THREE.MapControls(camera, canvas);
+  controls.screenSpacePanning = false;
+  controls.enableDamping = true; controls.dampingFactor = 0.09;
+  controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 120; controls.maxDistance = 140000;
+  const [ax, ay] = llToXY(...AREAS.all.ll);
+  controls.target.set(ax, 0, -ay);
+  camera.position.copy(controls.target).add(new THREE.Vector3(...AREAS.all.from).normalize().multiplyScalar(AREAS.all.d * (innerWidth < 760 ? 2.0 : 1)));
+  controls.addEventListener('change', () => { dirty = true; });
+}
+
+function layout() {
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  let w = W, h = H, l = 0, t = 0;
+  if (mode === 'photo') {
+    if (W / H > 4 / 3) { h = H; w = Math.round(H * 4 / 3); l = Math.round((W - w) / 2); }
+    else { w = W; h = Math.round(W * 3 / 4); t = Math.round((H - h) / 2); }
+  }
+  Object.assign(stage.style, {left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px'});
+  sw = w; sh = h;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  dirty = true;
+}
+
+function flyArea(key) {
+  document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.area === key)));
+  const a = AREAS[key], [x, y] = llToXY(...a.ll), tgt = new THREE.Vector3(x, hAt(x, y), -y);
+  flyCam(tgt, tgt.clone().add(new THREE.Vector3(...a.from).normalize().multiplyScalar(a.d * (innerWidth < 760 ? 1.35 : 1))));
+  popPins();
+}
+
+// ---------- pins ----------
+
+function mkPin(o) {
+  const el = document.createElement('button');
+  el.className = `pin ${o.cls}`;
+  el.setAttribute('aria-label', o.aria || o.label);
+  el.innerHTML = `<span class="b">${o.glyph ? `<i>${esc(o.glyph)}</i>` : ''}${esc(o.label)}</span>`;
+  el.addEventListener('click', e => { e.stopPropagation(); o.open(); });
+  pinLayer.appendChild(el);
+  const p = Object.assign(o, {el, v: new THREE.Vector3(o.x, o.h + 6, -o.y), w: (el.firstChild.offsetWidth || 0) + 6});
+  pins.push(p); return p;
+}
+function pinOn(p) {
+  if (p.kind === 'here' || p.kind === 'tmp') return mode === 'sky' || p.kind === 'tmp';
+  if (p.kind === 'office') return true;
+  if (p.kind === 'transit') return S.poi.transit && p.d.lines.some(l => S.lines[l] !== false);
+  return S.poi[p.kind];
+}
+
+const pv = new THREE.Vector3();
+// a hill in between hides a label, unless it was searched for or picked
+function behindHill(p) {
+  const a = camera.position, b = p.v, d = a.distanceTo(b); if (d < 900 || a.y > 9000) return false;
+  for (let k = 1; k < 22; k++) { const f = 0.04 + k / 22 * 0.93; if (hAt(a.x + (b.x - a.x) * f, -(a.z + (b.z - a.z) * f)) > a.y + (b.y - a.y) * f + 12) return true; }
+  return false;
+}
+function placePins() {
+  const placed = [], up = camera.position.y;
+  const order = pins.slice().sort((a, b) => (b === S.selPin) - (a === S.selPin) || b.prio - a.prio);
+  for (const p of order) {
+    if (!pinOn(p)) { p.el.hidden = true; continue; }
+    pv.copy(p.v).project(camera);
+    const dist = camera.position.distanceTo(p.v);
+    if (pv.z > 1 || Math.abs(pv.x) > 1.15 || Math.abs(pv.y) > 1.15 || (p !== S.selPin && !S.srch && behindHill(p))) { p.el.hidden = true; continue; }
+    const x = (pv.x + 1) / 2 * sw, y = (1 - pv.y) / 2 * sh;
+    if (p.w < 10) p.w = 96;
+    let label = true;
+    if (mode === 'sky') {
+      const reach = p.prio >= 640 ? 1e9 : p.prio >= 500 ? 26000 : p.prio >= 300 ? 16000 : p.prio >= 200 ? 7000 : 1700;
+      label = dist < reach;
+    }
+    if (p === S.selPin) label = true;
+    const r = [x - p.w / 2, y - 42, x + p.w / 2, y - 16];
+    if (label && p !== S.selPin) for (const q of placed) if (r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]) { label = false; break; }
+    if (!label && p !== S.selPin) { p.el.hidden = true; continue; }
+    p.el.hidden = false;
+    if (label) placed.push(r);
+    p.el.classList.toggle('dot', !label);
+    p.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    p.el.style.zIndex = label ? 1000 + p.prio : p.prio;
+  }
+}
+function popPins() {
+  let i = 0;
+  for (const p of pins) {
+    p.el.classList.remove('pop'); void p.el.offsetWidth;
+    if (!pinOn(p)) continue;
+    p.el.style.animationDelay = '0ms';
+    p.el.firstChild.style.animationDelay = Math.min(i++ * 18, 900) + 'ms';
+    p.el.classList.add('pop');
+  }
+  setTimeout(() => pins.forEach(p => p.el.classList.remove('pop')), 2200);
+  ding();
+}
+
+let actx;
+function ding() {
+  if (!S.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(1760, t); o.frequency.exponentialRampToValueAtTime(1318, t + 0.12);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.45);
+  } catch (e) {}
+}
+
+// ---------- facts for cards ----------
+const dXY = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function nearest(kind, at, n, maxD) {
+  return D.pois.filter(p => p.k === kind || (Array.isArray(kind) && kind.includes(p.k)))
+    .map(p => ({p, d: dXY(p, at)})).filter(o => o.d <= maxD).sort((a, b) => a.d - b.d).slice(0, n);
+}
+function bearingText(x, y) {
+  const b = (Math.atan2(x, y) * 180 / Math.PI + 360) % 360;
+  const base = Math.round(b / 90) % 4, off = ((b - base * 90 + 540) % 360) - 180;
+  const N = ['北', '东', '南', '西'], cw = ['东', '南', '西', '北'], ccw = ['西', '北', '东', '南'];
+  const word = Math.abs(off) < 2 ? `正${N[base]}` : `${N[base]}偏${off > 0 ? cw[base] : ccw[base]} ${Math.abs(off).toFixed(0)}°`;
+  return {b, word};
+}
+const viewSection = () => '';
+const stLine = p => p.lines.map(l => ROUTE[l].zh).join(' / ');
+function nearbyList(o, types, osmKinds, n, maxD) {
+  const out = D.places.filter(p => types.includes(PLACES[p.key]?.type) && dXY(p, o) > 30)
+    .map(p => ({name: PLACES[p.key].zh, d: dXY(p, o), x: p.x, y: p.y}));
+  for (const p of D.pois) {
+    if (!osmKinds.includes(p.k)) continue;
+    if (D.places.some(q => dXY(q, p) < 250)) continue;
+    if (p.k !== 'mall' && !noteFor(p)) continue;
+    if (p.k === 'mall' && !/^[\x20-\x7E]+$/.test(p.name || '')) continue;   // skip Thai-only shop names
+    out.push({name: noteFor(p)?.zh || p.name, d: dXY(p, o)});
+  }
+  return out.filter(e => e.d <= maxD).sort((a, b) => a.d - b.d).slice(0, n);
+}
+const placeBy = key => D.places.find(p => p.key === key);
+const SPEED = d => d < 6000 ? 16 : d < 15000 ? 22 : 34;
+const drive = d => Math.max(5, Math.round(d * 1.35 / 1000 / SPEED(d) * 60 / 5) * 5);   // straight line x1.35, rounded to 5 min
+function distSection(o) {
+  const rows = [["airport", "新山一机场 · SGN"], ["benthanh", "滨城市场 · Ben Thanh"], ["nguyenhue", "阮惠大街 · Nguyen Hue"], ["landmark81", "地标塔 81 · Landmark 81"], ["secc", "会展中心 · SECC"]]
+    .map(([k, label]) => { const p = placeBy(k); return p ? {label, d: dXY(o, p)} : null; }).filter(r => r && r.d > 400);
+  if (!rows.length) return '';
+  return `<div class="sec"><h3>距离 · Distance</h3><ul>${rows.map(r => `<li><span>到${esc(r.label)}</span><span>${fdist(r.d)} · 车程约 ${drive(r.d)} 分钟</span></li>`).join('')}</ul>
+    <p class="hint" style="margin-top:4px">直线距离；车程按一般路况估算，早晚高峰会更久。</p></div>`;
+}
+function beachList(o, n) {
+  const ours = D.places.filter(p => PLACES[p.key]?.type === 'beach');
+  const out = ours.map(p => ({name: PLACES[p.key].zh, d: dXY(p, o)}));
+  for (const p of D.pois) if (p.k === 'beach' && p.name && !ours.some(q => dXY(q, p) < 900)) out.push({name: p.name, d: dXY(p, o)});
+  return out.sort((a, b) => a.d - b.d).filter((e, i, a) => a.findIndex(f => f.name === e.name) === i).slice(0, n);
+}
+function aroundSection(o) {
+  const st = D.pois.filter(p => p.k === 'station' && p !== o).map(p => ({p, d: dXY(p, o)})).filter(e => e.d < 2500).sort((a, b) => a.d - b.d).slice(0, 3);
+  const beaches = beachList(o, 3).filter(e => e.d < 4000);
+  const malls = nearbyList(o, ['mall'], ['mall'], 3, 2500);
+  const sights = nearbyList(o, ['sight', 'view', 'night', 'area', 'port'], [], 4, 3500);
+  const li = arr => arr.map(e => `<li><span>${esc(e.name)}</span><span>${fdist(e.d)}</span></li>`).join('');
+  return `
+    ${!D.routes.length ? '' : `<div class="sec"><h3>地铁 · Metro</h3>` + (st.length ? `<ul>${st.map(({p, d}) => `<li><span>${p.lines.map(l => `<span style="color:${ROUTE[l].colour}">●</span>`).join('')} ${esc(p.name_zh || p.name)} <small style="color:var(--muted)">${esc(p.name)}</small></span><span>${fdist(d)}${d < 1500 ? ` · 步行约 ${Math.max(1, Math.round(d * 1.3 / 75))} 分钟` : ''}</span></li>`).join('')}</ul>` : '<p>2.5 公里内没有地铁站</p>') + '</div>'}
+    ${malls.length ? `<div class="sec"><h3>附近商场 · Nearby malls</h3><ul>${li(malls)}</ul></div>` : ''}
+    ${sights.length ? `<div class="sec"><h3>附近地点 · Nearby</h3><ul>${li(sights)}</ul></div>` : ''}
+    ${beaches.length ? `<div class="sec"><h3>海滩 · Beaches</h3><ul>${li(beaches)}</ul></div>` : ''}`;
+}
+const noteFor = p => NOTES.find(n => n.re.test(p.name || '') || n.re.test(p.name_th || ''));
+const confCls = c => c === '两源一致' ? 'ok' : (c || '').includes('待核实') || c === '地址检索' ? 'warn' : '';
+
+function poiCard(p) {
+  const st = p.k === 'station';
+  return `<div class="tags"><span class="tag">${st ? '地铁站 · Metro' : '商场 · Mall'}</span></div>
+    <h2>${esc(p.name_zh || p.name)}</h2>${p.name_zh ? `<p class="en">${esc(p.name)}</p>` : ''}
+    ${st ? `<div class="sec"><h3>线路 · Lines</h3><p>${p.lines.map(l => `<span style="color:${ROUTE[l].colour}">●</span> ${esc(ROUTE[l].zh)}`).join('<br>')}</p></div>${distSection(p)}` : ''}
+    ${aroundSection(p)}
+    <div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${xyToLL(p.x, p.y).map(v => v.toFixed(5)).join(',')}" target="_blank" rel="noopener">Google 地图</a></div>
+    <p class="src">位置来自 OpenStreetMap。</p>`;
+}
+function placeCard(pl) {
+  const m = PLACES[pl.key], img = IMG[pl.key];
+  const typeZh = {mall: '商场 · Mall', sight: '景点 · Sight', view: '观景台 · Viewpoint', night: '美食 / 夜生活 · Food & nightlife', area: '特色街区 · Neighbourhood',
+    beach: '海滩 · Beach', port: '机场 / 码头 · Gateway'}[m.type];
+  const col = `var(--${{port: 'transit'}[m.type] || m.type})`;
+  return `${img ? `<img class="ph" data-ph="${pl.key}" alt="${esc(m.zh)}" data-lb="${pl.key}">
+    <p class="credit">图片 Photo: ${esc(img.artist || 'Wikimedia Commons')} · ${esc(img.license)} · <a href="${img.page}" target="_blank" rel="noopener">Wikimedia Commons</a></p>` : ''}
+    <div class="tags"><span class="tag" style="border-color:${col};color:${col}">${typeZh}</span>${m.cls ? `<span class="tag">${MALL_CLS[m.cls][1]}</span>` : ''}</div>
+    <h2>${esc(m.zh)}</h2><p class="en">${esc(m.en || pl.g)}</p>
+    <div class="sec"><p>${esc(m.txt)}</p>${m.txt_en ? `<p class="en-p">${esc(m.txt_en)}</p>` : ''}</div>
+    ${m.hi ? `<div class="sec"><h3>亮点 · Highlights</h3><ul class="hl" style="--hc:${col}">${m.hi.map(([zh, en]) => `<li>${esc(zh)}<small>${esc(en)}</small></li>`).join('')}</ul></div>` : ''}
+    ${distSection(pl)}
+    ${aroundSection(pl)}
+    ${viewSection(pl, pl.bh || 0)}
+    <div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${pl.lat},${pl.lon}" target="_blank" rel="noopener">Google 地图</a></div>
+    <p class="src">位置来自 OpenStreetMap。开放时间和票价会变，请以官方公布为准。</p>`;
+}
+// height of a building above its own ground; a tower drawn in several pieces counts as one
+const topOf = bi => { const o = city.centre(bi); return Math.max(...city.group(bi).filter(i => i === bi || Math.hypot(city.centre(i).x - o.x, city.centre(i).y - o.y) < 45).map(i => city.z(i) + city.h(i))); };
+function buildingCard(bi) {
+  const nm = city.name(bi), name = nm >= 0 ? D.names[nm] : null, o = city.centre(bi), z = city.z(bi), top = Math.max(1, Math.round(topOf(bi) - z));
+  return {o, html: `<div class="tags"><span class="tag">${CAT_ZH[city.cat(bi)]}</span></div>
+    <h2>${esc(name || '未命名建筑')}</h2>
+    <dl class="kpi"><div><dt>高度${city.real(bi) ? '' : '（估算）'}</dt><dd>${top}<small>m</small></dd></div><div><dt>约合楼层</dt><dd>${Math.max(1, Math.round(top / 3.4))}<small>层</small></dd></div><div><dt>海拔</dt><dd>${Math.round(z)}<small>m</small></dd></div></dl>
+    ${aroundSection(o)}${viewSection(o, top)}
+    <div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${xyToLL(o.x, o.y).map(v => v.toFixed(5)).join(',')}" target="_blank" rel="noopener">在 Google 地图核对</a></div>
+    <p class="src">用途按 OpenStreetMap 的 building 标签归类，很多楼没有标注，只能显示为"未分类"。</p>`};
+}
+
+function openCard(html, sel) {
+  card.innerHTML = `<button class="x" aria-label="关闭">✕</button>` + html;
+  card.hidden = false; card.scrollTop = 0;
+  card.querySelector('.x').onclick = closeCard;
+  card.querySelectorAll('[data-ph]').forEach(im => packed(im.dataset.ph).then(u => im.src = u, () => im.remove()));
+  card.querySelectorAll('[data-lb]').forEach(im => im.onclick = () => {
+    const k = im.dataset.lb, m = PLACES[k], c = IMG[k];
+    packed(k).then(u => $('#lb-img').src = u, () => 0); $('#lb-img').alt = m.zh;
+    $('#lb-cap').innerHTML = `${esc(m.zh)} · ${esc(m.en || '')}<small>${esc(c.artist || '')} · ${esc(c.license)} · Wikimedia Commons</small>`;
+    $('#lb').hidden = false;
+  });
+  markSel(sel);
+}
+const PHW = {"landmark81": 0, "bitexco": 0, "notredame": 0, "postoffice": 0, "palace": 0, "benthanh": 1, "cityhall": 1, "opera": 1, "nguyenhue": 1, "warmuseum": 2, "finearts": 2, "zoo": 2, "taodan": 2, "bason": 3, "bachdang": 3, "vinhnghiem": 3, "jadeemperor": 3, "tandinh": 4, "thienhau": 4, "giaclam": 4, "mariamman": 4, "dongkhoi": 5, "buivien": 5, "thaodien": 5, "thuthiem": 5, "cholon": 6, "phumyhung": 6, "vinhomes": 6, "binhtay": 6, "tandinhmarket": 7, "turtlelake": 7, "damsen": 7, "suoitien": 7, "secc": 7, "saigoncentre": 8, "unionsquare": 8, "crescentmall": 8, "aeontanphu": 8, "airport": 9, "longthanh": 9, "cuchi": 9, "cangio": 9}, PHP = {};
+function packed(k) { const n = PHW[k]; return (PHP[n] = PHP[n] || fetch(`photos_${n}.json`).then(r => r.json())).then(d => d[k]); }
+function markSel(sel) {
+  const prevB = S.sel?.bi;
+  if (S.selPin) S.selPin.el.classList.remove('sel');
+  S.sel = sel || null; S.selPin = sel?.pin || null;
+  if (S.selPin) S.selPin.el.classList.add('sel');
+  if (prevB !== S.sel?.bi) recolor(city);
+  dirty = true;
+}
+function closeCard() { card.hidden = true; tmpPin.el.hidden = true; tmpPin.kind = 'off'; markSel(null); }
+
+function flyCam(tgt, end) {
+  const p0 = camera.position.clone(), t0v = controls.target.clone(), t0 = performance.now();
+  const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  (function step(now) {
+    const k = Math.min(1, (now - t0) / 1000), e = ease(k);
+    camera.position.lerpVectors(p0, end, e); controls.target.lerpVectors(t0v, tgt, e); controls.update(); dirty = true;
+    if (k < 1) requestAnimationFrame(step);
+  })(t0);
+}
+function flyTo(x, y, h, reach) {
+  const g = hAt(x, y), tgt = new THREE.Vector3(x, Math.max(g, h - 10), -y);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  if (dir.y < 0.35) { dir.y = 0.35; dir.normalize(); }
+  const end = tgt.clone().add(dir.multiplyScalar(reach || Math.max(560, Math.min(1500, (h - g) * 3.4 + 420))));
+  end.y = Math.max(end.y, tgt.y + 260, hAt(end.x, -end.z) + 90);
+  if (innerWidth < 760) { const l = Math.hypot(dir.x, dir.z) || 1, back = end.distanceTo(tgt) * 0.3, v = new THREE.Vector3(dir.x / l * back, 0, dir.z / l * back); tgt.add(v); end.add(v); }      // phones: the card covers the lower half, so keep the hotel in the upper one
+  flyCam(tgt, end);
+}
+
+// temporary pin for a clicked building
+let tmpPin;
+function showBuilding(bi) {
+  const {o, html} = buildingCard(bi), nm = city.name(bi), roof = topOf(bi);
+  const name = nm >= 0 ? D.names[nm] : CAT_ZH[city.cat(bi)];
+  tmpPin.el.firstChild.innerHTML = `<i>${Math.max(1, Math.round(roof - city.z(bi)))}m</i>${esc(name)}`;
+  tmpPin.el.hidden = false; tmpPin.w = tmpPin.el.firstChild.offsetWidth + 6; tmpPin.x = o.x; tmpPin.y = o.y; tmpPin.v.set(o.x, roof + 6, -o.y); tmpPin.kind = 'tmp';
+  openCard(html, {bi, pin: tmpPin});
+  ding();
+}
+
+// ---------- list ----------
+function openList() {
+  const T = [['sight', '景点'], ['view', '观景'], ['mall', '商场'], ['night', '美食 / 夜生活'], ['area', '街区'], ['beach', '海滩'], ['port', '机场 / 码头'], ['far', '城外']];
+  card.innerHTML = `<button class="x" aria-label="关闭">✕</button><div class="list-head"><b style="font-size:16px">重点地点 ${D.places.length} 个</b><span class="hint">点一个飞过去。其他商场和有名字的楼用上面的搜索框找。</span></div>` +
+    T.filter(([t]) => D.places.some(p => kindOf(p) === t)).map(([t, zh]) => `<h5 class="hlist" style="margin:14px 0 0;font-size:11px;letter-spacing:.1em;color:var(--muted)">${zh}</h5><ul class="hlist">${D.places.map((p, i) => ({p, i})).filter(({p}) => kindOf(p) === t).map(({p, i}) =>
+      `<li><button data-place="${i}"><span class="pb" style="--c:var(--${{port: 'transit'}[PLACES[p.key].type] || PLACES[p.key].type})">${glyphOf(p)}</span><span class="nm">${esc(PLACES[p.key].zh)}</span><span class="pv"></span></button></li>`).join('')}</ul>`).join('');
+  card.hidden = false; card.scrollTop = 0; card.querySelector('.x').onclick = closeCard;
+  card.querySelectorAll('[data-place]').forEach(b => b.onclick = () => goPlace(D.places[+b.dataset.place]));
+}
+const kindOf = p => PLACES[p.key].far ? 'far' : PLACES[p.key].type;
+const glyphOf = pl => { const m = PLACES[pl.key]; return m.type === 'mall' ? MALL_CLS[m.cls][0] : pl.key === 'airport' ? '机' : {sight: '景', night: '食', area: '街', beach: '滩', view: '观', port: '港'}[m.type]; };
+const REACH = {"landmark81": 1300, "bitexco": 900, "notredame": 380, "postoffice": 380, "palace": 520, "benthanh": 460, "cityhall": 420, "opera": 380, "nguyenhue": 900, "bason": 1300, "bachdang": 700, "dongkhoi": 900, "buivien": 700, "thaodien": 2400, "thuthiem": 2300, "cholon": 2000, "phumyhung": 2200, "district3": 1800, "binhthanh": 1900, "phunhuan": 1800, "tanbinh": 2000, "vinhomes": 1100, "marinaifc": 1000, "landmarksky": 1300, "bitexcosky": 900, "airport": 3400, "airportt3": 1200, "zoo": 800, "taodan": 600, "damsen": 1100, "secc": 900, "vinhnghiem": 460, "binhtay": 520, "longthanh": 9000, "cuchi": 9000, "cangio": 12000, "suoitien": 2600};
+function goPlace(pl) { flyTo(pl.x, pl.y, Math.min((pl.bh || pl.z || 0), (pl.z || 0) + 210), REACH[pl.key]); openCard(placeCard(pl), {bi: pl.bi, pin: pl.pin}); ding(); }
+
+// ---------- filters ----------
+function chip(host, label, color, count, get, set) {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.style.setProperty('--c', color);
+  b.innerHTML = `<span class="sw"></span>${label}${count != null ? ` <span class="n">${count}</span>` : ''}`;
+  b.setAttribute('aria-pressed', String(get()));
+  b.onclick = () => { set(!get()); b.setAttribute('aria-pressed', String(get())); recolor(city); dirty = true; };
+  host.appendChild(b);
+}
+function buildFilters() {
+  chip($('#f-poi'), '商场', 'var(--mall)', null, () => S.poi.mall, v => S.poi.mall = v);
+  chip($('#f-poi'), '景点', 'var(--sight)', null, () => S.poi.sight, v => S.poi.sight = v);
+  chip($('#f-poi'), '观景台', 'var(--view)', null, () => S.poi.view, v => S.poi.view = v);
+
+  chip($('#f-poi'), '美食 / 夜生活', 'var(--night)', null, () => S.poi.night, v => S.poi.night = v);
+  chip($('#f-poi'), '街区', 'var(--area)', null, () => S.poi.area, v => S.poi.area = v);
+  chip($('#f-poi'), '机场 / 车站 / 码头', 'var(--transit)', null, () => S.poi.port, v => S.poi.port = v);
+  if (D.routes.length) chip($('#f-poi'), '地铁站', 'var(--transit)', null, () => S.poi.transit, v => S.poi.transit = v);
+  for (const r of D.routes) {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.style.setProperty('--c', r.colour); b.innerHTML = `<span class="bar"></span>${esc(r.zh)}`; b.setAttribute('aria-pressed', 'true');
+    b.onclick = () => { S.lines[r.id] = !S.lines[r.id]; r.mesh.visible = S.lines[r.id]; b.setAttribute('aria-pressed', String(S.lines[r.id])); dirty = true; };
+    $('#f-lines').appendChild(b);
+  }
+  $('#b-list').onclick = () => openList();
+  $('#b-office').onclick = () => { const o = placeBy('airport'); if (o) goPlace(o); };
+  $('#b-kp').onclick = () => flyArea('all');
+  $('#b-use').onclick = e => { S.use = !S.use; e.currentTarget.setAttribute('aria-pressed', S.use); e.currentTarget.classList.toggle('primary', S.use); recolor(city); };
+  $('#b-night').onclick = () => { S.night = !isNight(); applyLook(); };
+  $('#b-sound').onclick = e => { S.sound = !S.sound; e.currentTarget.setAttribute('aria-pressed', S.sound); e.currentTarget.textContent = S.sound ? '叮声 开' : '叮声 关'; };
+}
+
+// ---------- pins from data ----------
+function buildPins() {
+  for (const pl of D.places) {
+    const m = PLACES[pl.key];
+    if (!m) continue;
+    const glyph = glyphOf(pl);
+    pl.pin = mkPin({kind: m.type, d: pl, cls: `${m.type}${m.cls ? ' ' + m.cls : ''}`, glyph, label: m.zh,
+      x: pl.x, y: pl.y, h: Math.max(pl.bh || 0, pl.z || 0) + (m.type === 'beach' ? 3 : 10),
+      prio: m.prio || {port: 575, mall: 570, sight: 600, view: 590, beach: 565, night: 560}[m.type] || 560,
+      open: () => { openCard(placeCard(pl), {bi: pl.bi, pin: pl.pin}); ding(); }});
+  }
+  const KEY_ST = new Set(["Ben Thanh Station", "Opera House Station", "Ba Son Station", "Thao Dien"]);
+  for (const p of D.pois) {                // stations; other malls small and only up close
+    if (p.k === 'station') {
+      const key = KEY_ST.has(p.name);
+      p.pin = mkPin({kind: 'transit', d: p, cls: 'transit' + (key ? ' key' : ''), glyph: ROUTE[p.lines[0]].kind, label: p.name_zh || p.name, aria: p.name, x: p.x, y: p.y, h: (p.z || 0) + 16, prio: key ? 290 : 125, open: () => { openCard(poiCard(p), {bi: -1, pin: p.pin}); ding(); }});
+      p.pin.el.style.setProperty('--lc', ROUTE[p.lines[0]].colour); continue;
+    }
+    if (p.k !== 'mall' || !p.name || !/^[\x20-\x7E]+$/.test(p.name) || D.places.some(q => dXY(q, p) < 160)) continue;
+    p.pin = mkPin({kind: 'mall', d: p, cls: 'mall', glyph: '', label: p.name, x: p.x, y: p.y, h: (p.z || 0) + 22, prio: 120, open: () => { openCard(poiCard(p), {bi: -1, pin: p.pin}); ding(); }});
+  }
+  tmpPin = mkPin({kind: 'off', cls: 'tmp', glyph: '', label: '', x: 0, y: 0, h: 0, prio: 2000, open: () => {}});
+  tmpPin.el.hidden = true;
+}
+
+// ---------- picking ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+
+// zoom toward whatever is under the cursor, like a web map
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitP = new THREE.Vector3();
+stage.addEventListener('wheel', e => {
+  if (mode !== 'sky') return;
+  e.preventDefault(); e.stopPropagation();
+  const rc = canvas.getBoundingClientRect();
+  ndc.set((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  if (!terrainHit(ray.ray, hitP) && !ray.ray.intersectPlane(groundPlane, hitP)) hitP.copy(controls.target);
+  const f = Math.pow(1.0018, e.deltaY * (e.deltaMode === 1 ? 33 : 1));
+  const dist = camera.position.distanceTo(controls.target);
+  const k = THREE.MathUtils.clamp(dist * f, controls.minDistance, controls.maxDistance) / dist;
+  camera.position.sub(hitP).multiplyScalar(k).add(hitP);
+  controls.target.sub(hitP).multiplyScalar(k).add(hitP);
+  controls.update(); dirty = true;
+}, {capture: true, passive: false});
+canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  if (mode === 'photo' && +$('#ov').value > 60) return;
+  const rc = canvas.getBoundingClientRect();
+  ndc.set((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  let bi = city.pick(ray.ray, null);
+  if (bi < 0) return;
+  if (!poiByB.has(bi)) bi = city.group(bi).find(i => poiByB.has(i)) ?? bi;      // pieces of one tower answer together
+  if (poiByB.has(bi)) goCard(poiByB.get(bi));
+  else showBuilding(bi);
+});
+
+function goCard(p) { openCard(PLACES[p.key] ? placeCard(p) : poiCard(p), {bi: p.bi ?? -1, pin: p.pin}); ding(); }
+document.querySelectorAll('#views button').forEach(b => b.onclick = () => flyArea(b.dataset.area));
+$('#lb').addEventListener('click', () => { $('#lb').hidden = true; });
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#lb').hidden) $('#lb').hidden = true; else if (!card.hidden) closeCard();
+});
+
+// ---------- theme ----------
+// day or night: follows the page's light / dark theme until the 夜景 button is used
+const isNight = () => S.night ?? (0.3 * PAL['--sky-bot'].r + 0.6 * PAL['--sky-bot'].g + 0.1 * PAL['--sky-bot'].b < 0.4);
+function applyLook() {
+  const n = isNight(), air = new THREE.Color(n ? '#2b2a44' : '#c4d5e2');
+  wrap.classList.toggle('night', n); $('#b-night').setAttribute('aria-pressed', String(n)); $('#b-night').classList.toggle('primary', n);
+  scene.fog.color.copy(air); city.look(n, air); recolor();
+}
+function retheme() {
+  readPalette();
+  if (city) applyLook();
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
+new MutationObserver(retheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+
+// ---------- loop ----------
+function loop() {
+  if (mode === 'sky' && controls.enabled && controls.update()) dirty = true;
+  if (dirty) {
+    const low = hAt(camera.position.x, -camera.position.z) + 14; if (camera.position.y < low) camera.position.y = low;      // never fly into a hill
+    const d = camera.position.distanceTo(controls.target), n = Math.max(2, Math.min(250, d * 0.02));
+    if (Math.abs(camera.near - n) > n * 0.2) { camera.near = n; camera.updateProjectionMatrix(); }
+    const from = Math.max(9000, d * 1.05), far = Math.max(60000, d * 2.1); scene.fog.near = from; scene.fog.far = far; city.fog(from, far);      // from high up the air must not swallow the island
+    const more = city.update(camera, controls.target.x, controls.target.z);
+    renderer.render(scene, camera); placePins(); dirty = more;      // more: the woods near the camera are still growing
+  }
+  requestAnimationFrame(loop);
+}
+
+
+
+
+
+// search:start
+const PY_RAW = "a:啊嗄锕阿|ai:哀哎唉嗌嗳埃嫒挨捱暧爱瑷癌皑矮砹碍艾蔼锿隘霭|an:俺埯安岸庵按揞暗案桉氨犴胺谙铵鞍鹌黯|ang:昂盎肮|ao:傲凹嗷坳奥媪岙廒懊拗敖澳熬獒翱聱螯袄遨鏊鏖骜鳌|ba:八叭吧坝岜巴扒把拔捌灞爸疤笆粑罢耙芭茇菝跋钯霸靶魃鲅|bai:佰拜捭掰摆擘柏白百稗败|ban:伴办半坂扮扳拌搬斑板版班瓣瘢癍绊舨般钣阪颁|bang:傍帮梆棒榜浜磅绑膀蒡蚌谤邦镑|bao:保勹包堡孢宝报抱暴煲爆胞苞葆薄褒褓豹趵雹饱鲍鸨龅|bei:倍北卑呗备孛悖悲惫杯焙狈碑碚背蓓被褙贝辈邶鐾钡陂鞴鹎|ben:坌奔本畚笨苯贲锛|beng:嘣崩泵甏甭绷蹦迸|bi:俾匕吡哔壁妣婢嬖币庇庳弊弼彼必愎敝比毕毖毙滗濞狴璧畀痹碧秕笔筚箅篦臂舭荜荸萆蓖蔽薜裨襞跸逼避鄙铋闭陛髀鼻|bian:便匾卞变弁忭扁汴煸砭碥窆笾缏编苄蝙褊贬辨辩辫边遍鞭鳊|biao:婊彪杓标灬瘭膘表裱镖镳飑飙飚骠髟鳔|bie:別别憋瘪蹩鳖|bin:傧宾彬摈斌槟殡滨濒玢缤膑豳镔髌鬓|bing:丙兵冫冰并摒柄炳病禀秉邴饼|bo:亳伯剥勃博卜啵帛拨搏播檗波渤玻礴箔簸脖膊舶菠跛踣钵钹铂饽驳鹁|bu:不卟哺埠布怖捕晡步瓿簿补逋部醭钚钸|ca:嚓擦礤|cai:彩才材猜睬菜蔡裁财踩采|can:参孱惨惭掺残灿璨粲蚕餐骖黪|cang:仓伧沧舱苍藏|cao:嘈操曹槽漕糙艚艹草螬|ce:侧册厕恻测策|cen:岑涔|ceng:噌层曾蹭|cha:叉姹察岔差插搽杈查槎檫汊猹碴茬茶衩诧锸镲馇|chai:侪拆柴瘥虿豺钗|chan:产冁婵廛忏搀潺澶禅缠羼蒇蝉蟾觇谄谗躔铲镡阐颤馋骣|chang:伥倡偿厂唱场娼嫦尝常徜怅惝敞昌昶氅猖畅肠苌菖阊鬯鲳|chao:吵嘲巢怊抄晁朝潮炒焯耖超钞|che:坼屮彻扯掣撤澈砗车|chen:嗔宸尘忱抻晨榇沉琛碜臣衬谌谶趁辰郴陈龀|cheng:丞乘呈城埕塍惩成承撑晟枨柽橙澄瞠秤称程蛏裎诚逞酲铖骋|chi:侈傺叱吃哧啻嗤坻墀媸尺弛彳持敕斥池炽痴瘛眵笞篪翅耻茌蚩螭褫赤踟迟饬驰魑鸱齿|chong:充冲宠崇忡憧舂艟茺虫铳|chou:丑仇俦帱惆愁抽畴瘳瞅稠筹绸臭踌酬雠|chu:亍储出刍初厨处怵憷搐杵楚楮樗橱滁畜矗础绌蜍褚触蹰躇锄除雏黜|chuai:啜嘬揣搋膪踹|chuan:串传喘巛川椽氚穿舛舡船遄钏|chuang:创幢床怆疮窗闯|chui:吹垂捶棰椎槌炊锤陲|chun:唇春椿淳纯莼蝽蠢醇鹑|chuo:戳绰踔辍辶龊|ci:伺刺呲慈次此瓷疵磁祠糍茈茨词赐辞雌鹚|cong:丛从匆囱枞淙琮璁聪苁葱骢|cou:凑腠辏|cu:促徂殂猝簇粗蔟蹙蹴酢醋|cuan:撺汆爨窜篡蹿镩|cui:催啐崔悴摧榱毳淬璀瘁粹翠脆萃|cun:存寸忖村皴|cuo:厝嵯挫措搓撮痤矬磋脞蹉锉错鹾|da:哒嗒大妲怛打搭沓瘩笪答耷褡达靼鞑|dai:代傣呆呔埭岱带待怠戴歹殆玳甙绐袋贷迨逮骀黛|dan:丹但儋单啖弹惮担掸旦殚氮淡澹疸瘅眈箪耽聃胆萏蛋诞赕郸|dang:党凼宕当挡档砀荡菪裆谠铛|dao:倒刀刂到叨导岛島忉悼捣氘焘盗祷稻纛蹈道|de:得德的锝|deng:凳噔嶝戥灯登瞪磴等簦蹬邓镫|di:低嘀地堤娣嫡帝底弟抵敌柢棣氐涤滴狄睇砥碲笛第籴缔羝翟荻蒂觌诋谛迪递邸镝骶|dian:佃典坫垫奠巅店惦掂殿淀滇点玷电甸癜癫碘簟踮钿阽靛颠|diao:凋刁叼吊掉碉调貂钓铞铫雕鲷|die:叠喋嗲垤堞揲爹牒瓞碟耋蝶谍跌蹀迭鲽|ding:丁仃叮啶定玎疔盯碇耵腚订酊钉铤锭顶鼎|diu:丢铥|dong:东侗冬冻动咚垌岽峒恫懂栋氡洞硐胨胴董鸫|dou:兜抖斗痘窦篼蔸蚪豆逗都陡|du:嘟堵妒度杜椟毒渎渡牍犊独督睹碡笃肚芏蠹读赌镀髑黩|duan:断椴段煅短端簖缎锻|dui:兑堆对怼憝碓镦队|dun:吨囤墩敦沌炖盹盾砘礅趸蹲遁钝顿|duo:剁咄哆哚垛堕多夺惰掇朵柁缍舵裰跺踱躲铎|e:俄厄呃噩垩娥婀屙峨恶愕扼腭苊莪萼蛾讹谔轭遏鄂锇锷阏颚额饿鳄鹅鹗|ei:诶|en:恩摁蒽|er:二佴儿尔洱珥而耳贰迩铒饵鲕鸸|fa:乏伐发垡法珐砝筏罚阀|fan:凡反帆幡梵樊泛烦燔犯畈番矾繁翻范蕃藩蘩贩蹯返钒飯饭|fang:仿匚坊妨房放方枋纺肪舫芳访邡钫防鲂|fei:匪吠啡妃废悱扉斐榧沸淝狒痱篚绯翡肥肺腓芾菲蜚诽费镄霏非飞鲱|fen:份偾分吩坟奋忿愤棼氛汾瀵焚粉粪纷芬酚鲼鼢|feng:丰俸冯凤唪奉封峰枫沣烽疯砜缝葑蜂讽逢酆锋风|fou:否缶|fu:付伏佛俘俯傅凫副匐呋咐复夫妇孚孵富幅幞府弗怫扶抚拂拊敷斧服桴氟浮涪滏父甫砩祓福稃符绂绋缚罘肤腐腑腹艴芙苻茯莩菔蚨蜉蝠蝮袱覆讣负赋赙赴趺跗辅辐郛釜阜阝附馥驸鲋鳆麸黻黼|ga:伽呷嘎噶尕尜尬旮钆|gai:丐垓戤改概溉盖该赅钙陔|gan:坩尴干感擀敢旰杆柑橄泔淦澉甘疳矸秆竿绀肝苷赣赶酐|gang:冈刚岗戆杠港筻纲缸罡肛钢|gao:告搞杲槁槔皋睾稿篙糕缟羔膏藁诰郜锆镐高|ge:个仡割各咯哥哿嗝圪塥戈搁搿格歌疙硌纥胳膈舸葛虼袼铬镉阁隔革骼鬲鸽|gei:给|gen:亘哏根艮茛跟|geng:哽埂庚更梗绠羹耕耿赓鲠|gong:供公共功宫工巩廾弓恭拱攻汞珙肱蚣觥贡躬龚|gou:佝勾垢够媾岣彀构枸沟狗笱篝缑苟觏诟购遘钩鞲|gu:估古呱咕嘏固姑孤崮故梏毂汩沽牯牿痼瞽箍罟股臌菇菰蛄蛊觚诂谷轱辜酤钴锢雇顾骨鲴鸪鹄鹘鼓|gua:刮剐卦寡挂栝瓜聒胍褂诖鸹|guai:乖怪拐掴|guan:倌关冠官惯掼棺涫灌盥管罐莞观贯馆鳏鹳|guang:光咣广桄犷胱逛|gui:傀刽刿匦圭妫宄庋归晷柜桂桧炔瑰癸皈硅簋规诡贵跪轨闺鬼鲑鳜龟|gun:丨棍滚磙绲衮辊鲧|guo:呙国埚崞帼果椁猓虢蜾蝈裹过郭锅馘|ha:哈蛤铪|hai:亥嗨孩害氦海胲还醢骇骸|han:函含喊寒悍憨憾捍撖撼旱晗汉汗涵瀚焊焓罕翰菡蚶邗邯酣阚韩顸颔鼾|hang:夯杭沆珩绗航颃|hao:号嗥嚆嚎壕好昊毫浩濠灏皓耗蒿薅號蚝豪貉郝颢|he:何劾合呵和喝嗬壑曷核河涸盍盒禾翮荷菏蚵褐诃贺赫阂阖颌鹤|hei:嘿黑|hen:很恨狠痕|heng:亨哼恒桁横蘅衡|hong:哄宏弘泓洪烘红荭蕻薨虹訇讧轰闳鴻鸿黉|hou:侯候厚后吼喉堠後猴瘊篌糇逅骺鲎|hu:乎互冱呼唬唿囫壶岵弧忽怙惚户戽扈护斛槲沪浒湖滹烀煳狐猢琥瑚瓠祜笏糊胡葫虍虎蝴觳轷醐鹕鹱|hua:划化华哗桦滑猾画花華话铧骅|huai:坏徊怀槐淮踝|huan:唤圜奂宦寰幻患换擐桓欢洹浣涣漶焕獾环痪缓缳萑豢逭郇锾鬟鲩|huang:凰幌徨恍惶慌晃湟潢煌璜癀皇磺篁簧肓荒蝗蟥谎遑隍鳇黄|hui:会卉咴哕喙回彗徽恚恢悔惠慧挥晖晦毁汇洄浍灰烩珲秽绘缋茴荟蕙虺蛔蟪讳诙诲贿辉隳麾|hun:婚昏浑混溷荤诨阍馄魂|huo:伙劐嚯夥惑或攉活火砉祸耠获藿蠖豁货钬锪镬霍|ji:丌乩亟伎佶偈冀几击剂剞即及叽吉咭哜唧圾基墼妓姬嫉季寂寄屐岌嵇嵴己彐忌急悸戟戢技挤掎既暨机极棘楫殛汲洎济激犄玑畸畿疾瘠矶祭积稷稽笄笈箕籍级纪继绩缉羁肌脊芨芰荠蒺蓟蕺藉虮觊计讥记诘赍跻跽辑迹际集霁饥骥髻鲚鲫鸡麂齑|jia:价佳假加嘉夹嫁家岬恝戛架枷浃珈甲痂瘕稼笳胛茄荚葭蛱袈袷贾跏迦郏钾铗镓颊驾|jian:件俭健僭兼减剑剪囝坚奸尖建戋戬拣捡搛枧柬检楗歼毽涧渐湔溅煎牮犍监睑硷碱笕笺简箭缄缣翦肩腱舰艰茧荐菅蒹裥见謇谏谫贱趼践踺蹇鉴锏键间鞯饯鲣鹣|jiang:僵匠奖姜将桨江洚浆犟疆礓糨绛缰耩茳蒋讲豇酱降|jiao:交佼侥僬剿叫噍姣娇峤徼挢搅教敫椒浇湫焦狡皎矫礁窖绞缴胶脚艽茭蕉蛟角跤轿较郊酵醮铰饺骄鲛鹪|jie:介借劫卩喈嗟姐婕孑届戒截拮捷接揭杰桀洁界疖疥皆睫碣秸竭结羯节芥蚧街解讦诫阶颉骱鲒|jin:仅今劲卺噤堇妗尽巾廑斤晋槿津浸烬瑾矜禁筋紧缙荩衿襟觐谨赆近进金钅锦靳馑|jing:井京儆兢净刭境婧弪径惊憬敬旌景晶泾獍痉睛竞竟粳精经肼胫腈茎荆菁警迳镜阱靓靖静颈鲸|jiong:冂扃炅炯窘迥|jiu:久九僦厩咎啾就揪救旧柩桕灸玖疚究纠臼舅赳酒阄韭鬏鸠鹫|ju:举俱倨具剧句咀局居屦巨惧拒拘据掬桔椐榉榘橘沮炬犋狙琚疽矩窭聚苣苴莒菊菹裾讵趄距踞踽遽醵钜锔锯雎鞠鞫飓驹龃|juan:倦卷娟捐桊涓狷眷绢蠲鄄锩镌隽鹃|jue:倔决劂厥噘噱嚼孓崛抉掘撅攫桷橛爝爵獗珏矍绝蕨觉觖诀谲蹶镢|jun:俊军君均峻捃浚皲竣菌郡钧骏麇|ka:佧卡咔咖喀胩|kai:凯剀垲开忾恺慨揩楷蒈铠锎锴|kan:侃刊勘坎堪戡槛看瞰砍莰龛|kang:亢伉康慷扛抗炕糠钪闶|kao:尻拷栲烤犒考铐靠|ke:克刻可咳嗑坷壳客岢恪柯棵氪渴溘珂疴瞌磕科稞窠缂苛蝌课轲钶锞颏颗骒髁|ken:啃垦恳肯裉龈|keng:吭坑铿|kong:倥孔崆恐控空箜|kou:口叩寇扣抠眍筘芤蔻|ku:刳哭喾堀库枯窟绔苦裤酷骷|kua:侉垮夸挎胯跨|kuai:侩哙块快狯筷脍蒯郐|kuan:宽款髋|kuang:况匡哐圹夼旷框狂眶矿筐纩诓诳贶邝|kui:亏匮喟喹夔奎岿悝愦愧揆暌溃盔睽窥篑聩葵蒉蝰跬逵隗馈馗魁|kun:困坤悃捆昆琨醌锟阃髡鲲|kuo:廓扩括蛞阔|la:剌啦喇垃拉旯瘌砬腊蜡辣邋|lai:崃徕来涞濑癞睐籁莱赉赖铼|lan:兰婪岚懒拦揽斓栏榄滥漤澜烂篮缆罱蓝褴览谰镧阑|lang:啷廊朗榔浪狼琅稂莨蒗螂郎锒阆|lao:佬劳唠姥崂捞栳涝潦烙牢痨老耢酪醪铑铹|le:乐了仂叻泐肋鳓|lei:儡勒嘞垒嫘擂檑泪磊类累缧羸耒蕾诔酹镭雷|leng:冷塄愣棱楞|li:丽例俐俚俪傈利力励历厉厘吏呖哩唳喱坜娌嫠戾李枥栎栗梨沥溧漓澧犁狸猁理璃疠疬痢砺砾礼离立笠篥篱粒粝缡罹苈荔莅莉蓠藜蛎蜊蠡詈跞轹逦郦醴里锂隶雳骊鲡鲤鳢鹂黎黧|lia:俩|lian:奁帘廉怜恋敛梿楝殓涟潋濂炼琏练联脸臁莲蔹蠊裢裣连链镰鲢|liang:两亮凉墚晾梁椋粮粱良谅踉辆量魉|liao:僚嘹寥寮尥廖撂撩料燎獠疗缭聊蓼辽钌镣鹩|lie:冽列劣咧埒捩洌烈猎裂趔躐鬣|lin:临凛吝啉嶙廪懔拎林檩淋琳瞵磷粼膦蔺赁躏辚遴邻霖鳞麟|ling:令伶凌另呤囹岭柃棂泠灵玲瓴绫羚翎聆苓菱蛉酃铃陵零领鲮龄|liu:六刘旒柳榴流浏溜熘琉留瘤硫绺遛鎏锍镏馏骝鹨|long:咙垄垅拢栊泷珑癃砻窿笼聋胧茏陇隆龙|lou:偻喽娄嵝搂楼漏瘘篓耧蒌蝼镂陋髅|lu:卢卤噜垆庐录戮掳撸栌橹氇泸渌漉潞炉璐碌禄簏胪舻芦虏赂路轳辂辘逯镥陆露颅鲁鲈鸬鹭鹿麓|luan:乱卵娈孪峦挛栾滦脔銮鸾|lun:仑伦囵抡沦纶论轮|luo:倮摞椤泺洛漯猡珞瘰箩络罗脶荦萝落螺蠃裸逻锣镙雒骆骡|lv:侣吕屡履律捋旅榈櫚氯滤率稆绿缕膂虑褛铝闾驴|lve:掠略锊|ma:吗唛嘛妈嬷杩犸玛码蚂蟆马骂麻|mai:买劢卖埋脉荬迈霾麦|man:墁幔慢曼满漫熳瞒缦蔓蛮螨谩镘鞔颟馒鳗|mang:忙氓漭盲硭芒茫莽蟒邙|mao:冒卯峁帽懋旄昴毛泖牦猫瑁瞀矛耄茂茅茆蝥蟊袤貌贸铆锚髦|me:么|mei:妹媒媚寐嵋昧枚梅楣每没浼湄煤猸玫眉美莓袂酶镁镅霉魅鹛|men:们懑扪焖钔门闷|meng:勐孟懵朦梦檬猛甍盟瞢礞艋艨萌蒙虻蜢蠓锰|mi:冖咪嘧宓密幂弥弭敉汨泌猕眯祢秘米糜糸縻脒芈蘼蜜觅谜谧迷醚靡麋|mian:免冕勉娩宀棉沔渑湎眄眠绵缅腼面|miao:喵妙庙描杪淼渺眇瞄秒缈苗藐邈鹋|mie:乜咩灭篾蔑蠛|min:岷悯愍抿敏民泯珉皿缗苠闵闽鳘黾|ming:冥名命明暝溟瞑茗螟酩铭鸣|miu:谬|mo:墨嫫寞抹摩摸摹末模殁沫漠瘼磨秣耱膜茉莫蓦蘑谟貊貘镆陌馍魔麽默|mou:侔哞某牟眸缪蛑谋鍪|mu:亩仫募坶墓姆幕慕拇暮木母毪沐牡牧目睦穆苜钼|n:嗯|na:呐哪娜拿捺纳肭衲那钠镎|nai:乃奈奶柰氖耐艿萘鼐|nan:南喃囡楠男腩蝻赧难|nang:囊囔攮曩馕|nao:呶垴孬恼挠淖猱瑙硇脑蛲铙闹|ne:呢疒讷|nei:内馁|nen:嫩恁|neng:能|ni:伲你倪匿坭妮尼怩拟旎昵泥溺猊睨腻逆铌霓鲵|nian:埝年廿念拈捻撵碾蔫辇辗鲇鲶黏|niang:娘酿|niao:嬲尿脲茑袅鸟|nie:啮嗫孽捏涅聂臬蘖蹑镊镍陧颞|nin:您|ning:佞凝咛宁拧柠泞狞甯聍|niu:妞忸扭牛狃纽钮|nong:侬农哝弄浓脓|nou:耨|nu:努奴孥弩怒胬驽|nuan:暖|nuo:傩喏懦挪搦糯诺锘|nv:女恧衄钕|nve:疟虐|o:哦喔噢|ou:偶呕怄欧殴沤瓯耦藕讴鸥|pa:啪帕怕杷爬琶筢葩趴|pai:俳哌徘拍排派湃牌蒎|pan:判叛拚攀泮潘爿畔盘盼磐蟠袢襻蹒|pang:乓庞彷旁滂耪胖螃逄|pao:刨匏咆庖抛泡炮狍疱脬袍跑|pei:佩呸培帔旆沛胚裴赔辔配醅锫陪霈|pen:喷湓盆|peng:嘭堋彭怦抨捧朋棚澎烹砰硼碰篷膨蓬蟛鹏|pi:丕仳僻劈匹啤噼圮坯埤媲屁庀批披擗枇毗淠琵甓疋疲痞癖皮睥砒纰罴脾芘蚍蜱譬貔辟邳郫铍陴霹鼙|pian:偏片犏篇翩胼谝蹁骈骗|piao:剽嘌嫖殍漂瓢瞟票缥螵飘|pie:丿撇氕瞥苤|pin:品姘嫔拼榀牝聘贫频颦|ping:乒俜凭坪娉屏平枰瓶苹萍评鲆|po:叵坡婆泊泼珀皤破笸粕迫鄱钋钷颇魄|pou:剖掊裒|pu:仆匍噗圃埔扑攴攵普曝朴氆浦溥濮瀑璞脯莆菩葡蒲谱蹼铺镤镨|qi:七乞亓企俟其凄启嘁器圻奇契妻屺岂岐崎弃憩戚旗期杞柒栖桤棋槭欺歧气汔汽沏泣淇漆琦琪畦砌碛祁祈祺綦綮绮耆脐芑芪萁萋葺蕲蛴蜞讫起蹊迄颀骐骑鳍麒齐|qia:恰掐洽葜髂|qian:乾仟佥倩凵前千堑岍嵌悭愆慊扦掮搴椠欠歉浅潜牵签箝缱肷芊芡茜虔褰谦谴迁遣钎钤钱钳铅阡骞黔|qiang:丬呛墙嫱强戕戗抢枪樯炝羌羟腔蔷蜣襁跄锖锵镪|qiao:乔侨俏劁峭巧悄愀憔撬敲桥樵橇瞧硗窍缲翘荞诮谯跷锹鞒鞘|qie:且切妾怯惬挈窃箧郄锲|qin:亲侵勤吣嗪噙寝揿擒檎沁溱琴禽秦芩芹螓衾钦锓|qing:倾卿圊庆情擎晴檠氢氰清磬箐罄苘蜻謦请轻青顷鲭黥|qiong:琼穷穹筇芎茕蛩跫邛銎|qiu:丘俅囚巯楸求泅犰球秋糗虬蚯蝤裘赇逑遒邱酋鳅鼽|qu:劬区去取娶屈岖曲朐氍渠璩癯瞿磲祛蕖蘧蛆蛐蠼衢觑诎趋趣躯阒驱鸲麴黢龋|quan:全券劝圈悛拳权泉犬犭畎痊筌绻荃蜷诠辁醛铨颧鬈|que:却悫榷瘸确缺阕阙雀鹊|qun:群裙逡|ran:冉染然燃苒蚺髯|rang:嚷壤攘瓤禳穰让|rao:娆扰桡绕荛饶|re:惹热|ren:人亻仁仞任刃壬妊忍稔纫荏葚衽认轫韧饪|reng:仍扔|ri:日|rong:冗容嵘戎榕溶熔狨绒肜茸荣蓉蝾融|rou:揉柔糅肉蹂鞣|ru:乳儒入嚅如孺汝洳溽濡缛茹蓐薷蠕褥襦辱铷颥|ruan:朊软阮|rui:枘瑞睿芮蕊蕤蚋锐|run:润闰|ruo:偌弱箬若|sa:仨卅挲撒洒脎萨飒|sai:噻塞腮赛鳃|san:三伞叁散毵糁馓|sang:丧嗓搡桑磉颡|sao:埽嫂扫搔瘙缫臊骚鳋|se:啬涩瑟穑色铯|sen:森|seng:僧|sha:傻刹厦唼啥杀歃沙煞痧砂纱莎裟铩霎鲨|shai:晒筛酾|shan:删剡善埏姗嬗山彡扇擅杉汕潸煽珊疝缮膳膻舢芟苫蟮衫讪赡跚鄯钐闪陕骟鳝|shang:上伤商垧墒尚晌殇熵绱裳觞赏|shao:劭勺哨少捎梢潲烧稍筲绍艄芍苕蛸邵韶|she:佘厍奢射慑摄歙涉滠猞畲社舌舍蛇设赊赦麝|shen:什伸呻哂娠婶审慎椹沈深渖渗甚申矧砷神绅肾胂莘蜃诜谂身|sheng:剩升圣声嵊牲生甥盛省眚笙绳胜|shi:世事仕似使侍势匙十史嗜噬埘士失始实室尸屎市师式弑恃拭拾施时是柿氏湿炻狮矢石示礻筮舐莳蓍虱蚀螫视詩誓识试诗谥豉豕贳轼适逝释铈食饣饰驶鲥鲺|shou:兽受售守寿手扌授收狩瘦绶艏首|shu:书倏叔塾墅姝孰属庶恕戍抒摅数暑曙术束枢树梳殊殳毹沭淑漱澍熟疏秫竖纾署腧舒菽蔬薯蜀赎输述黍鼠|shua:刷唰耍|shuai:帅摔甩蟀衰|shuan:拴栓涮闩|shuang:双孀爽霜|shui:水氵睡税谁|shun:吮瞬舜顺|shuo:妁搠朔槊烁硕蒴说铄|si:丝兕厮厶司咝嗣嘶四姒寺巳思撕斯死汜泗澌祀私笥纟缌耜肆蛳锶饲驷鸶|song:凇宋崧嵩忪怂悚松淞竦耸菘讼诵送颂|sou:叟嗖嗽嗾搜擞溲瞍艘薮螋锼飕馊|su:俗僳嗉塑夙宿愫涑溯稣簌粟素肃苏蔌觫诉谡速酥|suan:狻算蒜酸|sui:岁濉燧眭睢碎祟穗绥荽虽谇遂邃隋随隧髓|sun:孙损榫狲笋荪隼飧|suo:唆唢嗍嗦娑所桫梭琐睃索缩羧蓑锁|ta:他塌塔她它挞榻溻獭趿踏蹋遢铊闼鳎|tai:台太态抬汰泰炱肽胎苔薹跆邰酞钛鲐|tan:叹坍坛坦忐探摊昙檀毯滩潭炭痰瘫碳袒覃谈谭贪郯钽锬|tang:倘傥唐堂塘帑搪棠樘汤淌溏烫瑭糖羰耥膛螗螳趟躺醣铴镗饧|tao:啕套掏桃洮涛淘滔绦萄讨逃陶韬饕鼗|te:忑忒慝特铽|teng:滕疼腾藤誊|ti:体倜剃剔啼嚏屉悌惕提替梯涕绨缇荑裼踢蹄逖醍锑题鹈|tian:填天忝恬掭殄添甜田畋腆舔阗|tiao:佻挑条眺祧窕笤粜蜩跳迢髫鲦龆|tie:帖萜贴铁餮|ting:亭停厅听婷庭廷挺梃汀烃町艇莛葶蜓霆|tong:仝佟僮同嗵彤恸捅桐桶潼痛瞳砼童筒统茼通酮铜|tou:亠偷头投透钭骰|tu:兔凸吐图土堍屠徒涂秃突荼菟途酴钍|tuan:团彖抟湍疃|tui:推煺腿蜕褪退颓|tun:吞屯暾氽臀豚饨|tuo:乇佗唾坨妥庹托拓拖柝椭橐沱沲砣箨脱跎酡陀驮驼鸵鼍|wa:佤哇娃娲挖洼瓦腽蛙袜|wai:外崴歪|wan:万丸剜婉完宛弯惋挽晚湾烷玩琬畹皖碗纨绾脘腕芄菀蜿豌顽|wang:亡妄往忘惘旺望枉汪王网罔辋魍|wei:为伟伪位偎卫危味唯喂囗围圩委威娓尉尾嵬巍帏帷微惟慰未桅沩洧涠渭潍炜煨猥猬玮畏痿纬维胃艉苇萎葳蔚薇诿谓軎违逶闱隈韦韪魏鲔|wen:刎吻文汶温玟璺瘟稳紊纹蚊问闻阌雯|weng:嗡瓮翁蓊蕹|wo:倭卧幄我挝握斡沃涡渥硪窝肟莴蜗龌|wu:乌五仵伍侮兀务勿午吴吾呒呜唔圬坞妩婺寤屋巫庑忤怃悟戊捂无晤杌梧武毋污浯焐物牾痦舞芜芴蜈诬误迕邬鋈钨阢雾骛鹉鹜鼯|xi:习僖兮吸唏喜嘻夕奚媳嬉屣希席徙息悉惜戏昔晰曦析樨檄欷汐洗浠淅溪烯熄熙熹牺犀玺皙矽硒禊禧稀穸粞系细羲翕膝舄舾菥葸蓰蜥螅蟋袭西觋郗醯铣锡阋隙隰饩鼷|xia:下侠匣吓夏峡暇柙狎狭瑕瞎硖罅虾辖遐霞黠|xian:仙先冼县咸娴嫌宪岘弦掀显暹氙涎燹猃献现痫祆筅籼纤线羡腺舷苋莶藓蚬衔贤跣跹酰锨闲限险陷霰馅鲜鹇|xiang:乡享像厢向响巷庠想橡湘相祥箱缃翔芗葙蟓襄详象镶项飨饷香骧鲞|xiao:哓哮啸嚣孝宵小崤效晓枭枵校消淆潇硝笑筱箫绡肖萧逍销霄骁魈|xie:些亵偕写勰协卸屑廨懈挟携撷斜械楔榍榭歇泄泻渫瀣燮獬绁缬胁薤蝎蟹谐谢躞邂邪鞋|xin:信囟心忄忻新昕欣歆芯薪衅辛鑫锌馨|xing:兴刑型姓幸形性悻惺擤星杏猩硎腥荇荥行邢醒陉|xiong:兄凶匈汹熊胸雄|xiu:休修咻嗅岫庥朽溴琇秀绣羞袖貅锈馐髹鸺|xu:勖叙吁嘘墟婿序徐恤戌旭栩洫溆煦盱糈絮绪续胥蓄蓿虚许诩酗醑需须顼|xuan:儇喧宣悬懸揎旋暄楦泫渲漩炫煊玄璇痃癣眩碹绚萱谖轩选铉镟|xue:削学泶穴薛血谑踅雪靴鳕|xun:勋埙寻峋巡巽徇循恂旬曛殉汛洵浔熏獯窨荀荨蕈薰训讯询迅逊醺驯鲟|ya:丫亚伢压吖呀哑垭娅岈崖押揠桠氩涯牙琊痖睚砑芽蚜衙讶轧迓雅鸦鸭|yan:严俨偃兖厌厣咽唁堰奄妍嫣宴岩崦延彦恹掩晏檐沿淹湮滟演炎烟焉焰焱燕琰盐眼研砚筵罨胭腌艳芫菸蜒衍言讠谚谳赝郾鄢酽闫阉阎雁颜餍验魇鼹|yang:仰佯养央徉怏恙扬揚杨样殃氧泱洋漾炀烊疡痒秧羊蛘阳鞅鸯|yao:吆咬夭妖姚尧崾幺徭摇曜杳爻珧瑶窈窑繇耀肴腰舀药要谣轺遥邀钥鳐鹞|ye:业也冶叶噎夜掖揶晔曳椰液烨爷耶腋谒邺野铘靥页|yi:一义乙亦亿以仪伊佚佾依倚刈劓医呓咦咿噫圯埸壹夷奕姨宜屹峄嶷已异弈弋彝役忆怡怿悒意懿抑挹揖旖易椅欹殪毅沂溢漪熠猗疑疫痍瘗癔益眙矣移绎缢羿翊翌翳翼肄胰臆舣艺苡薏蚁蜴衣衤裔议译诒诣谊贻轶迤逸遗邑酏钇铱镒镱颐饴驿黟|yin:印吟吲喑因垠堙夤姻寅尹廴引殷氤洇淫狺瘾胤茚茵荫蚓鄞铟银阴隐霪音饮|ying:嘤婴媵嬴应影撄映楹樱滢潆瀛瑛璎瘿盈硬缨罂膺英茔荧莹莺萤营萦蓥蝇赢迎郢颍颖鹦鹰|yo:哟唷|yong:佣俑勇咏喁墉壅庸恿慵拥永泳涌用甬痈臃蛹踊邕镛雍饔鳙|you:优佑侑卣又友右呦囿宥尢尤幼幽忧悠攸有柚油游牖犹猷由疣莜莠莸蚰蚴蝣诱邮酉釉铀铕鱿黝鼬|yu:与予于伛余俞俣喻圄圉域妤妪娱宇寓屿峪嵛庾御愈愉愚揄於昱榆欤欲毓浴淤渔渝煜燠狱狳玉瑜瘀瘐盂禹禺窬窳竽纡羽聿肀育腴臾舁舆芋萸蓣虞蜮蝓裕觎誉语谀谕豫迂逾遇郁钰阈隅雨雩预饫馀驭鬻鱼鹆鹬龉|yuan:元冤原员园圆垣垸塬媛怨愿掾援橼沅渊源爰猿瑗眢箢缘苑螈袁辕远院鸢鸳鼋|yue:刖岳悦曰月樾瀹粤约越跃钺阅龠|yun:云允匀孕恽愠昀晕殒氲熨狁筠纭耘芸蕴运郓郧酝陨韫韵|za:匝咂咋拶杂砸|zai:仔再哉在宰崽栽灾甾载|zan:咱攒昝暂瓒簪糌赞趱錾|zang:奘脏臧葬赃驵|zao:凿唣噪早枣澡灶燥皂糟藻蚤躁造遭|ze:仄则啧帻择昃泽笮箦舴责赜迮|zei:贼|zen:怎谮|zeng:增憎甑缯罾赠锃|zha:乍吒咤哳喳扎揸札柞栅楂榨渣炸痄眨砟蚱诈铡闸齄|zhai:债宅寨摘斋瘵砦窄|zhan:占展崭战搌斩旃栈毡沾湛盏瞻站粘绽蘸詹谵|zhang:丈仉仗嫜嶂帐幛张彰掌杖樟涨漳獐璋瘴章胀蟑账鄣长障|zhao:兆召啁找招昭棹沼照爪笊罩肇诏赵钊|zhe:哲折摺柘浙着磔者蔗蛰蜇褶谪赭辄辙这遮锗鹧|zhen:侦圳帧振斟朕枕桢榛浈珍甄畛疹真砧祯稹箴缜胗臻蓁诊贞赈轸针镇阵震鸩|zheng:争峥征徵怔拯挣政整正狰症睁筝蒸证诤郑钲铮|zhi:之侄值制卮只吱咫址埴夂峙帙帜彘志忮执指挚掷摭支旨智枝枳栀栉桎植止殖汁治滞炙痔痣直知祉祗秩稚窒絷纸织置职肢胝脂膣至致芝芷蛭蜘觯豸质贽趾跖踬踯轵轾郅酯陟雉骘鸷黹|zhong:中仲众冢忠盅种终肿舯螽衷踵重钟锺|zhou:周咒妯宙州帚昼洲皱籀粥纣绉肘胄舟荮诌轴酎骤|zhu:丶主伫住侏助嘱拄朱杼柱株槠橥注洙渚潴炷烛煮猪珠疰瘃瞩祝竹竺筑箸翥舳苎茱著蛀蛛诛诸贮躅逐邾铢铸驻麈|zhua:抓|zhuai:拽|zhuan:专啭撰砖篆赚转颛馔|zhuang:壮妆庄撞桩状装|zhui:坠惴缀缒赘追锥隹骓|zhun:准窀肫谆|zhuo:倬卓啄拙捉擢斫桌浊浞涿濯灼禚茁诼酌镯|zi:兹咨姊姿子字孜孳嵫恣梓淄渍滋滓眦秭笫籽粢紫缁耔自觜訾谘赀资趑辎锱髭鲻龇|zong:偬宗总棕粽纵综腙踪鬃|zou:奏揍楱诹走邹鄹陬驺鲰|zu:俎卒族祖租组诅足镞阻|zuan:攥纂缵躜钻|zui:嘴最罪蕞醉|zun:尊撙樽遵鳟|zuo:佐作做唑坐左座怍昨琢祚胙阼";
+// ---------- search core: match what was typed or heard to a name ----------
+// Pure functions only (tested in Node with shared/test_search.js). Needs PY_RAW (shared/pinyin.js) in scope.
+const PY = new Map();
+PY_RAW.split('|').forEach(g => { const i = g.indexOf(':'), s = g.slice(0, i); for (const c of g.slice(i + 1)) PY.set(c, s); });
+// toneless pinyin, folded so accent and recogniser slips still meet: zh/z, ch/c, sh/s, l/n, -ng/-n
+const fz = s => s.replace(/^zh/, 'z').replace(/^ch/, 'c').replace(/^sh/, 's').replace(/^l/, 'n').replace(/ng$/, 'n');
+const hanOnly = s => (s || '').replace(/[^一-鿿]/g, '');
+const pySyl = s => [...hanOnly(s)].map(c => PY.get(c)).filter(Boolean).map(fz);
+const grams = a => a.length === 1 ? [a[0]] : a.slice(0, -1).map((x, i) => x + '\u0001' + a[i + 1]);
+const GENERIC = /(胡志明市|胡志明|西贡|地铁站)/g;
+const FILLER = /(帮我|给我|我要|我想要|我想|麻烦|请你|能不能|可不可以|看一下|看一看|看看|查一下|查查|搜一下|搜索|找一下|找找|定位到|飞到|飞去|带我去|打开|显示|一下|那个|这个|一家|，|。|？|！|,|\?|!)/g;
+const EN_STOP = new Set(['the', 'hotel', 'hotels', 'resort', 'resorts', 'and', 'by', 'a', 'an', 'at', 'of', 'in', 'on', 'ho chi minh', 'saigon', 'vietnam', 'cho', 'chua', 'ga', 'spa', 'sha', 'plus', 'extra']);
+const enTok = s => (s || '').toLowerCase().replace(/[（(].*?[)）]/g, ' ').normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .replace(/[^a-z0-9]+/g, ' ').split(' ').filter(t => t && !EN_STOP.has(t));
+
+// how much of the query is found in the name (weighted 0.7) and how much of the name the query explains (0.3)
+function overlap(q, n) {
+  if (!q.length || !n.length) return 0;
+  const ns = new Set(n), qs = new Set(q);
+  let a = 0, b = 0;
+  for (const g of q) if (ns.has(g)) a++;
+  for (const g of ns) if (qs.has(g)) b++;
+  return 0.7 * a / q.length + 0.3 * b / ns.size;
+}
+function lev1(a, b) {                         // at most one typo
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, e = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++e > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return e + (a.length - i) + (b.length - j) <= 1;
+}
+function enScore(q, n) {
+  if (!q.length || !n.length) return 0;
+  const near = (t, u) => t === u || (t.length >= 3 && u.startsWith(t)) || (t.length >= 5 && lev1(t, u));
+  let a = 0, b = 0;
+  for (const t of q) if (n.some(u => near(t, u))) a++;
+  for (const u of n) if (q.some(t => near(t, u))) b++;
+  return 0.7 * a / q.length + 0.3 * b / n.length;
+}
+
+function qObj(text) {
+  const clean = text.replace(FILLER, ' ').replace(GENERIC, ' ');
+  const han = hanOnly(clean), py = pySyl(han);
+  return {han, hanU: [...han], hanB: grams([...han]), py, pyB: grams(py), en: enTok(clean)};
+}
+
+function buildIndex(hotels, unloc) {
+  const mk = (h, i, loc) => {
+    const cn = hanOnly((h.cn || '').replace(GENERIC, '')), py = pySyl(cn);
+    return {h, i, loc, cn, cnU: [...cn], cnB: grams([...cn]), py, pyB: grams(py), en: enTok(h.en)};
+  };
+  return [...hotels.map((h, i) => mk(h, i, true)), ...(unloc || []).map((h, i) => mk(h, i, false))];
+}
+function scoreHotel(e, q) {
+  let s = 0;
+  if (q.han.length >= 2) {
+    if (e.cn.includes(q.han)) s = 0.8 + 0.2 * Math.min(1, q.han.length / Math.max(1, e.cn.length));
+    // pairs keep word order; single characters / syllables forgive words said in between (芭东…假日)
+    s = Math.max(s, 0.6 * overlap(q.hanB, e.cnB) + 0.4 * overlap(q.hanU, e.cnU), 0.95 * (0.6 * overlap(q.pyB, e.pyB) + 0.4 * overlap(q.py, e.py)));
+  } else if (q.han.length === 1 && e.cn.includes(q.han)) s = 0.3;
+  if (q.en.length) s = Math.max(s, enScore(q.en, e.en));
+  return s;
+}
+// best hotels for one or several transcripts (speech gives alternatives): highest score per hotel wins
+function rank(idx, texts, min = 0.3, n = 12) {
+  const qs = texts.map(t => qObj(t)), best = new Map();
+  for (const e of idx) {
+    let s = 0;
+    for (const q of qs) s = Math.max(s, scoreHotel(e, q));
+    if (s >= min) best.set(e, s);
+  }
+  return [...best].map(([e, s]) => ({e, s})).sort((a, b) => b.s - a.s || (a.e.loc ? 0 : 1) - (b.e.loc ? 0 : 1)).slice(0, n);
+}
+// ---------- place search: box + voice in the top bar; finds places, MRT stations, malls and named buildings ----------
+let SIDX = [], srchItems = [], srchSel = -1, srchFor = '';
+const ALIAS = {"landmark81": "地标塔81 地标塔 地标 81 81 层 大树塔 最高楼", "bitexco": "比特斯科 莲花塔 停机坪", "notredame": "红教堂 圣母大教堂 红砖教堂 圣母圣殿主教座堂", "postoffice": "西贡邮局 百年邮局", "palace": "总统府 独立宫", "benthanh": "滨城市场 边青市场 宾城市场 滨城", "cityhall": "人民委员会大厦", "opera": "大剧院 市立剧院", "nguyenhue": "阮惠大道 步行街", "warmuseum": "战争博物馆", "tandinh": "新定教堂 粉色教堂", "jadeemperor": "玉皇殿 福海寺", "thienhau": "妈祖庙 天后庙", "buivien": "酒吧街 背包客街 范五老街", "thaodien": "草甸 富人区", "thuthiem": "首添 守添新都市", "cholon": "唐人街 中国城 第五郡 第六郡", "phumyhung": "富美兴区 富美兴 第七郡 七郡 韩国街", "marinaifc": "IFC", "bason": "巴森桥 守添二桥", "nguyenhuecafe": "咖啡公寓 网红公寓", "airport": "机场 airport 新山一机场 胡志明机场 西贡机场 SGN 新山一", "longthanh": "新机场 龙城机场 隆城", "cuchi": "古芝 地道战", "secc": "国际会展中心", "station": "火车站", "bachdang": "游船码头 水上巴士", "dongkhoi": "东桂街 第一郡 一区"};
+function srchSay(msg, ms = 4200) {
+  const el = $('#srch-msg');
+  el.textContent = msg; el.hidden = !msg;
+  clearTimeout(srchSay.t);
+  if (msg) srchSay.t = setTimeout(() => { el.hidden = true; }, ms);
+}
+function buildFind() {
+  const L = [], used = new Set(), low = t => (t || '').toLowerCase();
+  for (const p of D.places) { const m = PLACES[p.key]; L.push({cn: m.zh + ' ' + (ALIAS[p.key] || ''), en: m.en + ' ' + m.zh.replace(/[^\x20-\x7e]/g, ' '), zh: m.zh, sub: m.en, tag: glyphOf(p), c: `var(--${m.type === 'port' ? 'transit' : m.type})`, w: 0.07 + 0.06 * (m.prio || 300) / 700, pl: 1, go: () => goPlace(p)}); used.add(low(m.en)); }
+  for (const p of D.pois) {
+    const st = p.k === 'station'; if (!st && used.has(low(p.name))) continue; used.add(low(p.name));
+    L.push({cn: p.name_zh || '', en: p.name, zh: p.name_zh || p.name, sub: st ? `${p.name} · ${stLine(p)}` : '商场 · Mall', tag: st ? ROUTE[p.lines[0]].kind : '商', c: st ? ROUTE[p.lines[0]].colour : 'var(--mall)', w: st ? 0.07 : 0.04, go: () => { flyTo(p.x, p.y, (p.z || 0) + 16, 700); openCard(poiCard(p), {bi: -1, pin: p.pin}); ding(); }});
+  }
+  const best = new Map();                    // every named building once: its tallest piece
+  for (let i = 0; i < city.count; i++) { const nm = city.name(i); if (nm < 0) continue; const h = city.h(i), o = best.get(nm); if (!o || h > o.h) best.set(nm, {i, h}); }
+  for (const [nm, {i, h}] of best) {
+    const name = D.names[nm]; if (!name || /^(blk|block)?\s*\d+[a-z]?$/i.test(name) || used.has(low(name))) continue;
+    L.push({cn: name, en: name, zh: name, sub: `${CAT_ZH[city.cat(i)]} · 约 ${Math.round(h)} 米`, tag: '楼', c: 'var(--area)', w: Math.min(0.03, h / 6000), go: () => { const c = city.centre(i); flyTo(c.x, c.y, topOf(i)); showBuilding(i); }});
+  }
+  return buildIndex(L, []);
+}
+// Chinese names typed in pinyin without tones (jinsha, wujielu, niu che shui): must start at the beginning of a syllable
+function pyTyped(text) {
+  const q = text.toLowerCase().trim(); if (!/^[a-z' ]+$/.test(q)) return [];
+  const t = q.replace(/[^a-z]/g, ''), out = []; if (t.length < 4) return out;
+  for (const e of SIDX) {
+    if (!e.pj) e.pj = (e.h.cn || '').split(' ').map(w => [...hanOnly(w)].map(c => PY.get(c) || '')).filter(w => w.length);
+    let s = 0;
+    for (const w of e.pj) for (let i = 0; i < w.length; i++) { const r = w.slice(i).join(''); if (r.startsWith(t)) s = Math.max(s, 0.62 + 0.3 * t.length / w.join('').length); }
+    if (s) out.push({e, s});
+  }
+  return out;
+}
+function find(texts) {
+  const best = new Map();
+  for (const r of [...rank(SIDX, texts, 0.34, 60), ...texts.flatMap(pyTyped)]) best.set(r.e, Math.max(best.get(r.e) || 0, r.s));
+  const T = new Set(texts.map(hanOnly).filter(t => t.length > 1)), full = e => T.size && (e.h.cn || '').split(' ').some(w => T.has(hanOnly(w))) ? 0.25 : 0, Q = new Set(texts.map(t => t.toLowerCase().trim())), word = e => e.h.pl && (e.h.cn || '').toLowerCase().split(' ').some(w => Q.has(w)) ? (Q.size && /[a-z]/.test([...Q][0]) ? 0.4 : 0.12) : 0;      // the whole name typed (乌布) beats a longer name that contains it (乌布市场)
+  return [...best].map(([e, s]) => ({e, s: s + e.h.w + full(e) + word(e)})).sort((a, b) => b.s - a.s).slice(0, 8);
+}
+function srchRender(items) {
+  srchItems = items; srchSel = items.length ? 0 : -1;
+  const list = $('#srch-list');
+  if (!items.length) { list.hidden = true; list.innerHTML = ''; return; }
+  list.innerHTML = items.map((it, k) => `<button role="option" data-k="${k}" aria-selected="${k === srchSel}"><span class="pb" style="--c:${it.e.h.c}">${esc(it.e.h.tag)}</span><span class="nm">${esc(it.e.h.zh)}<small>${esc(it.e.h.sub)}</small></span><span class="pv"></span></button>`).join('');
+  list.hidden = false;
+  list.querySelectorAll('[data-k]').forEach(b => b.onmousedown = e => { e.preventDefault(); srchChoose(srchItems[+b.dataset.k]); });
+}
+function srchSuggest(text) { const t = text.trim(); srchFor = t; srchRender(t ? find([t]) : []); }
+function srchChoose(it) {
+  if (!it) return;
+  $('#srch-list').hidden = true; $('#srch-q').value = it.e.h.zh; it.e.h.go(); $('#srch-q').blur();
+}
+// Enter, or a finished voice result: act on the clear winner, otherwise leave the choices open
+function srchAct(texts, fromVoice) {
+  const r = find(texts);
+  if (!r.length) { srchRender([]); srchSay(`没找到「${texts[0]}」。可以换个叫法，或者用英文名`); return; }
+  if (!fromVoice || (r[0].s >= 0.6 && r[0].s - (r[1] ? r[1].s : 0) >= 0.08)) return srchChoose(r[0]);
+  srchRender(r); srchSay(`有 ${r.length} 个名字相近，点一下选`);
+}
+
+// ----- voice -----
+// Inside Claude the platform's dictation holds the microphone; on a plain web page (GitHub Pages) the browser's own
+// speech recognition does; with neither, the phone keyboard's microphone still types into the box.
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false, srchLang = 'zh-CN', DICT = null, dictBuf = '', dictNoLang = false;
+try { srchLang = localStorage.getItem('skyline-voice-lang') || 'zh-CN'; } catch (e) {}
+function dictWire(d) {
+  DICT = d;
+  d.onPartial(({text}) => { if (text) { $('#srch-q').value = (dictBuf + text).trim(); srchSuggest($('#srch-q').value); } });
+  d.onFinal(({text}) => { dictBuf += text; $('#srch-q').value = dictBuf.trim(); d.stop().catch(() => {}); });   // one phrase is enough
+  d.onState(({state, reason}) => {
+    const mic = $('#srch-mic'), on = state !== 'idle';
+    mic.classList.toggle('on', on); mic.setAttribute('aria-pressed', String(on));
+    if (state === 'listening') srchSay('在听… 说一个景点、地铁站或楼的名字', 8000);
+    if (on) return;
+    const said = dictBuf.trim(); dictBuf = '';
+    if (said) { srchSay(''); srchAct([said], true); return; }
+    const m = {
+      not_granted: '麦克风没有权限。可以在这个页面的权限菜单里打开，或者直接打字搜索',
+      unavailable: dictNoLang ? '这里用不了语音听写，可以直接打字搜索' : '这个语言的听写用不了，再点一次麦克风改用默认语言',
+      rate_limited: '语音用得太频繁了，稍等一下再试', upstream_error: '语音服务出错了，再点一次试试',
+    }[reason];
+    if (reason === 'unavailable' && !dictNoLang) dictNoLang = true;
+    srchSay(m || '', m ? 7000 : 0);
+  });
+}
+function voiceStart() {
+  const inp = $('#srch-q'), mic = $('#srch-mic');
+  if (DICT) {
+    if (DICT.active()) { DICT.stop().catch(() => {}); return; }
+    dictBuf = ''; inp.value = '';
+    DICT.start(dictNoLang ? {} : {language: srchLang === 'en-US' ? 'en' : 'zh'}).catch(e => {
+      if (e && e.code === 'no_gesture') srchSay('请再点一次麦克风');
+    });
+    return;
+  }
+  if (!SR) { inp.focus(); srchSay('这个浏览器不支持网页语音。点搜索框后，用手机键盘上的麦克风说出地点名也可以', 7000); return; }
+  if (listening) { rec.stop(); return; }
+  rec = new SR();
+  rec.lang = srchLang; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+  rec.onstart = () => { listening = true; mic.classList.add('on'); mic.setAttribute('aria-pressed', 'true'); inp.value = ''; srchSay('在听… 说一个景点、地铁站或楼的名字', 8000); };
+  rec.onresult = ev => {
+    const r = ev.results[ev.results.length - 1], alts = [...r].map(a => a.transcript.trim()).filter(Boolean);
+    if (!alts.length) return;
+    inp.value = alts[0];
+    if (r.isFinal) { srchSay(''); srchAct(alts, true); } else srchSuggest(alts[0]);
+  };
+  rec.onerror = ev => {
+    const m = {
+      'not-allowed': '麦克风没有权限。请在浏览器里允许使用麦克风，或者点搜索框用键盘上的麦克风说',
+      'service-not-allowed': '这个浏览器不让网页用语音识别。点搜索框，用键盘上的麦克风说也可以',
+      'network': '语音识别服务连不上（Chrome 的语音识别要连 Google）。点搜索框，用键盘上的麦克风说也可以',
+      'no-speech': '没听到声音，再点一次麦克风试试',
+      'audio-capture': '没找到麦克风',
+    }[ev.error];
+    if (ev.error !== 'aborted') srchSay(m || '语音识别出错：' + ev.error, 7000);
+  };
+  rec.onend = () => { listening = false; mic.classList.remove('on'); mic.setAttribute('aria-pressed', 'false'); };
+  try { rec.start(); } catch (e) { srchSay('语音没能启动：' + e.message); }
+}
+
+
+function initSearch() {
+  SIDX = buildFind();
+  if (window.claude && typeof window.claude.use === 'function') window.claude.use('dictation').then(d => { if (d) dictWire(d); }).catch(() => {});
+  const box = document.createElement('div'); box.className = 'srch';
+  box.innerHTML = `<div class="srch-box">
+      <svg class="srch-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="srch-q" type="search" placeholder="搜景点、商场、地铁站或楼名" autocomplete="off" enterkeyhint="search" aria-label="搜索景点、商场、地铁站或楼名" aria-controls="srch-list">
+      <button class="srch-lang" id="srch-lang" type="button" title="语音识别的语言（点一下切换）">${srchLang === 'en-US' ? 'EN' : '中'}</button>
+      <button class="srch-mic" id="srch-mic" type="button" aria-label="语音搜索" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </div>
+    <div class="srch-list panel" id="srch-list" role="listbox" hidden></div>
+    <div class="srch-msg" id="srch-msg" role="status" aria-live="polite" hidden></div>`;
+  document.querySelector('.top').appendChild(box);
+  const inp = $('#srch-q'); let t = 0;
+  inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => srchSuggest(inp.value), 90); });
+  inp.addEventListener('focus', () => { if (inp.value.trim()) srchSuggest(inp.value); });
+  inp.addEventListener('blur', () => setTimeout(() => { $('#srch-list').hidden = true; }, 120));
+  inp.addEventListener('keydown', e => {
+    const list = $('#srch-list');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!srchItems.length) return;
+      e.preventDefault(); srchSel = (srchSel + (e.key === 'ArrowDown' ? 1 : -1) + srchItems.length) % srchItems.length;
+      list.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-selected', String(+b.dataset.k === srchSel)));
+      list.querySelector(`[data-k="${srchSel}"]`)?.scrollIntoView({block: 'nearest'});
+    } else if (e.key === 'Enter') {
+      e.preventDefault(); clearTimeout(t);
+      const v = inp.value.trim(); if (srchFor !== v) srchSuggest(v);          // typed faster than the suggestions caught up
+      if (!list.hidden && srchSel >= 0) srchChoose(srchItems[srchSel]); else if (v) srchAct([v], false);
+    } else if (e.key === 'Escape') { list.hidden = true; e.stopPropagation(); }
+  });
+  $('#srch-mic').onclick = voiceStart;
+  $('#srch-lang').onclick = e => {
+    srchLang = srchLang === 'zh-CN' ? 'en-US' : 'zh-CN'; e.currentTarget.textContent = srchLang === 'en-US' ? 'EN' : '中';
+    try { localStorage.setItem('skyline-voice-lang', srchLang); } catch (err) {}
+    dictNoLang = false; srchSay(srchLang === 'en-US' ? '语音改为英文识别：适合直接说英文名' : '语音改为中文识别');
+  };
+}
+// search:end
+
+// ---------- boot ----------
+const LITE = innerWidth < 760 || (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4;      // phones: same island, coarser hills and fewer trees
+const loadBar = k => { const b = $('#load-bar'); if (b) b.style.width = Math.round(k * 100) + '%'; };
+const getJSON = f => fetch(f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); });
+loadBar(0.06);
+Promise.all([getJSON('city.json'), getJSON('city3d.json')]).then(async ([data, E]) => {
+  loadBar(0.35);
+  D = data;
+
+  D.places.forEach(p => { if (p.bi >= 0 && !['area', 'beach'].includes(PLACES[p.key].type)) poiByB.set(p.bi, p); });
+  await initScene(E);
+  buildFilters();
+  applyLook();
+  buildPins();
+  initSearch();
+  new ResizeObserver(() => layout()).observe(wrap);
+  layout();
+  $('#loading').hidden = true;
+  requestAnimationFrame(loop);
+  setTimeout(popPins, 150);
+}).catch(err => {
+  $('#loading').innerHTML = `<div><b>城市数据没有载入</b>刷新页面再试一次（${esc(err.message)}）</div>`;
+});
+})();
+</script>
+
+</body></html>

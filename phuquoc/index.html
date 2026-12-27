@@ -1,0 +1,1285 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>富国岛天际线沙盘</title>
+<meta name="description" content="富国岛 3D 沙盘：真实地形、真实颜色的立体地图，可以看阳东镇、长滩、日落小镇、接吻桥、香岛、肯沙滩、富国大世界和珍珠乐园，搜索或用语音找海滩、景点和商场，点楼看名称和高度">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap'; document.head.appendChild(l); }</script>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<style>
+/* Layout: one-screen app. Top bar = name + 视角切换; the 3D stage fills the rest; filters float on the left,
+   the detail card slides in on the right (bottom sheet on phones). Price tier is the loudest color on screen. */
+:root{
+  --bg:#ECEFF1; --panel:#FFFFFF; --panel-2:#F3F5F6; --ink:#15202A; --muted:#5A6874; --line:#D5DCE1;
+  --accent:#FFC21A; --accent-ink:#1E1600;
+  --hi:#D2283F; --mid:#16788A; --lo:#64748B; --mall:#D88400; --sight:#2C9A5A; --transit:#3B5BC6; --office:#5B21B6; --night:#C026D3; --area:#475569;
+  --sky-top:#BFD1DF; --sky-bot:#EDEBE6; --ground:#E3E0D9; --clay:#F7F5F1; --water:#94C0CE; --park:#B6D29F; --road:#D3CDC0; --rail:#55A563;
+  --sand:#EADFC0; --land-lo:#D3DDBD; --land-mid:#A6BD8A; --land-hi:#6C8A5A; --runway:#8B8F96; --beach:#0E8F9C; --view:#7C3AED;
+  --f-ui:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-num:"Barlow Condensed","DIN Alternate","Arial Narrow",sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1218; --panel:#151E27; --panel-2:#1B2631; --ink:#E5ECF2; --muted:#94A3B1; --line:#283541;
+    --accent:#FFC21A; --accent-ink:#1E1600;
+    --hi:#FF4E62; --mid:#3DB6CC; --lo:#9AA8BA; --mall:#FFA62B; --sight:#4CC27E; --transit:#7C9CFF; --office:#A78BFA; --night:#E879F9; --area:#A3B1C2;
+    --sky-top:#08101C; --sky-bot:#1F2C42; --ground:#111922; --clay:#3B4756; --water:#1B4156; --park:#1E3828; --road:#2A3543; --rail:#4D9C5B;
+    --sand:#5A5340; --land-lo:#2D3B2C; --land-mid:#26412D; --land-hi:#1B3423; --runway:#3D4652; --beach:#3CC8D4; --view:#A78BFA;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1218; --panel:#151E27; --panel-2:#1B2631; --ink:#E5ECF2; --muted:#94A3B1; --line:#283541;
+  --accent:#FFC21A; --accent-ink:#1E1600;
+  --hi:#FF4E62; --mid:#3DB6CC; --lo:#9AA8BA; --mall:#FFA62B; --sight:#4CC27E; --transit:#7C9CFF; --office:#A78BFA; --night:#E879F9; --area:#A3B1C2;
+  --sky-top:#08101C; --sky-bot:#1F2C42; --ground:#111922; --clay:#3B4756; --water:#1B4156; --park:#1E3828; --road:#2A3543; --rail:#4D9C5B;
+  --sand:#5A5340; --land-lo:#2D3B2C; --land-mid:#26412D; --land-hi:#1B3423; --runway:#3D4652; --beach:#3CC8D4; --view:#A78BFA;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);overflow:hidden}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{height:100%;display:flex;flex-direction:column}
+
+/* top bar */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:10px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:var(--panel);border-bottom:1px solid var(--line);position:relative;z-index:5}
+.brand{display:flex;flex-direction:column;min-width:0}
+.chip.wide{border-radius:8px}
+.brand b{font-size:17px;letter-spacing:.02em;text-wrap:balance}
+.brand span{font-family:var(--f-num);font-size:13px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.views{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none;align-items:center}
+.views::-webkit-scrollbar{display:none}
+.views .lbl{font-size:11px;color:var(--muted);letter-spacing:.08em;white-space:nowrap;padding-left:6px}
+.views button{white-space:nowrap;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.views button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+/* stage */
+.wrap{position:relative;flex:1;min-height:0;overflow:hidden;background:linear-gradient(var(--sky-top),var(--sky-bot) 58%,var(--sky-bot))}
+.stage{position:absolute;left:0;top:0;overflow:hidden;z-index:1}
+#gl{display:block;width:100%;height:100%;touch-action:none}
+#photo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .25s}
+.pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+
+/* pins: a stem from the roof, a bubble on top */
+.pin{position:absolute;left:0;top:0;pointer-events:auto;border:0;background:none;padding:0;margin:0;cursor:pointer;--c:var(--muted)}
+.pin[hidden]{display:none}
+.pin::before{content:"";position:absolute;left:-1px;bottom:3px;width:2px;height:15px;background:var(--c);opacity:.9}
+.pin::after{content:"";position:absolute;left:-4px;bottom:-1px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--panel)}
+.pin .b{position:absolute;bottom:17px;left:0;transform:translateX(-50%);transform-origin:50% 100%;display:flex;align-items:center;gap:5px;
+  white-space:nowrap;padding:2px 9px 2px 3px;border-radius:999px;font-size:12px;font-weight:600;line-height:18px;
+  background:var(--panel);color:var(--ink);border:1.5px solid var(--c);box-shadow:0 3px 10px rgba(10,20,30,.22)}
+.pin .b i{font-style:normal;font-family:var(--f-num);font-weight:700;min-width:20px;height:18px;border-radius:9px;padding:0 4px;
+  background:var(--c);color:#fff;display:grid;place-items:center;font-size:12px;letter-spacing:.02em}
+.pin.hi{--c:var(--hi)} .pin.hi .b{background:var(--hi);color:#fff} .pin.hi .b i{background:#fff;color:var(--hi)}
+.pin.mid{--c:var(--mid)} .pin.lo{--c:var(--lo)} .pin.lo .b{border-style:dashed}
+.pin.mall{--c:var(--mall)} .pin.sight{--c:var(--sight)} .pin.transit{--c:var(--transit)}
+.pin.transit .b{font-size:11px;padding-right:7px}
+.pin.here{--c:var(--accent)} .pin.here .b{background:var(--accent);color:var(--accent-ink);border-color:var(--accent-ink)} .pin.here .b i{background:var(--accent-ink);color:var(--accent)}
+.pin.tmp{--c:var(--ink)}
+.pin.office{--c:var(--office)} .pin.office .b{background:var(--office);color:#fff;font-size:13px;padding:4px 12px 4px 4px;border-color:#fff}
+.pin.office .b i{background:#fff;color:var(--office);min-width:22px;height:22px;border-radius:11px}
+.pin.office::after{width:12px;height:12px;left:-6px;bottom:-3px;animation:ring 1.8s ease-out infinite}
+@keyframes ring{0%{box-shadow:0 0 0 2px var(--panel),0 0 0 2px var(--office)}100%{box-shadow:0 0 0 2px var(--panel),0 0 0 18px transparent}}
+.pin.night{--c:var(--night)}
+.pin.beach{--c:var(--beach)} .pin.view{--c:var(--view)} .pin.port{--c:var(--transit)} .pin.island{--c:var(--sight)} .pin.island .b{border-style:dashed}
+.pin.area{--c:var(--area)} .pin.area .b{border-style:dashed}
+.pin.transit .b i{background:var(--lc,var(--transit))}
+.pin.transit .b{border-color:var(--lc,var(--transit))}
+.pin.transit::before,.pin.transit::after{background:var(--lc,var(--transit))}
+.pin.p4 .b{opacity:.88}
+.pin.dot .b,.pin.dot::before{display:none}
+.pin.dot::after{width:7px;height:7px;left:-3.5px}
+.pin.sel{z-index:5000!important}
+.pin.sel .b{box-shadow:0 0 0 3px var(--accent),0 4px 14px rgba(10,20,30,.3)}
+.pin.pop .b{animation:pop .55s cubic-bezier(.3,1.7,.5,1) both}
+.pin.pop.dot::after{animation:dotpop .4s ease-out both}
+@keyframes pop{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
+@keyframes dotpop{from{transform:scale(0)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pin.pop .b,.pin.pop.dot::after,.pin.office::after{animation:none}}
+
+/* floating panels */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px rgba(10,20,30,.16)}
+.rail{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:12px;width:212px;max-height:calc(100% - 24px);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px;z-index:3}
+.rail h4{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:3px 9px;font-size:12px;cursor:pointer}
+.chip .sw{width:9px;height:9px;border-radius:50%;background:var(--c,var(--muted))}
+.chip .n{font-family:var(--f-num);font-size:13px;color:var(--muted)}
+.chip[aria-pressed="false"]{opacity:.45}
+.chip[aria-pressed="false"] .sw{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c,var(--muted))}
+.legend-tag{display:flex;align-items:center;gap:8px;font-size:12px}
+.legend-tag .demo{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 8px 1px 2px;font-weight:600;border:1.5px solid var(--c)}
+.legend-tag .demo i{font-style:normal;font-family:var(--f-num);font-weight:700;background:var(--c);color:#fff;border-radius:8px;padding:0 4px;font-size:11px}
+.legend-tag.hi .demo{--c:var(--hi);background:var(--hi);color:#fff} .legend-tag.hi .demo i{background:#fff;color:var(--hi)}
+.legend-tag.mid .demo{--c:var(--mid);background:var(--panel)}
+.legend-tag.lo .demo{--c:var(--lo);background:var(--panel);border-style:dashed}
+.row-btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.hint{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
+.legend2{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12px;margin-top:8px}
+.legend2 span{display:inline-flex;align-items:center;white-space:nowrap}
+.legend2 i{font-style:normal;display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--c);color:#fff;font-size:11px;margin-right:4px;font-weight:700;padding:0 3px}
+.chip .bar{width:14px;height:5px;border-radius:3px;background:var(--c)}
+
+.card{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:12px;width:350px;max-height:calc(100% - 24px);overflow:auto;z-index:4;padding:16px 16px 14px}
+.card .x{position:absolute;right:10px;top:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;font-size:15px;line-height:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap;padding-right:34px}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line)}
+.tag.hi{background:var(--hi);color:#fff;border-color:var(--hi)}
+.tag.mid{color:var(--mid);border-color:var(--mid)}
+.tag.lo{color:var(--lo);border-color:var(--lo)}
+.card h2{font-size:19px;line-height:1.3;margin:10px 0 2px;text-wrap:balance}
+.card .en{margin:0;color:var(--muted);font-size:13px}
+.stars{color:#E0A100;font-size:13px;margin-top:4px;letter-spacing:1px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:12px 0 4px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kpi div{padding:8px 10px;background:var(--panel-2)}
+.kpi div+div{border-left:1px solid var(--line)}
+.kpi.profit{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px;border-color:var(--ink)}
+.kpi.profit div{background:var(--panel)}
+.kpi.profit dt{color:var(--ink);font-weight:600}
+.kpi .neg{color:var(--hi)}
+.kpi dt{font-size:11px;color:var(--muted)}
+.kpi dd{margin:2px 0 0;font-family:var(--f-num);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.05}
+.kpi dd small{font-family:var(--f-ui);font-size:11px;font-weight:400;color:var(--muted);margin-left:2px}
+.sec{margin-top:12px}
+.sec h3{margin:0 0 5px;font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--muted)}
+.sec p,.sec li{font-size:13px;line-height:1.6;margin:0}
+.sec ul{margin:0;padding-left:0;list-style:none}
+.sec li{display:flex;justify-content:space-between;gap:10px}
+.sec li span:last-child{font-family:var(--f-num);font-size:14px;color:var(--muted);white-space:nowrap}
+.bearing{font-family:var(--f-num);font-size:15px}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.card .x{z-index:2}
+.ph{display:block;width:calc(100% + 32px);max-width:none;margin:-16px -16px 6px;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r) var(--r) 0 0;cursor:zoom-in;background:var(--panel-2);animation:phpop .45s cubic-bezier(.2,1.25,.4,1) both}
+@keyframes phpop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.credit{font-size:10.5px;color:var(--muted);margin:0 0 10px;line-height:1.4}
+.credit a{color:var(--muted)}
+.card p.en-p{color:var(--muted);font-size:12.5px;margin-top:5px}
+.hl{display:grid;gap:8px}
+.sec .hl li{display:block;padding-left:15px;position:relative}
+.hl li::before{content:"";position:absolute;left:1px;top:.55em;width:6px;height:6px;border-radius:1px;background:var(--hc,var(--accent));transform:rotate(45deg)}
+.hl small{display:block;color:var(--muted);font-size:12px;line-height:1.45}
+.lightbox{position:fixed;inset:0;z-index:60;background:rgba(6,10,16,.86);display:grid;place-items:center;cursor:zoom-out;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.lightbox figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%}
+.lightbox img{max-width:min(1100px,100%);max-height:78vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lightbox figcaption{color:#E2E8EE;font-size:13px;text-align:center;line-height:1.5}
+.lightbox figcaption small{display:block;color:#A9B4BF;font-size:11px}
+@media (prefers-reduced-motion:reduce){.ph{animation:none}}
+.links a{font-size:12px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel-2)}
+.src{margin:12px 0 0;font-size:11px;color:var(--muted);line-height:1.5}
+.conf{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line)}
+.conf.ok{border-color:var(--sight);color:var(--sight)}
+.conf.warn{border-color:var(--mall);color:var(--mall)}
+
+.list-head{display:flex;flex-direction:column;gap:8px;padding-right:34px}
+.list-head input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;color:var(--ink)}
+.hlist{list-style:none;margin:10px 0 0;padding:0}
+.hlist li{border-top:1px solid var(--line)}
+.hlist button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 2px;cursor:pointer}
+.hlist .pb{font-family:var(--f-num);font-weight:700;font-size:12px;border-radius:6px;padding:0 5px;color:#fff;background:var(--c)}
+.hlist .hi{--c:var(--hi)} .hlist .mid{--c:var(--mid)} .hlist .lo{--c:var(--lo)}
+.hlist .nm{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hlist .pv{font-family:var(--f-num);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hlist .off .nm{color:var(--muted)}
+.hlist h5{margin:14px 0 4px;font-size:11px;letter-spacing:.1em;color:var(--muted)}
+
+.calib{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:3;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;width:min(560px,calc(100% - 24px));box-sizing:border-box}
+.calib label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);flex:1 1 260px}
+.calib input[type=range]{flex:1;accent-color:var(--ink)}
+.calib .nudge{display:flex;gap:4px;flex-wrap:wrap}
+.calib .nudge button{border:1px solid var(--line);background:var(--panel-2);border-radius:6px;padding:3px 7px;font-size:12px;cursor:pointer}
+.calib .read{font-family:var(--f-num);font-size:13px;color:var(--muted);letter-spacing:.03em}
+
+.loading{position:absolute;inset:0;display:grid;place-items:center;z-index:6;background:color-mix(in srgb,var(--bg) 70%,transparent);font-size:14px;color:var(--muted)}
+.loading b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px;text-align:center}
+
+@media (max-width:760px){
+  .rail{top:auto;bottom:max(10px,env(safe-area-inset-bottom,0px));left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));width:auto;max-height:none;flex-direction:row;overflow-x:auto;gap:14px;padding:10px}
+  .rail>div{flex:0 0 auto}
+  .rail .hint,.rail .legend{display:none}
+  .card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:64%;border-radius:16px 16px 0 0;
+    padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
+  .calib{bottom:auto;top:10px}
+}
+body.photo .rail{display:none}
+/* search:start */
+/* search box + voice (top bar), BD scope pill (map) */
+.srch{position:relative;flex:1 1 260px;max-width:430px;margin-left:auto;min-width:0}
+.srch-box{display:flex;align-items:center;gap:2px;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:3px 3px 3px 11px;transition:border-color .15s,box-shadow .15s}
+.srch-box:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}
+.srch-ic{width:16px;height:16px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.srch-box input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:14px;color:var(--ink);padding:6px 6px;outline:none;-webkit-appearance:none;appearance:none}
+.srch-box input:focus-visible{outline:none}
+.srch-box input::placeholder{color:var(--muted)}
+.srch-box button{flex:none;border:0;background:transparent;border-radius:999px;height:32px;min-width:32px;display:grid;place-items:center;cursor:pointer;color:var(--muted);padding:0}
+.srch-lang{font-family:var(--f-num);font-size:13px;font-weight:700;padding:0 8px!important;letter-spacing:.04em}
+.srch-lang:hover{color:var(--ink)}
+.srch-mic{background:var(--ink)!important;color:var(--panel)!important;width:34px;height:34px!important}
+.srch-mic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.srch-mic.on{background:var(--hi)!important;color:#fff!important;animation:srch-pulse 1.1s ease-in-out infinite}
+@keyframes srch-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hi) 55%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--hi) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.srch-mic.on{animation:none}}
+.srch-list{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:min(62vh,440px);overflow:auto;padding:4px;z-index:30}
+.srch-list button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:8px 9px;border-radius:8px;cursor:pointer}
+.srch-list button[aria-selected="true"],.srch-list button:hover{background:var(--panel-2)}
+.srch-list .nm{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srch-list .nm small{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.srch-list .off .nm{color:var(--muted)}
+.srch-list .pv{font-family:var(--f-num);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.srch-list .pb{font-family:var(--f-num);font-weight:700;font-size:12px;border-radius:6px;padding:0 5px;color:#fff;background:var(--c)}
+.srch-list .hi{--c:var(--hi)} .srch-list .mid{--c:var(--mid)} .srch-list .lo{--c:var(--lo)} .srch-list .pb.bd{--c:var(--ink);color:var(--panel)}
+.srch-msg{position:absolute;right:0;top:calc(100% + 6px);max-width:100%;box-sizing:border-box;background:var(--ink);color:var(--panel);font-size:12px;line-height:1.5;padding:6px 11px;border-radius:10px;z-index:29;box-shadow:0 8px 24px rgba(10,20,30,.2)}
+.srch-list:not([hidden])~.srch-msg{top:auto;bottom:calc(100% + 6px)}
+.scope{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:6px;padding:5px 5px 5px 14px;border-radius:999px;font-size:13px;white-space:nowrap;max-width:calc(100% - 24px)}
+.scope span{overflow:hidden;text-overflow:ellipsis}
+.scope button{flex:none;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.srch-back,.srch-clear{border:0;background:none;padding:0 0 8px;font-size:12px;color:var(--muted);cursor:pointer;text-align:left}
+.srch-back:hover,.srch-clear:hover{color:var(--ink)}
+.srch-clear{padding:0;align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:760px){
+  .srch{flex-basis:100%;max-width:none;margin-left:0}
+  .scope{top:8px}
+}
+/* search:end */
+.links a.r3d{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:600}
+.r3d-top{white-space:nowrap;text-decoration:none;font-size:13px;font-weight:600;border-radius:999px;padding:6px 12px;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent)}
+
+.wrap{background:linear-gradient(#6fa3d8,#c4d5e2 56%,#c4d5e2)}
+.wrap.night{background:linear-gradient(#070b1c,#3a2f4e 52%,#2b2a44 58%,#2b2a44)}
+.load{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:12px;overflow:hidden}
+.load u{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><b>富国岛天际线沙盘</b><span>Phu Quoc · 3D</span></div>
+    <nav class="views" id="views" aria-label="区域">
+      <button data-area="all" aria-pressed="true">全岛</button>
+      <button data-area="town" aria-pressed="false">阳东镇 · 夜市</button>
+      <button data-area="long" aria-pressed="false">长滩北段</button>
+      <button data-area="longs" aria-pressed="false">长滩南段</button>
+      <button data-area="sunset" aria-pressed="false">日落小镇</button>
+      <button data-area="honthom" aria-pressed="false">香岛</button>
+      <button data-area="khem" aria-pressed="false">肯沙滩 · 星沙滩</button>
+      <button data-area="grand" aria-pressed="false">大世界 · 珍珠乐园</button>
+      <button data-area="onglang" aria-pressed="false">翁郎</button>
+      <button data-area="airport" aria-pressed="false">机场</button>
+      <button data-area="hamninh" aria-pressed="false">咸宁渔村</button>
+    </nav>
+  </header>
+  <main class="wrap" id="wrap">
+    <div class="stage" id="stage">
+      <canvas id="gl"></canvas>
+      <div class="pins" id="pins"></div>
+    </div>
+
+    <aside class="rail panel" id="rail">
+      <div class="legend">
+        <h4>标签含义</h4>
+        <div class="legend2">
+          <span><i style="--c:var(--mall)">综</i>商场</span>
+          <span><i style="--c:var(--sight)">景</i>景点</span>
+          <span><i style="--c:var(--view)">观</i>观景台</span>
+          <span><i style="--c:var(--beach)">滩</i>海滩</span>
+          <span><i style="--c:var(--night)">食</i>美食 / 夜生活</span>
+          <span><i style="--c:var(--area)">街</i>特色街区</span>
+          <span><i style="--c:var(--transit)">港</i>机场 / 码头</span>
+        </div>
+      </div>
+      <div><h4>城市要素</h4><div class="chips" id="f-poi"></div></div>
+      <div><h4>工具</h4><div class="row-btns">
+        <button class="btn primary" id="b-office">飞到机场</button>
+        <button class="btn" id="b-kp">全岛视角</button>
+        <button class="btn" id="b-list">地点清单</button>
+        <button class="btn" id="b-use" aria-pressed="false">按用途给楼上色</button>
+        <button class="btn" id="b-night" aria-pressed="false">夜景</button>
+        <button class="btn" id="b-sound" aria-pressed="true">叮声 开</button>
+      </div></div>
+      <p class="hint">像地图一样操作：拖动平移，滚轮或双指捏合缩放（以鼠标/手指位置为中心），右键拖动或双指旋转改变角度。点标签看卡片，点任意一栋楼看它的名字和高度。酒店还没放上来，以后再加。</p>
+      <p class="hint">地形来自 AWS Terrain Tiles；楼、路和海岸线来自 © OpenStreetMap，缺的房子用 Overture Maps（Google Open Buildings、Microsoft ML Buildings）的卫星识别轮廓补上；地面、海水和屋顶颜色取自 Copernicus Sentinel-2 卫星影像（2024–2026，经处理）。接吻桥的走线按卫星图描出。绝大多数楼的高度按类型和周边估计，外墙颜色和窗户也有估计成分；缆车塔架的高度和位置、树、车和船的摆放是示意。</p>
+    </aside>
+
+    <section class="card panel" id="card" hidden></section>
+
+    <div class="lightbox" id="lb" hidden><figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure></div>
+
+    <div class="loading" id="loading"><div><b>正在搭建 3D 富国岛…</b>载入地形、9.2 万栋房子、跨海缆车和真实的地面、海水颜色<i class="load"><u id="load-bar"></u></i></div></div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="city3d.js"></script>
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const wrap = $('#wrap'), stage = $('#stage'), canvas = $('#gl'), photo = $('#photo'), pinLayer = $('#pins'), card = $('#card');
+const AREAS = {                        // 区域快捷视角：中心点 + 镜头距离（米）
+  all: {ll: [10.1950, 103.9750], d: 60000, from: [-.34, .70, .62]}, town: {ll: [10.2180, 103.9600], d: 2500, from: [-.66, .42, -.62]}, long: {ll: [10.1850, 103.9690], d: 3600, from: [-.80, .42, .43]}, longs: {ll: [10.1150, 103.9810], d: 4200, from: [-.80, .40, .44]},
+  sunset: {ll: [10.0285, 104.0055], d: 1900, from: [-.66, .42, .62]}, honthom: {ll: [9.9560, 104.0160], d: 4200, from: [-.55, .44, .70]}, khem: {ll: [10.0450, 104.0320], d: 4600, from: [.78, .42, .46]}, grand: {ll: [10.3310, 103.8570], d: 3600, from: [-.72, .44, .54]},
+  onglang: {ll: [10.2620, 103.9360], d: 3000, from: [-.72, .42, .55]}, airport: {ll: [10.1640, 103.9950], d: 4800, from: [-.40, .46, .79]}, hamninh: {ll: [10.1810, 104.0470], d: 1900, from: [.78, .42, .46]},
+};
+const CAT_ZH = {low: '低层建筑 / 排屋', home: '住宅 / 公寓', office: '写字楼 / 商业', mall: '商场 / 零售', hotel: '酒店', temple: '寺庙 / 宗教', civic: '学校 / 医院 / 公共', other: '未分类建筑'};
+const USE_TINT = {home: '#8E79C4', office: '#5A82B6', mall: '#E08A00', hotel: '#D2283F', temple: '#D4A72C', civic: '#4FA383'};
+
+const NOTES = [], FAR = [];
+
+const MALL_CLS = {lux: ['奢', '高端奢侈'], big: ['综', '大型综合'], value: ['平', '平价 / 批发'], street: ['潮', '潮流街区']};
+const PLACES = { // 坐标来自 OpenStreetMap，见 phuquoc-blender/build/places_src.py；hi = 亮点 [中文, English]
+  sunsettown: {type: "area", prio: 690, zh: "日落小镇", en: "Sunset Town",
+    txt: "岛最南端按意大利海边小城盖的彩色山坡小镇，接吻桥、缆车站、晚上的海上秀和夜市都在这里。",
+    txt_en: "A hillside town at the southern tip built like the Italian coast; Kiss Bridge, the cable car, the evening sea shows and a night market are all here.",
+    hi: [["看日落", "Watch the sunset"], ["晚上有海上秀", "Sea shows in the evening"], ["离机场约 25 分钟", "About 25 minutes from the airport"]]},
+  kissbridge: {type: "sight", prio: 700, zh: "接吻桥", en: "Kiss Bridge",
+    txt: "2023 年底开放的海上人行桥，全长约 800 米，南北两段在中间只差 30 厘米不相连，情侣各站一边正好能亲到。",
+    txt_en: "A footbridge over the sea opened at the end of 2023, about 800 m long. The two halves stop 30 cm apart, so a couple can kiss across the gap.",
+    hi: [["傍晚最美", "Best at sunset"], ["收门票", "Ticketed"], ["刮风下雨可能关", "May close in bad weather"]]},
+  clocktower: {type: "view", prio: 560, zh: "日落小镇钟楼", en: "Sunset Town Clock Tower",
+    txt: "75 米高的红砖钟楼，仿威尼斯圣马可钟楼，是小镇的地标，坐缆车时看得最清楚。",
+    txt_en: "The 75 m red-brick tower after St Mark's Campanile in Venice, the landmark of the town and best seen from the cable car.",
+    hi: [["地标拍照", "The landmark photo"], ["旁边是中央村", "In the Central Village"]]},
+  kissshow: {type: "night", prio: 600, zh: "海之吻 海上秀", en: "Kiss of the Sea show",
+    txt: "建在海边的大剧场，每晚有水幕、灯光、火焰和烟花的大型演出。",
+    txt_en: "A large seaside theatre with a nightly show of water screens, lights, fire and fireworks.",
+    hi: [["提前订票", "Book ahead"], ["看当天演出时间", "Check the show time"], ["结束后打车排队", "Taxi queues afterwards"]]},
+  vuifest: {type: "night", prio: 500, zh: "VUI-Fest 夜市", en: "VUI-Fest Bazaar",
+    txt: "日落小镇海边的夜市，边吃烧烤喝啤酒边看烟花。",
+    txt_en: "The seaside night market of Sunset Town: grills, beer and a view of the fireworks.",
+    hi: [["晚上开", "Evenings"], ["能看到烟花", "Fireworks view"]]},
+  cablecar: {type: "view", prio: 680, zh: "香岛跨海缆车", en: "Hon Thom Cable Car",
+    txt: "全长 7899.9 米，是世界上最长的跨海三索缆车，从日落小镇飞过几个小岛到香岛，约 15 到 20 分钟。",
+    txt_en: "At 7,899.9 m the longest three-rope cable car over the sea in the world, from Sunset Town past several islets to Hon Thom in 15 to 20 minutes.",
+    hi: [["票含香岛乐园", "Ticket includes the island park"], ["中午会停一段时间", "Pauses at midday"], ["坐早班人少", "Go early"]]},
+  honthom: {type: "sight", prio: 640, zh: "香岛（太阳世界）", en: "Hon Thom, Sun World",
+    txt: "缆车终点的小岛，有水上乐园、木质过山车和沙滩，浮潜船也从这里走。",
+    txt_en: "The island at the end of the cable car: a water park, a wooden roller coaster, a beach and snorkelling trips.",
+    hi: [["安排一整天", "Allow a day"], ["带泳衣", "Bring swimwear"], ["适合带孩子", "Good for families"]]},
+  khem: {type: "beach", prio: 640, zh: "肯沙滩", en: "Khem Beach",
+    txt: "东南角的月牙形白沙滩，沙特别细，JW 万豪等高端度假村在这里。",
+    txt_en: "A crescent of very fine white sand in the south-east, home of the JW Marriott and other top resorts.",
+    hi: [["高端度假村", "Top resorts"], ["沙最细", "The finest sand"], ["5 到 10 月有浪", "Some waves May to October"]]},
+  sao: {type: "beach", prio: 620, zh: "星沙滩", en: "Sao Beach",
+    txt: "东南岸最出名的白沙滩，水浅、颜色淡，椰树下有秋千和海鲜店。",
+    txt_en: "The best-known white beach on the south-east coast: shallow pale water, palms, swings and seafood shacks.",
+    hi: [["11 到 4 月水最清", "Clearest November to April"], ["上午人少", "Quieter in the morning"], ["看好随身东西", "Mind your things"]]},
+  prison: {type: "sight", prio: 540, zh: "富国监狱（椰树监狱）", en: "Phu Quoc Prison",
+    txt: "战争时期的战俘营，现在是纪念馆，用蜡像还原当年的牢房，内容比较沉重。",
+    txt_en: "A prisoner-of-war camp from the war, now a memorial with life-size figures. The content is heavy.",
+    hi: [["免费", "Free"], ["约 1 小时", "About an hour"], ["小孩慎入", "Not for small children"]]},
+  hoquoc: {type: "sight", prio: 600, zh: "护国禅寺", en: "Ho Quoc Pagoda",
+    txt: "岛上最大的寺庙，背山面海，长台阶上去能看日出，旁边有白色观音像。",
+    txt_en: "The largest pagoda on the island, with its back to the hills and facing the sea; a long stairway, a white Guanyin and a fine sunrise.",
+    hi: [["免费", "Free"], ["盖住肩膝", "Cover shoulders and knees"], ["早上去", "Go in the morning"]]},
+  anthoi: {type: "port", prio: 440, zh: "安泰港", en: "An Thoi Port",
+    txt: "南端的渔港，去南边小岛浮潜、海钓的船从这一带出发。",
+    txt_en: "The fishing harbour in the south; snorkelling and fishing boats to the southern islets leave from here.",
+    hi: [["早上出发", "Boats leave in the morning"], ["海鲜便宜", "Cheap seafood"]]},
+  longbeach: {type: "beach", prio: 660, zh: "长滩（白场海滩）北段", en: "Long Beach, north",
+    txt: "从阳东镇往南铺开的西海岸长沙滩，看日落，中档酒店和餐馆最集中，走路或打车到镇上都近。",
+    txt_en: "The west-coast beach running south from the town: sunsets, and most of the mid-range hotels and restaurants, close to town.",
+    hi: [["看日落", "Sunsets"], ["吃饭方便", "Easy for food"], ["离镇上近", "Near the town"]]},
+  longsouth: {type: "beach", prio: 560, zh: "长滩南段", en: "Long Beach, south",
+    txt: "长滩的南半段，洲际、丽晶、诺富特等新度假村一家挨一家，离机场 10 到 15 分钟。",
+    txt_en: "The southern half, with InterContinental, Regent, Novotel and other new resorts in a row, 10 to 15 minutes from the airport.",
+    hi: [["离机场近", "Near the airport"], ["国际品牌多", "International brands"], ["出门要打车", "You need a taxi"]]},
+  sonasea: {type: "area", prio: 480, zh: "Sonasea 度假区", en: "Sonasea",
+    txt: "长滩中段的度假小镇，酒店、公寓、餐馆和超市连成片。",
+    txt_en: "A resort town in the middle of Long Beach: hotels, flats, restaurants and shops.",
+    hi: [["住得方便", "Convenient base"], ["有超市", "Supermarkets"]]},
+  nightsonasea: {type: "night", prio: 430, zh: "长滩夜市", en: "Long Beach Night Market",
+    txt: "长滩南段的夜市，吃海鲜烧烤，比镇上的安静一些。",
+    txt_en: "The night market of the southern beach, for grilled seafood, calmer than the one in town.",
+    hi: [["晚上开", "Evenings"], ["住附近可以走路", "Walk from nearby hotels"]]},
+  dinhcau: {type: "sight", prio: 620, zh: "石庙（营求庙）", en: "Dinh Cau Temple",
+    txt: "阳东河口礁石上的小庙和灯塔，渔民出海前来拜，是岛上老地标，看日落很好。",
+    txt_en: "A small temple and lighthouse on the rocks at the river mouth, where fishermen pray before going out. The old landmark of the island, good at sunset.",
+    hi: [["免费", "Free"], ["傍晚去", "Go at dusk"], ["走到夜市 5 分钟", "Five minutes to the night market"]]},
+  nightmarket: {type: "night", prio: 660, zh: "富国夜市（阳东）", en: "Phu Quoc Night Market",
+    txt: "阳东镇白藤街上的夜市，现挑现烤的海鲜、炒冰和花生，全岛最热闹。",
+    txt_en: "On Bach Dang street in the town: seafood grilled to order, rolled ice cream and flavoured peanuts; the liveliest place on the island.",
+    hi: [["先问价再点", "Ask prices first"], ["晚上 6 点后", "From about 6 pm"], ["花生可以试吃", "Peanuts to taste"]]},
+  townmarket: {type: "area", prio: 460, zh: "阳东市场", en: "Duong Dong Market",
+    txt: "镇上的早市，渔船上来的鱼虾直接卖，本地人买菜的地方。",
+    txt_en: "The morning market of the town: fish straight off the boats, where locals shop.",
+    hi: [["早上 6 到 9 点", "6 to 9 am"], ["地上湿，穿凉鞋", "Wet floors"]]},
+  sunghung: {type: "sight", prio: 380, zh: "崇兴古寺", en: "Sung Hung Pagoda",
+    txt: "镇中心的老寺，岛上最早的寺庙之一，门口是一棵大树和小佛像。",
+    txt_en: "An old temple in the middle of the town, one of the first on the island.",
+    hi: [["免费", "Free"], ["顺路看", "On the way"]]},
+  fishsauce: {type: "sight", prio: 420, zh: "凯旋鱼露厂", en: "Khai Hoan Fish Sauce",
+    txt: "富国鱼露很有名，可以看几米高的大木桶怎么发酵。鱼露不能带上飞机，先问清楚托运规定。",
+    txt_en: "Phu Quoc is famous for fish sauce; see the huge wooden vats. Airlines restrict carrying it: ask first.",
+    hi: [["免费参观", "Free visit"], ["味道很重", "Strong smell"], ["上飞机有限制", "Restricted on flights"]]},
+  pepper: {type: "sight", prio: 400, zh: "胡椒园", en: "Pepper Farm",
+    txt: "岛上特产胡椒，藤爬满一根根柱子，可以买黑、白、红三种胡椒。",
+    txt_en: "The island's other speciality: vines on rows of posts, with black, white and red pepper to buy.",
+    hi: [["免费", "Free"], ["买胡椒当礼物", "Pepper makes a good gift"]]},
+  cauport: {type: "port", prio: 360, zh: "富国国际客运码头", en: "Phu Quoc International Passenger Port",
+    txt: "阳东镇外伸进海里的长栈桥码头，给大邮轮靠泊用。是否有船靠先查。",
+    txt_en: "The long jetty off the town built for cruise ships. Check whether any ship is due.",
+    hi: [["邮轮码头", "Cruise pier"], ["平时可能不开放", "Often closed to visitors"]]},
+  onglang: {type: "beach", prio: 500, zh: "翁郎海滩", en: "Ong Lang Beach",
+    txt: "镇北边安静的小海滩，礁石和树荫多，小型度假村为主，适合浮潜。",
+    txt_en: "Quiet small beaches north of the town with rocks and shade, mostly small resorts; fair snorkelling.",
+    hi: [["安静", "Quiet"], ["小型度假村", "Small resorts"], ["看日落", "Sunsets"]]},
+  cuacan: {type: "area", prio: 380, zh: "克安河口", en: "Cua Can",
+    txt: "西岸中部的河口小渔村，可以划皮划艇，海滩人很少。",
+    txt_en: "A small village at a river mouth on the west coast: kayaking and an almost empty beach.",
+    hi: [["皮划艇", "Kayaking"], ["人很少", "Very quiet"]]},
+  grandworld: {type: "area", prio: 660, zh: "富国大世界", en: "Grand World",
+    txt: "北岛的\"不夜城\"：仿威尼斯的运河和彩色楼房，晚上有灯光水秀，旁边就是赌场和几家大酒店。",
+    txt_en: "The \"sleepless town\" of the north: a Venice-like canal between coloured houses, an evening light show, and a casino and big hotels next door.",
+    hi: [["晚上去", "Go in the evening"], ["可以坐贡多拉", "Gondola rides"], ["进园免费", "Free to enter"]]},
+  bamboo: {type: "sight", prio: 520, zh: "竹之传说", en: "Bamboo Legend",
+    txt: "大世界入口用几万根竹子编成的大厅，不用钢筋撑起一个个拱顶。",
+    txt_en: "A hall at the gate of Grand World woven from tens of thousands of bamboo canes into high vaults.",
+    hi: [["免费", "Free"], ["拍照好看", "Good for photos"]]},
+  teddy: {type: "sight", prio: 420, zh: "泰迪熊博物馆", en: "Teddy Bear Museum",
+    txt: "大世界里的泰迪熊主题馆，几百只熊摆成各种场景，适合小孩。",
+    txt_en: "A teddy bear museum in Grand World with hundreds of bears in scenes; for children.",
+    hi: [["适合带孩子", "Good with children"], ["约 1 小时", "About an hour"]]},
+  vinwonders: {type: "sight", prio: 670, zh: "珍珠乐园 VinWonders", en: "VinWonders Phu Quoc",
+    txt: "越南最大的主题乐园之一，有过山车、水上乐园、城堡和海龟形状的水族馆。",
+    txt_en: "One of the largest theme parks in Vietnam, with coasters, a water park, a castle and an aquarium shaped like a turtle.",
+    hi: [["安排一整天", "Allow a day"], ["可买和动物园的联票", "Combined ticket with the safari"], ["晚上有演出", "Evening show"]]},
+  castle: {type: "view", prio: 400, zh: "乐园城堡", en: "VinWonders Castle",
+    txt: "乐园中央的童话城堡，晚上的灯光秀就在城堡前。",
+    txt_en: "The fairy-tale castle in the middle of the park; the evening show is in front of it.",
+    hi: [["晚上有灯光秀", "Evening light show"], ["在乐园里面", "Inside the park"]]},
+  safari: {type: "sight", prio: 640, zh: "珍珠野生动物园", en: "Vinpearl Safari",
+    txt: "越南最大的野生动物园，坐车进放养区看老虎、长颈鹿、犀牛，还能喂长颈鹿。",
+    txt_en: "Vietnam's largest safari park: a bus through the open zone with tigers, giraffes and rhinos, and giraffe feeding.",
+    hi: [["上午动物活跃", "Animals active in the morning"], ["约半天", "Half a day"], ["防晒", "Sun protection"]]},
+  baidai: {type: "beach", prio: 520, zh: "北部长滩（白代海滩）", en: "Bai Dai Beach",
+    txt: "西北岸的长沙滩，珍珠系酒店和大世界就在边上，日落和水质都好。",
+    txt_en: "The long beach of the north-west, beside the Vinpearl hotels and Grand World; clear water and sunsets.",
+    hi: [["看日落", "Sunsets"], ["离大世界近", "Near Grand World"]]},
+  ganhdau: {type: "beach", prio: 460, zh: "岩头角", en: "Ganh Dau Cape",
+    txt: "西北角的渔村和小海滩，海对面就是柬埔寨的岛，吃海鲜比镇上便宜。",
+    txt_en: "A fishing village at the north-west tip, facing an island of Cambodia; seafood is cheaper than in town.",
+    hi: [["吃海鲜", "Seafood"], ["能看到柬埔寨", "Cambodia in sight"]]},
+  rachvem: {type: "beach", prio: 560, zh: "海星沙滩（沥尾）", en: "Starfish Beach (Rach Vem)",
+    txt: "北岸的浅海滩，水里能看到成片的红海星。看可以，别拿出水面。",
+    txt_en: "A shallow beach on the north coast with many red starfish. Look, but do not lift them out of the water.",
+    hi: [["11 到 4 月海星多", "Most from November to April"], ["别把海星拿出水", "Leave them in the water"], ["最后一段路颠", "Rough last stretch"]]},
+  nuichua: {type: "view", prio: 400, zh: "主山（国家公园）", en: "Nui Chua, National Park",
+    txt: "岛上最高的山，约 600 米，山上是保护区里的原始森林，山顶是军事区，上不去。",
+    txt_en: "The highest hill on the island, about 600 m, covered by protected forest. The top is a military area and closed.",
+    hi: [["山顶不开放", "The top is closed"], ["森林步道雨季滑", "Trails slippery in the rains"]]},
+  baithom: {type: "beach", prio: 380, zh: "香滩（白托海滩）", en: "Bai Thom Beach",
+    txt: "东北角没怎么开发的海滩，路上穿过国家公园，适合骑摩托慢慢逛。",
+    txt_en: "A barely developed beach in the north-east; the road there crosses the national park.",
+    hi: [["人很少", "Very quiet"], ["没什么店", "Few shops"]]},
+  hamninh: {type: "area", prio: 480, zh: "咸宁渔村", en: "Ham Ninh Fishing Village",
+    txt: "东岸的老渔村，栈桥两边的水上餐馆吃花蟹最有名。",
+    txt_en: "The old fishing village on the east coast, known for flower crab in the restaurants on stilts.",
+    hi: [["吃花蟹", "Flower crab"], ["先问价格和重量", "Check price and weight"], ["早上看日出", "Sunrise"]]},
+  hamninhpier: {type: "view", prio: 340, zh: "咸宁栈桥", en: "Ham Ninh Pier",
+    txt: "从渔村伸进海里的长栈桥，退潮时两边是滩涂。",
+    txt_en: "The long pier of the village; mud flats on both sides at low tide.",
+    hi: [["看日出", "Sunrise"], ["和渔村一起看", "Combine with the village"]]},
+  baivong: {type: "port", prio: 480, zh: "白旺码头（快船）", en: "Bai Vong Ferry Port",
+    txt: "东岸的客运码头，快船去河仙和迪石，约 1.5 到 2.5 小时。",
+    txt_en: "The passenger port on the east coast: fast boats to Ha Tien and Rach Gia, about 1.5 to 2.5 hours.",
+    hi: [["旺季提前买票", "Book in high season"], ["风浪大会停航", "May stop in rough seas"]]},
+  suoitranh: {type: "sight", prio: 420, zh: "画溪瀑布", en: "Suoi Tranh Waterfall",
+    txt: "岛中间的小溪和瀑布，雨季水大才好看，旱季几乎没水。",
+    txt_en: "A stream and small falls in the middle of the island; worth it in the rainy season, almost dry otherwise.",
+    hi: [["6 到 10 月去", "June to October"], ["走约 15 分钟", "A 15-minute walk"]]},
+  ferry: {type: "port", prio: 340, zh: "石冲汽车渡轮码头", en: "Da Chong Car Ferry",
+    txt: "东北岸的汽车轮渡码头，开往河仙。",
+    txt_en: "The car ferry on the north-east coast, to Ha Tien.",
+    hi: [["可以带车", "Takes vehicles"], ["查班次", "Check the timetable"]]},
+  airport: {type: "port", prio: 680, zh: "富国国际机场", en: "Phu Quoc International Airport",
+    txt: "在岛中间，去长滩约 10 到 20 分钟，去北岛和日落小镇约 25 到 40 分钟。第二条跑道 2026 年 10 月底启用。",
+    txt_en: "In the middle of the island: 10 to 20 minutes to Long Beach, 25 to 40 to the north or Sunset Town. The second runway opened at the end of October 2026.",
+    hi: [["代码 PQC", "Code PQC"], ["去哪边都不远", "Close to everything"]]},
+  airportt2: {type: "port", prio: 380, zh: "机场 T2 航站楼（在建）", en: "Airport Terminal 2 (under construction)",
+    txt: "为 2027 年 APEC 会议新建的航站楼，造型像凤凰，公开报道说 2027 年投入使用。",
+    txt_en: "The new terminal for the APEC meeting of 2027, shaped like a phoenix; reports say it opens in 2027.",
+    hi: [["还没启用", "Not open yet"], ["看公告", "Follow the news"]]},
+  islets: {type: "beach", prio: 480, far: 1, zh: "南部小岛（安泰群岛）", en: "An Thoi Islands",
+    txt: "香岛周围十几个小岛，跳岛浮潜一日游常去，水比主岛清。",
+    txt_en: "A dozen or so islets around Hon Thom, the usual day trip for snorkelling, with clearer water than the main island.",
+    hi: [["跳岛一日游", "Island-hopping day trip"], ["11 到 4 月海况好", "Calm November to April"], ["容易晕船，带药", "Bring seasickness pills"]]},
+  kep: {type: "area", prio: 280, far: 1, zh: "柬埔寨 白马市", en: "Kep, Cambodia",
+    txt: "海对面的柬埔寨小城，吃蟹出名，富国岛北边天气好时能望见那边的山。",
+    txt_en: "The Cambodian seaside town across the water, known for crab. On clear days you can see its hills.",
+    hi: [["是另一个国家", "Another country"], ["要签证", "Visa needed"]]},
+  bokor: {type: "view", prio: 300, far: 1, zh: "柬埔寨 波哥山", en: "Bokor Mountain, Cambodia",
+    txt: "海对面 1000 多米高的山，山上有法国人留下的老酒店。",
+    txt_en: "The plateau of over 1,000 m across the water in Cambodia, with an old French hotel on top.",
+    hi: [["是另一个国家", "Another country"], ["晴天从北岸能看到", "Visible on clear days"]]},
+  kampot: {type: "area", prio: 280, far: 1, zh: "柬埔寨 贡布", en: "Kampot, Cambodia",
+    txt: "对岸的河边老城，胡椒也很有名。",
+    txt_en: "The old riverside town across the water, also known for pepper.",
+    hi: [["是另一个国家", "Another country"], ["要签证", "Visa needed"]]}
+};
+const IMG = {"sunsettown": {"f": "img/sunsettown.jpg", "artist": "Vivu Vietnam", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Sunset_Town_Phu_Quoc_at_night.jpg"}, "clocktower": {"f": "img/clocktower.jpg", "artist": "Vivu Vietnam", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Kiss_of_the_Sea_fireworks_show_Sunset_Town_Sun_World_Phu_Quoc_night_Vietnam.jpg"}, "prison": {"f": "img/prison.jpg", "artist": "SP5 Ronald Delaurier", "license": "Public domain", "page": "https://commons.wikimedia.org/wiki/File:The_central_POW_camp_at_Phu_Quoc.jpg"}, "hoquoc": {"f": "img/hoquoc.jpg", "artist": "Phương Huy", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_H%E1%BB%99_Qu%E1%BB%91c_%E1%BB%9F_%C4%91%E1%BA%A3o_Ph%C3%BA_Qu%E1%BB%91c,_s%E1%BB%91ng_%E1%BA%A3o_tung_ch%E1%BA%A3o,_th%C3%A1ng_3_n%C4%83m_2021_(2).jpg"}, "dinhcau": {"f": "img/dinhcau.jpg", "artist": "Hoangvantoanajc", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Dinh_C%E1%BA%ADu_Ph%C3%BA_Qu%E1%BB%91c.jpg"}, "townmarket": {"f": "img/townmarket.jpg", "artist": "Fox Travels", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Dinh_Cau_Night_Market_-_panoramio.jpg"}, "fishsauce": {"f": "img/fishsauce.jpg", "artist": "Valereee", "license": "CC0", "page": "https://commons.wikimedia.org/wiki/File:Red_Boat_50_Phamily_Reserve_in_a_bowl_(cropped1).jpg"}, "grandworld": {"f": "img/grandworld.jpg", "artist": "松岡明芳", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:2023-07-30_Grand_World_Ph%C3%BA_Qu%E1%BB%91c_DSCF2045.jpg"}, "hamninh": {"f": "img/hamninh.jpg", "artist": "trungydang", "license": "CC BY 3.0", "page": "https://commons.wikimedia.org/wiki/File:Ch%E1%BB%A3_H%C3%A0m_Ninh-_Ph%C3%BA_Qu%E1%BB%91c,_Ki%C3%AAn_Giang_-_panoramio.jpg"}, "suoitranh": {"f": "img/suoitranh.jpg", "artist": "Sketyl none", "license": "CC BY 2.0", "page": "https://commons.wikimedia.org/wiki/File:Su%E1%BB%91i_Tranh_Ph%C3%BA_Qu%E1%BB%91c_(37732306046).jpg"}, "airport": {"f": "img/airport.jpg", "artist": "Tonbi ko", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Phu_Quoc_International_Airport.JPG"}, "kep": {"f": "img/kep.jpg", "artist": "Kiensvay", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Aerial_View_of_Kep_Province_Hall.jpg"}, "bokor": {"f": "img/bokor.jpg", "artist": "Matnkat", "license": "CC BY 2.5", "page": "https://commons.wikimedia.org/wiki/File:Bokor_palace_hotel_Cambodia.jpg"}, "kampot": {"f": "img/kampot.jpg", "artist": "Marcin Konsek", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:2016_Kampot,_Budynek_ze_sklepami.jpg"}, "sao": {"f": "img/sao.jpg", "artist": "ntt", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Phu_quoc_plage_sao.jpg"}};
+let ROUTE = {}, SELF = new Set(), OFFICE_BI = -1, PLACE_MALL_BI = new Set();
+
+let D = null, renderer, scene, camera, controls, city = null, flats = [];      // city = City3D: the island modelled in Blender
+let mode = 'sky', viewKey = null, dirty = true, sw = 1, sh = 1, savedSky = null;
+const S = {tier: {hi: true, mid: true, lo: true}, pr: {P1: true, P2: true, P3: true, P4: true}, star: {5: true, 4: true, 3: true},
+           poi: {mall: true, sight: true, view: true, beach: true, night: true, area: true, port: true, transit: true}, lines: {}, night: null, use: false, sound: true, sel: null};
+const pins = [];
+const poiByB = new Map();
+let PAL = {};
+
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = n => n == null ? '—' : Math.round(n).toLocaleString('en-US');
+const money = v => v == null ? '<small style="margin:0">表内无数据</small>' : (v < 0 ? '−¥' : '¥') + fmt(Math.abs(v));
+const fdist = m => m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
+const shortCN = s => (s || '').replace(/[（(].*?[)）]/g, '').replace(/-.*$/, '').replace(/^(富国岛)/, '').replace(/酒店$|大酒店$/, '').trim().slice(0, 12) || s;
+
+function readPalette() {
+  for (const k of ['--clay', '--ground', '--water', '--park', '--road', '--rail', '--sky-bot', '--hi', '--mid', '--lo', '--mall', '--accent', '--office', '--sand', '--land-lo', '--land-mid', '--land-hi', '--runway'])
+    PAL[k] = new THREE.Color(tok(k));
+}
+
+// ---------- geometry ----------
+const xyToLL = (x, y) => [D.origin[0] + y / 110574, D.origin[1] + x / (111320 * Math.cos(D.origin[0] * Math.PI / 180))];
+const llToXY = (lat, lon) => [(lon - D.origin[1]) * 111320 * Math.cos(D.origin[0] * Math.PI / 180), (lat - D.origin[0]) * 110574];
+
+const tintC = new THREE.Color();
+const paint = (bi, col, a) => { for (const i of city.group(bi)) city.tint(i, col.r, col.g, col.b, a); };
+// buildings keep their real colours; hotels (with every house on their grounds), malls and the picked building get a tint on top
+function recolor() {
+  if (!city) return;
+  city.clear();
+  if (S.use) for (let i = 0; i < city.count; i++) { const c = USE_TINT[city.cat(i)]; if (c) { tintC.set(c); city.tint(i, tintC.r, tintC.g, tintC.b, 0.62); } }
+  if (S.poi.mall) for (const bi of PLACE_MALL_BI) paint(bi, PAL['--mall'], 0.42);
+
+  if (S.sel && S.sel.bi >= 0) paint(S.sel.bi, PAL['--accent'], 0.78);
+  city.flush();
+  dirty = true;
+}
+
+// ---------- terrain: heights come from the model ----------
+const hAt = (x, y) => city ? city.gy(x, y) : 0;
+function terrainHit(r, out) {                // where a view ray meets the hills or the sea
+  const p = city && city.ground(r);
+  if (!p) return false;
+  out.set(p.x, p.y, p.z); return true;
+}
+
+// ---------- MRT and LRT: a coloured band over the ground where a line is in a tunnel, over the track where it is on a viaduct ----------
+function lineMesh(r) {
+  const P = [], I = [];
+  r.lines.forEach((l, li) => {
+    const up = r.up[li], w = up ? 3.2 : 5, pts = [];
+    for (let i = 0; i + 3 < l.length; i += 2) { const a = l[i], b = l[i + 1], c = l[i + 2], d = l[i + 3], m = Math.max(1, Math.ceil(Math.hypot(c - a, d - b) / 45)); for (let k = 0; k < m; k++) pts.push([a + (c - a) * k / m, b + (d - b) * k / m]); }
+    pts.push([l[l.length - 2], l[l.length - 1]]);
+    const base = P.length / 3;
+    pts.forEach(([x, y], i) => {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L * w, ny = (b[0] - a[0]) / L * w;
+      const h = Math.max(city.gy(x + nx, y + ny), city.gy(x - nx, y - ny), city.gy(x, y), 0) + (up ? 17.5 : 4);
+      P.push(x + nx, h, -(y + ny), x - nx, h, -(y - ny));
+      if (i) I.push(base + i * 2 - 2, base + i * 2 - 1, base + i * 2, base + i * 2 - 1, base + i * 2 + 1, base + i * 2);
+    });
+  });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: r.colour, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40}));
+  m.frustumCulled = false; m.renderOrder = 3; return m;
+}
+
+// ---------- scene ----------
+const VIEW_DIR = new THREE.Vector3(-0.22, 0.78, 0.58).normalize();   // look north-north-east, tilted
+async function initScene(E) {
+  readPalette();
+  renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(PAL['--sky-bot'], 9000, 60000);
+  camera = new THREE.PerspectiveCamera(42, 1, 10, 500000);
+  const tex = f => new Promise((ok, no) => new THREE.TextureLoader().load(f, ok, undefined, () => no(new Error(f + ' 没有载入'))));
+  const q = LITE ? '_s' : '', pair = async k => { const [map, water] = await Promise.all([tex(`ground_${k}${q}.jpg`), tex(`water_${k}${q}.png`)]); water.format = THREE.RedFormat; return {map, water}; };      // phones load the pictures at half size
+  const sheets = await Promise.all(['0', '1', 'far'].map(pair)), wide = sheets.pop();
+  city = await City3D.create({data: E, renderer, scene, ground: sheets, far: wide, lite: LITE, progress: k => loadBar(0.35 + k * 0.65)});
+  D.places.forEach(p => { if (PLACES[p.key]?.type === 'mall' && p.bi >= 0) PLACE_MALL_BI.add(p.bi); });
+  for (const r of D.routes) { ROUTE[r.id] = r; S.lines[r.id] = true; r.mesh = lineMesh(r); scene.add(r.mesh); }
+  applyLook();
+
+  // map-style controls: drag = pan on the ground, right-drag / two fingers = rotate & tilt, wheel = zoom at the cursor
+  controls = new THREE.MapControls(camera, canvas);
+  controls.screenSpacePanning = false;
+  controls.enableDamping = true; controls.dampingFactor = 0.09;
+  controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 120; controls.maxDistance = 140000;
+  const [ax, ay] = llToXY(...AREAS.all.ll);
+  controls.target.set(ax, 0, -ay);
+  camera.position.copy(controls.target).add(new THREE.Vector3(...AREAS.all.from).normalize().multiplyScalar(AREAS.all.d * (innerWidth < 760 ? 2.0 : 1)));
+  controls.addEventListener('change', () => { dirty = true; });
+}
+
+function layout() {
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  let w = W, h = H, l = 0, t = 0;
+  if (mode === 'photo') {
+    if (W / H > 4 / 3) { h = H; w = Math.round(H * 4 / 3); l = Math.round((W - w) / 2); }
+    else { w = W; h = Math.round(W * 3 / 4); t = Math.round((H - h) / 2); }
+  }
+  Object.assign(stage.style, {left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px'});
+  sw = w; sh = h;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  dirty = true;
+}
+
+function flyArea(key) {
+  document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.area === key)));
+  const a = AREAS[key], [x, y] = llToXY(...a.ll), tgt = new THREE.Vector3(x, hAt(x, y), -y);
+  flyCam(tgt, tgt.clone().add(new THREE.Vector3(...a.from).normalize().multiplyScalar(a.d * (innerWidth < 760 ? 1.35 : 1))));
+  popPins();
+}
+
+// ---------- pins ----------
+
+function mkPin(o) {
+  const el = document.createElement('button');
+  el.className = `pin ${o.cls}`;
+  el.setAttribute('aria-label', o.aria || o.label);
+  el.innerHTML = `<span class="b">${o.glyph ? `<i>${esc(o.glyph)}</i>` : ''}${esc(o.label)}</span>`;
+  el.addEventListener('click', e => { e.stopPropagation(); o.open(); });
+  pinLayer.appendChild(el);
+  const p = Object.assign(o, {el, v: new THREE.Vector3(o.x, o.h + 6, -o.y), w: (el.firstChild.offsetWidth || 0) + 6});
+  pins.push(p); return p;
+}
+function pinOn(p) {
+  if (p.kind === 'here' || p.kind === 'tmp') return mode === 'sky' || p.kind === 'tmp';
+  if (p.kind === 'office') return true;
+  if (p.kind === 'transit') return S.poi.transit && p.d.lines.some(l => S.lines[l] !== false);
+  return S.poi[p.kind];
+}
+
+const pv = new THREE.Vector3();
+// a hill in between hides a label, unless it was searched for or picked
+function behindHill(p) {
+  const a = camera.position, b = p.v, d = a.distanceTo(b); if (d < 900 || a.y > 9000) return false;
+  for (let k = 1; k < 22; k++) { const f = 0.04 + k / 22 * 0.93; if (hAt(a.x + (b.x - a.x) * f, -(a.z + (b.z - a.z) * f)) > a.y + (b.y - a.y) * f + 12) return true; }
+  return false;
+}
+function placePins() {
+  const placed = [], up = camera.position.y;
+  const order = pins.slice().sort((a, b) => (b === S.selPin) - (a === S.selPin) || b.prio - a.prio);
+  for (const p of order) {
+    if (!pinOn(p)) { p.el.hidden = true; continue; }
+    pv.copy(p.v).project(camera);
+    const dist = camera.position.distanceTo(p.v);
+    if (pv.z > 1 || Math.abs(pv.x) > 1.15 || Math.abs(pv.y) > 1.15 || (p !== S.selPin && !S.srch && behindHill(p))) { p.el.hidden = true; continue; }
+    const x = (pv.x + 1) / 2 * sw, y = (1 - pv.y) / 2 * sh;
+    if (p.w < 10) p.w = 96;
+    let label = true;
+    if (mode === 'sky') {
+      const reach = p.prio >= 640 ? 1e9 : p.prio >= 500 ? 26000 : p.prio >= 300 ? 16000 : p.prio >= 200 ? 7000 : 1700;
+      label = dist < reach;
+    }
+    if (p === S.selPin) label = true;
+    const r = [x - p.w / 2, y - 42, x + p.w / 2, y - 16];
+    if (label && p !== S.selPin) for (const q of placed) if (r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]) { label = false; break; }
+    if (!label && p !== S.selPin) { p.el.hidden = true; continue; }
+    p.el.hidden = false;
+    if (label) placed.push(r);
+    p.el.classList.toggle('dot', !label);
+    p.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    p.el.style.zIndex = label ? 1000 + p.prio : p.prio;
+  }
+}
+function popPins() {
+  let i = 0;
+  for (const p of pins) {
+    p.el.classList.remove('pop'); void p.el.offsetWidth;
+    if (!pinOn(p)) continue;
+    p.el.style.animationDelay = '0ms';
+    p.el.firstChild.style.animationDelay = Math.min(i++ * 18, 900) + 'ms';
+    p.el.classList.add('pop');
+  }
+  setTimeout(() => pins.forEach(p => p.el.classList.remove('pop')), 2200);
+  ding();
+}
+
+let actx;
+function ding() {
+  if (!S.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(1760, t); o.frequency.exponentialRampToValueAtTime(1318, t + 0.12);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.45);
+  } catch (e) {}
+}
+
+// ---------- facts for cards ----------
+const dXY = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function nearest(kind, at, n, maxD) {
+  return D.pois.filter(p => p.k === kind || (Array.isArray(kind) && kind.includes(p.k)))
+    .map(p => ({p, d: dXY(p, at)})).filter(o => o.d <= maxD).sort((a, b) => a.d - b.d).slice(0, n);
+}
+function bearingText(x, y) {
+  const b = (Math.atan2(x, y) * 180 / Math.PI + 360) % 360;
+  const base = Math.round(b / 90) % 4, off = ((b - base * 90 + 540) % 360) - 180;
+  const N = ['北', '东', '南', '西'], cw = ['东', '南', '西', '北'], ccw = ['西', '北', '东', '南'];
+  const word = Math.abs(off) < 2 ? `正${N[base]}` : `${N[base]}偏${off > 0 ? cw[base] : ccw[base]} ${Math.abs(off).toFixed(0)}°`;
+  return {b, word};
+}
+const viewSection = () => '';
+const stLine = p => p.lines.map(l => ROUTE[l].zh).join(' / ');
+function nearbyList(o, types, osmKinds, n, maxD) {
+  const out = D.places.filter(p => types.includes(PLACES[p.key]?.type) && dXY(p, o) > 30)
+    .map(p => ({name: PLACES[p.key].zh, d: dXY(p, o), x: p.x, y: p.y}));
+  for (const p of D.pois) {
+    if (!osmKinds.includes(p.k)) continue;
+    if (D.places.some(q => dXY(q, p) < 250)) continue;
+    if (p.k !== 'mall' && !noteFor(p)) continue;
+    if (p.k === 'mall' && !/^[\x20-\x7E]+$/.test(p.name || '')) continue;   // skip Thai-only shop names
+    out.push({name: noteFor(p)?.zh || p.name, d: dXY(p, o)});
+  }
+  return out.filter(e => e.d <= maxD).sort((a, b) => a.d - b.d).slice(0, n);
+}
+const placeBy = key => D.places.find(p => p.key === key);
+const SPEED = d => d < 15000 ? 24 : 32;
+const drive = d => Math.max(5, Math.round(d * 1.35 / 1000 / SPEED(d) * 60 / 5) * 5);   // straight line x1.35, rounded to 5 min
+function distSection(o) {
+  const rows = [["airport", "机场 · Airport PQC"], ["nightmarket", "阳东镇 · 富国夜市"], ["sunsettown", "日落小镇 · Sunset Town"], ["grandworld", "大世界 · Grand World"], ["khem", "肯沙滩 · Khem"]]
+    .map(([k, label]) => { const p = placeBy(k); return p ? {label, d: dXY(o, p)} : null; }).filter(r => r && r.d > 400);
+  if (!rows.length) return '';
+  return `<div class="sec"><h3>距离 · Distance</h3><ul>${rows.map(r => `<li><span>到${esc(r.label)}</span><span>${fdist(r.d)} · 车程约 ${drive(r.d)} 分钟</span></li>`).join('')}</ul>
+    <p class="hint" style="margin-top:4px">直线距离；车程按一般路况估算，早晚高峰会更久。</p></div>`;
+}
+function beachList(o, n) {
+  const ours = D.places.filter(p => PLACES[p.key]?.type === 'beach');
+  const out = ours.map(p => ({name: PLACES[p.key].zh, d: dXY(p, o)}));
+  for (const p of D.pois) if (p.k === 'beach' && p.name && !ours.some(q => dXY(q, p) < 900)) out.push({name: p.name, d: dXY(p, o)});
+  return out.sort((a, b) => a.d - b.d).filter((e, i, a) => a.findIndex(f => f.name === e.name) === i).slice(0, n);
+}
+function aroundSection(o) {
+  const st = D.pois.filter(p => p.k === 'station' && p !== o).map(p => ({p, d: dXY(p, o)})).filter(e => e.d < 2500).sort((a, b) => a.d - b.d).slice(0, 3);
+  const beaches = beachList(o, 3).filter(e => e.d < 4000);
+  const malls = nearbyList(o, ['mall'], ['mall'], 3, 2500);
+  const sights = nearbyList(o, ['sight', 'view', 'night', 'area', 'port'], [], 4, 3500);
+  const li = arr => arr.map(e => `<li><span>${esc(e.name)}</span><span>${fdist(e.d)}</span></li>`).join('');
+  return `
+    ${!D.routes.length ? '' : `<div class="sec"><h3>地铁 · Metro</h3>` + (st.length ? `<ul>${st.map(({p, d}) => `<li><span>${p.lines.map(l => `<span style="color:${ROUTE[l].colour}">●</span>`).join('')} ${esc(p.name_zh || p.name)} <small style="color:var(--muted)">${esc(p.name)}</small></span><span>${fdist(d)}${d < 1500 ? ` · 步行约 ${Math.max(1, Math.round(d * 1.3 / 75))} 分钟` : ''}</span></li>`).join('')}</ul>` : '<p>2.5 公里内没有地铁站</p>') + '</div>'}
+    ${malls.length ? `<div class="sec"><h3>附近商场 · Nearby malls</h3><ul>${li(malls)}</ul></div>` : ''}
+    ${sights.length ? `<div class="sec"><h3>附近地点 · Nearby</h3><ul>${li(sights)}</ul></div>` : ''}
+    ${beaches.length ? `<div class="sec"><h3>海滩 · Beaches</h3><ul>${li(beaches)}</ul></div>` : ''}`;
+}
+const noteFor = p => NOTES.find(n => n.re.test(p.name || '') || n.re.test(p.name_th || ''));
+const confCls = c => c === '两源一致' ? 'ok' : (c || '').includes('待核实') || c === '地址检索' ? 'warn' : '';
+
+function poiCard(p) {
+  const st = p.k === 'station';
+  return `<div class="tags"><span class="tag">${st ? '地铁站 · Metro' : '商场 · Mall'}</span></div>
+    <h2>${esc(p.name_zh || p.name)}</h2>${p.name_zh ? `<p class="en">${esc(p.name)}</p>` : ''}
+    ${st ? `<div class="sec"><h3>线路 · Lines</h3><p>${p.lines.map(l => `<span style="color:${ROUTE[l].colour}">●</span> ${esc(ROUTE[l].zh)}`).join('<br>')}</p></div>${distSection(p)}` : ''}
+    ${aroundSection(p)}
+    <div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${xyToLL(p.x, p.y).map(v => v.toFixed(5)).join(',')}" target="_blank" rel="noopener">Google 地图</a></div>
+    <p class="src">位置来自 OpenStreetMap。</p>`;
+}
+function placeCard(pl) {
+  const m = PLACES[pl.key], img = IMG[pl.key];
+  const typeZh = {mall: '商场 · Mall', sight: '景点 · Sight', view: '观景台 · Viewpoint', night: '美食 / 夜生活 · Food & nightlife', area: '特色街区 · Neighbourhood',
+    beach: '海滩 · Beach', port: '机场 / 码头 · Gateway'}[m.type];
+  const col = `var(--${{port: 'transit'}[m.type] || m.type})`;
+  return `${img ? `<img class="ph" data-ph="${pl.key}" alt="${esc(m.zh)}" data-lb="${pl.key}">
+    <p class="credit">图片 Photo: ${esc(img.artist || 'Wikimedia Commons')} · ${esc(img.license)} · <a href="${img.page}" target="_blank" rel="noopener">Wikimedia Commons</a></p>` : ''}
+    <div class="tags"><span class="tag" style="border-color:${col};color:${col}">${typeZh}</span>${m.cls ? `<span class="tag">${MALL_CLS[m.cls][1]}</span>` : ''}</div>
+    <h2>${esc(m.zh)}</h2><p class="en">${esc(m.en || pl.g)}</p>
+    <div class="sec"><p>${esc(m.txt)}</p>${m.txt_en ? `<p class="en-p">${esc(m.txt_en)}</p>` : ''}</div>
+    ${m.hi ? `<div class="sec"><h3>亮点 · Highlights</h3><ul class="hl" style="--hc:${col}">${m.hi.map(([zh, en]) => `<li>${esc(zh)}<small>${esc(en)}</small></li>`).join('')}</ul></div>` : ''}
+    ${distSection(pl)}
+    ${aroundSection(pl)}
+    ${viewSection(pl, pl.bh || 0)}
+    <div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${pl.lat},${pl.lon}" target="_blank" rel="noopener">Google 地图</a></div>
+    <p class="src">位置来自 OpenStreetMap。开放时间和票价会变，请以官方公布为准。</p>`;
+}
+// height of a building above its own ground; a tower drawn in several pieces counts as one
+const topOf = bi => { const o = city.centre(bi); return Math.max(...city.group(bi).filter(i => i === bi || Math.hypot(city.centre(i).x - o.x, city.centre(i).y - o.y) < 45).map(i => city.z(i) + city.h(i))); };
+function buildingCard(bi) {
+  const nm = city.name(bi), name = nm >= 0 ? D.names[nm] : null, o = city.centre(bi), z = city.z(bi), top = Math.max(1, Math.round(topOf(bi) - z));
+  return {o, html: `<div class="tags"><span class="tag">${CAT_ZH[city.cat(bi)]}</span></div>
+    <h2>${esc(name || '未命名建筑')}</h2>
+    <dl class="kpi"><div><dt>高度${city.real(bi) ? '' : '（估算）'}</dt><dd>${top}<small>m</small></dd></div><div><dt>约合楼层</dt><dd>${Math.max(1, Math.round(top / 3.4))}<small>层</small></dd></div><div><dt>海拔</dt><dd>${Math.round(z)}<small>m</small></dd></div></dl>
+    ${aroundSection(o)}${viewSection(o, top)}
+    <div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${xyToLL(o.x, o.y).map(v => v.toFixed(5)).join(',')}" target="_blank" rel="noopener">在 Google 地图核对</a></div>
+    <p class="src">用途按 OpenStreetMap 的 building 标签归类，很多楼没有标注，只能显示为"未分类"。</p>`};
+}
+
+function openCard(html, sel) {
+  card.innerHTML = `<button class="x" aria-label="关闭">✕</button>` + html;
+  card.hidden = false; card.scrollTop = 0;
+  card.querySelector('.x').onclick = closeCard;
+  card.querySelectorAll('[data-ph]').forEach(im => packed(im.dataset.ph).then(u => im.src = u, () => im.remove()));
+  card.querySelectorAll('[data-lb]').forEach(im => im.onclick = () => {
+    const k = im.dataset.lb, m = PLACES[k], c = IMG[k];
+    packed(k).then(u => $('#lb-img').src = u, () => 0); $('#lb-img').alt = m.zh;
+    $('#lb-cap').innerHTML = `${esc(m.zh)} · ${esc(m.en || '')}<small>${esc(c.artist || '')} · ${esc(c.license)} · Wikimedia Commons</small>`;
+    $('#lb').hidden = false;
+  });
+  markSel(sel);
+}
+const PHW = {"sunsettown": 0, "clocktower": 0, "prison": 0, "hoquoc": 0, "dinhcau": 0, "townmarket": 1, "fishsauce": 1, "grandworld": 1, "hamninh": 1, "suoitranh": 1, "airport": 2, "kep": 2, "bokor": 2, "kampot": 2, "sao": 3}, PHP = {};
+function packed(k) { const n = PHW[k]; return (PHP[n] = PHP[n] || fetch(`photos_${n}.json`).then(r => r.json())).then(d => d[k]); }
+function markSel(sel) {
+  const prevB = S.sel?.bi;
+  if (S.selPin) S.selPin.el.classList.remove('sel');
+  S.sel = sel || null; S.selPin = sel?.pin || null;
+  if (S.selPin) S.selPin.el.classList.add('sel');
+  if (prevB !== S.sel?.bi) recolor(city);
+  dirty = true;
+}
+function closeCard() { card.hidden = true; tmpPin.el.hidden = true; tmpPin.kind = 'off'; markSel(null); }
+
+function flyCam(tgt, end) {
+  const p0 = camera.position.clone(), t0v = controls.target.clone(), t0 = performance.now();
+  const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  (function step(now) {
+    const k = Math.min(1, (now - t0) / 1000), e = ease(k);
+    camera.position.lerpVectors(p0, end, e); controls.target.lerpVectors(t0v, tgt, e); controls.update(); dirty = true;
+    if (k < 1) requestAnimationFrame(step);
+  })(t0);
+}
+function flyTo(x, y, h, reach) {
+  const g = hAt(x, y), tgt = new THREE.Vector3(x, Math.max(g, h - 10), -y);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  if (dir.y < 0.35) { dir.y = 0.35; dir.normalize(); }
+  const end = tgt.clone().add(dir.multiplyScalar(reach || Math.max(560, Math.min(1500, (h - g) * 3.4 + 420))));
+  end.y = Math.max(end.y, tgt.y + 260, hAt(end.x, -end.z) + 90);
+  if (innerWidth < 760) { const l = Math.hypot(dir.x, dir.z) || 1, back = end.distanceTo(tgt) * 0.3, v = new THREE.Vector3(dir.x / l * back, 0, dir.z / l * back); tgt.add(v); end.add(v); }      // phones: the card covers the lower half, so keep the hotel in the upper one
+  flyCam(tgt, end);
+}
+
+// temporary pin for a clicked building
+let tmpPin;
+function showBuilding(bi) {
+  const {o, html} = buildingCard(bi), nm = city.name(bi), roof = topOf(bi);
+  const name = nm >= 0 ? D.names[nm] : CAT_ZH[city.cat(bi)];
+  tmpPin.el.firstChild.innerHTML = `<i>${Math.max(1, Math.round(roof - city.z(bi)))}m</i>${esc(name)}`;
+  tmpPin.el.hidden = false; tmpPin.w = tmpPin.el.firstChild.offsetWidth + 6; tmpPin.x = o.x; tmpPin.y = o.y; tmpPin.v.set(o.x, roof + 6, -o.y); tmpPin.kind = 'tmp';
+  openCard(html, {bi, pin: tmpPin});
+  ding();
+}
+
+// ---------- list ----------
+function openList() {
+  const T = [['sight', '景点'], ['view', '观景'], ['mall', '商场'], ['night', '美食 / 夜生活'], ['area', '街区'], ['beach', '海滩'], ['port', '机场 / 码头'], ['far', '岛外']];
+  card.innerHTML = `<button class="x" aria-label="关闭">✕</button><div class="list-head"><b style="font-size:16px">重点地点 ${D.places.length} 个</b><span class="hint">点一个飞过去。其他商场和有名字的楼用上面的搜索框找。</span></div>` +
+    T.filter(([t]) => D.places.some(p => kindOf(p) === t)).map(([t, zh]) => `<h5 class="hlist" style="margin:14px 0 0;font-size:11px;letter-spacing:.1em;color:var(--muted)">${zh}</h5><ul class="hlist">${D.places.map((p, i) => ({p, i})).filter(({p}) => kindOf(p) === t).map(({p, i}) =>
+      `<li><button data-place="${i}"><span class="pb" style="--c:var(--${{port: 'transit'}[PLACES[p.key].type] || PLACES[p.key].type})">${glyphOf(p)}</span><span class="nm">${esc(PLACES[p.key].zh)}</span><span class="pv"></span></button></li>`).join('')}</ul>`).join('');
+  card.hidden = false; card.scrollTop = 0; card.querySelector('.x').onclick = closeCard;
+  card.querySelectorAll('[data-place]').forEach(b => b.onclick = () => goPlace(D.places[+b.dataset.place]));
+}
+const kindOf = p => PLACES[p.key].far ? 'far' : PLACES[p.key].type;
+const glyphOf = pl => { const m = PLACES[pl.key]; return m.type === 'mall' ? MALL_CLS[m.cls][0] : pl.key === 'airport' ? '机' : {sight: '景', night: '食', area: '街', beach: '滩', view: '观', port: '港'}[m.type]; };
+const REACH = {"sunsettown": 1000, "kissbridge": 620, "clocktower": 420, "kissshow": 460, "vuifest": 460, "cablecar": 900, "honthom": 2300, "khem": 1800, "sao": 1700, "prison": 560, "hoquoc": 520, "anthoi": 1100, "longbeach": 3600, "longsouth": 3000, "sonasea": 1300, "nightsonasea": 520, "dinhcau": 300, "nightmarket": 480, "townmarket": 460, "sunghung": 320, "fishsauce": 360, "pepper": 560, "cauport": 1000, "onglang": 1700, "cuacan": 1900, "grandworld": 1100, "bamboo": 300, "teddy": 320, "vinwonders": 950, "castle": 320, "safari": 2600, "baidai": 2600, "ganhdau": 1600, "rachvem": 2400, "nuichua": 5000, "baithom": 3200, "hamninh": 800, "hamninhpier": 760, "baivong": 1000, "suoitranh": 1000, "ferry": 1200, "airport": 2600, "airportt2": 1200, "islets": 5000, "kep": 9000, "bokor": 12000, "kampot": 8000};
+function goPlace(pl) { flyTo(pl.x, pl.y, Math.min((pl.bh || pl.z || 0), (pl.z || 0) + 210), REACH[pl.key]); openCard(placeCard(pl), {bi: pl.bi, pin: pl.pin}); ding(); }
+
+// ---------- filters ----------
+function chip(host, label, color, count, get, set) {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.style.setProperty('--c', color);
+  b.innerHTML = `<span class="sw"></span>${label}${count != null ? ` <span class="n">${count}</span>` : ''}`;
+  b.setAttribute('aria-pressed', String(get()));
+  b.onclick = () => { set(!get()); b.setAttribute('aria-pressed', String(get())); recolor(city); dirty = true; };
+  host.appendChild(b);
+}
+function buildFilters() {
+  chip($('#f-poi'), '商场', 'var(--mall)', null, () => S.poi.mall, v => S.poi.mall = v);
+  chip($('#f-poi'), '景点', 'var(--sight)', null, () => S.poi.sight, v => S.poi.sight = v);
+  chip($('#f-poi'), '观景台', 'var(--view)', null, () => S.poi.view, v => S.poi.view = v);
+  chip($('#f-poi'), '海滩', 'var(--beach)', null, () => S.poi.beach, v => S.poi.beach = v);
+  chip($('#f-poi'), '美食 / 夜生活', 'var(--night)', null, () => S.poi.night, v => S.poi.night = v);
+  chip($('#f-poi'), '街区', 'var(--area)', null, () => S.poi.area, v => S.poi.area = v);
+  chip($('#f-poi'), '机场 / 码头', 'var(--transit)', null, () => S.poi.port, v => S.poi.port = v);
+  if (D.routes.length) chip($('#f-poi'), '地铁站', 'var(--transit)', null, () => S.poi.transit, v => S.poi.transit = v);
+  for (const r of D.routes) {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.style.setProperty('--c', r.colour); b.innerHTML = `<span class="bar"></span>${esc(r.zh)}`; b.setAttribute('aria-pressed', 'true');
+    b.onclick = () => { S.lines[r.id] = !S.lines[r.id]; r.mesh.visible = S.lines[r.id]; b.setAttribute('aria-pressed', String(S.lines[r.id])); dirty = true; };
+    $('#f-lines').appendChild(b);
+  }
+  $('#b-list').onclick = () => openList();
+  $('#b-office').onclick = () => { const o = placeBy('airport'); if (o) goPlace(o); };
+  $('#b-kp').onclick = () => flyArea('all');
+  $('#b-use').onclick = e => { S.use = !S.use; e.currentTarget.setAttribute('aria-pressed', S.use); e.currentTarget.classList.toggle('primary', S.use); recolor(city); };
+  $('#b-night').onclick = () => { S.night = !isNight(); applyLook(); };
+  $('#b-sound').onclick = e => { S.sound = !S.sound; e.currentTarget.setAttribute('aria-pressed', S.sound); e.currentTarget.textContent = S.sound ? '叮声 开' : '叮声 关'; };
+}
+
+// ---------- pins from data ----------
+function buildPins() {
+  for (const pl of D.places) {
+    const m = PLACES[pl.key];
+    if (!m) continue;
+    const glyph = glyphOf(pl);
+    pl.pin = mkPin({kind: m.type, d: pl, cls: `${m.type}${m.cls ? ' ' + m.cls : ''}`, glyph, label: m.zh,
+      x: pl.x, y: pl.y, h: Math.max(pl.bh || 0, pl.z || 0) + (m.type === 'beach' ? 3 : 10),
+      prio: m.prio || {port: 575, mall: 570, sight: 600, view: 590, beach: 565, night: 560}[m.type] || 560,
+      open: () => { openCard(placeCard(pl), {bi: pl.bi, pin: pl.pin}); ding(); }});
+  }
+  const KEY_ST = new Set([]);
+  for (const p of D.pois) {                // stations; other malls small and only up close
+    if (p.k === 'station') {
+      const key = KEY_ST.has(p.name);
+      p.pin = mkPin({kind: 'transit', d: p, cls: 'transit' + (key ? ' key' : ''), glyph: ROUTE[p.lines[0]].kind, label: p.name_zh || p.name, aria: p.name, x: p.x, y: p.y, h: (p.z || 0) + 16, prio: key ? 290 : 125, open: () => { openCard(poiCard(p), {bi: -1, pin: p.pin}); ding(); }});
+      p.pin.el.style.setProperty('--lc', ROUTE[p.lines[0]].colour); continue;
+    }
+    if (p.k !== 'mall' || !p.name || !/^[\x20-\x7E]+$/.test(p.name) || D.places.some(q => dXY(q, p) < 160)) continue;
+    p.pin = mkPin({kind: 'mall', d: p, cls: 'mall', glyph: '', label: p.name, x: p.x, y: p.y, h: (p.z || 0) + 22, prio: 120, open: () => { openCard(poiCard(p), {bi: -1, pin: p.pin}); ding(); }});
+  }
+  tmpPin = mkPin({kind: 'off', cls: 'tmp', glyph: '', label: '', x: 0, y: 0, h: 0, prio: 2000, open: () => {}});
+  tmpPin.el.hidden = true;
+}
+
+// ---------- picking ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+
+// zoom toward whatever is under the cursor, like a web map
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitP = new THREE.Vector3();
+stage.addEventListener('wheel', e => {
+  if (mode !== 'sky') return;
+  e.preventDefault(); e.stopPropagation();
+  const rc = canvas.getBoundingClientRect();
+  ndc.set((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  if (!terrainHit(ray.ray, hitP) && !ray.ray.intersectPlane(groundPlane, hitP)) hitP.copy(controls.target);
+  const f = Math.pow(1.0018, e.deltaY * (e.deltaMode === 1 ? 33 : 1));
+  const dist = camera.position.distanceTo(controls.target);
+  const k = THREE.MathUtils.clamp(dist * f, controls.minDistance, controls.maxDistance) / dist;
+  camera.position.sub(hitP).multiplyScalar(k).add(hitP);
+  controls.target.sub(hitP).multiplyScalar(k).add(hitP);
+  controls.update(); dirty = true;
+}, {capture: true, passive: false});
+canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  if (mode === 'photo' && +$('#ov').value > 60) return;
+  const rc = canvas.getBoundingClientRect();
+  ndc.set((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  let bi = city.pick(ray.ray, null);
+  if (bi < 0) return;
+  if (!poiByB.has(bi)) bi = city.group(bi).find(i => poiByB.has(i)) ?? bi;      // pieces of one tower answer together
+  if (poiByB.has(bi)) goCard(poiByB.get(bi));
+  else showBuilding(bi);
+});
+
+function goCard(p) { openCard(PLACES[p.key] ? placeCard(p) : poiCard(p), {bi: p.bi ?? -1, pin: p.pin}); ding(); }
+document.querySelectorAll('#views button').forEach(b => b.onclick = () => flyArea(b.dataset.area));
+$('#lb').addEventListener('click', () => { $('#lb').hidden = true; });
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#lb').hidden) $('#lb').hidden = true; else if (!card.hidden) closeCard();
+});
+
+// ---------- theme ----------
+// day or night: follows the page's light / dark theme until the 夜景 button is used
+const isNight = () => S.night ?? (0.3 * PAL['--sky-bot'].r + 0.6 * PAL['--sky-bot'].g + 0.1 * PAL['--sky-bot'].b < 0.4);
+function applyLook() {
+  const n = isNight(), air = new THREE.Color(n ? '#2b2a44' : '#c4d5e2');
+  wrap.classList.toggle('night', n); $('#b-night').setAttribute('aria-pressed', String(n)); $('#b-night').classList.toggle('primary', n);
+  scene.fog.color.copy(air); city.look(n, air); recolor();
+}
+function retheme() {
+  readPalette();
+  if (city) applyLook();
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
+new MutationObserver(retheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+
+// ---------- loop ----------
+function loop() {
+  if (mode === 'sky' && controls.enabled && controls.update()) dirty = true;
+  if (dirty) {
+    const low = hAt(camera.position.x, -camera.position.z) + 14; if (camera.position.y < low) camera.position.y = low;      // never fly into a hill
+    const d = camera.position.distanceTo(controls.target), n = Math.max(2, Math.min(250, d * 0.02));
+    if (Math.abs(camera.near - n) > n * 0.2) { camera.near = n; camera.updateProjectionMatrix(); }
+    const from = Math.max(9000, d * 1.05), far = Math.max(60000, d * 2.1); scene.fog.near = from; scene.fog.far = far; city.fog(from, far);      // from high up the air must not swallow the island
+    const more = city.update(camera, controls.target.x, controls.target.z);
+    renderer.render(scene, camera); placePins(); dirty = more;      // more: the woods near the camera are still growing
+  }
+  requestAnimationFrame(loop);
+}
+
+
+
+
+
+// search:start
+const PY_RAW = "a:啊嗄锕阿|ai:哀哎唉嗌嗳埃嫒挨捱暧爱瑷癌皑矮砹碍艾蔼锿隘霭|an:俺埯安岸庵按揞暗案桉氨犴胺谙铵鞍鹌黯|ang:昂盎肮|ao:傲凹嗷坳奥媪岙廒懊拗敖澳熬獒翱聱螯袄遨鏊鏖骜鳌|ba:八叭吧坝岜巴扒把拔捌灞爸疤笆粑罢耙芭茇菝跋钯霸靶魃鲅|bai:佰拜捭掰摆擘柏白百稗败|ban:伴办半坂扮扳拌搬斑板版班瓣瘢癍绊舨般钣阪颁|bang:傍帮梆棒榜浜磅绑膀蒡蚌谤邦镑|bao:保勹包堡孢宝报抱暴煲爆胞苞葆薄褒褓豹趵雹饱鲍鸨龅|bei:倍北卑呗备孛悖悲惫杯焙狈碑碚背蓓被褙贝辈邶鐾钡陂鞴鹎|ben:坌奔本畚笨苯贲锛|beng:嘣崩泵甏甭绷蹦迸|bi:俾匕吡哔壁妣婢嬖币庇庳弊弼彼必愎敝比毕毖毙滗濞狴璧畀痹碧秕笔筚箅篦臂舭荜荸萆蓖蔽薜裨襞跸逼避鄙铋闭陛髀鼻|bian:便匾卞变弁忭扁汴煸砭碥窆笾缏编苄蝙褊贬辨辩辫边遍鞭鳊|biao:婊彪杓标灬瘭膘表裱镖镳飑飙飚骠髟鳔|bie:別别憋瘪蹩鳖|bin:傧宾彬摈斌槟殡滨濒玢缤膑豳镔髌鬓|bing:丙兵冫冰并摒柄炳病禀秉邴饼|bo:亳伯剥勃博卜啵帛拨搏播檗波渤玻礴箔簸脖膊舶菠跛踣钵钹铂饽驳鹁|bu:不卟哺埠布怖捕晡步瓿簿补逋部醭钚钸|ca:嚓擦礤|cai:彩才材猜睬菜蔡裁财踩采|can:参孱惨惭掺残灿璨粲蚕餐骖黪|cang:仓伧沧舱苍藏|cao:嘈操曹槽漕糙艚艹草螬|ce:侧册厕恻测策|cen:岑涔|ceng:噌层曾蹭|cha:叉姹察岔差插搽杈查槎檫汊猹碴茬茶衩诧锸镲馇|chai:侪拆柴瘥虿豺钗|chan:产冁婵廛忏搀潺澶禅缠羼蒇蝉蟾觇谄谗躔铲镡阐颤馋骣|chang:伥倡偿厂唱场娼嫦尝常徜怅惝敞昌昶氅猖畅肠苌菖阊鬯鲳|chao:吵嘲巢怊抄晁朝潮炒焯耖超钞|che:坼屮彻扯掣撤澈砗车|chen:嗔宸尘忱抻晨榇沉琛碜臣衬谌谶趁辰郴陈龀|cheng:丞乘呈城埕塍惩成承撑晟枨柽橙澄瞠秤称程蛏裎诚逞酲铖骋|chi:侈傺叱吃哧啻嗤坻墀媸尺弛彳持敕斥池炽痴瘛眵笞篪翅耻茌蚩螭褫赤踟迟饬驰魑鸱齿|chong:充冲宠崇忡憧舂艟茺虫铳|chou:丑仇俦帱惆愁抽畴瘳瞅稠筹绸臭踌酬雠|chu:亍储出刍初厨处怵憷搐杵楚楮樗橱滁畜矗础绌蜍褚触蹰躇锄除雏黜|chuai:啜嘬揣搋膪踹|chuan:串传喘巛川椽氚穿舛舡船遄钏|chuang:创幢床怆疮窗闯|chui:吹垂捶棰椎槌炊锤陲|chun:唇春椿淳纯莼蝽蠢醇鹑|chuo:戳绰踔辍辶龊|ci:伺刺呲慈次此瓷疵磁祠糍茈茨词赐辞雌鹚|cong:丛从匆囱枞淙琮璁聪苁葱骢|cou:凑腠辏|cu:促徂殂猝簇粗蔟蹙蹴酢醋|cuan:撺汆爨窜篡蹿镩|cui:催啐崔悴摧榱毳淬璀瘁粹翠脆萃|cun:存寸忖村皴|cuo:厝嵯挫措搓撮痤矬磋脞蹉锉错鹾|da:哒嗒大妲怛打搭沓瘩笪答耷褡达靼鞑|dai:代傣呆呔埭岱带待怠戴歹殆玳甙绐袋贷迨逮骀黛|dan:丹但儋单啖弹惮担掸旦殚氮淡澹疸瘅眈箪耽聃胆萏蛋诞赕郸|dang:党凼宕当挡档砀荡菪裆谠铛|dao:倒刀刂到叨导岛島忉悼捣氘焘盗祷稻纛蹈道|de:得德的锝|deng:凳噔嶝戥灯登瞪磴等簦蹬邓镫|di:低嘀地堤娣嫡帝底弟抵敌柢棣氐涤滴狄睇砥碲笛第籴缔羝翟荻蒂觌诋谛迪递邸镝骶|dian:佃典坫垫奠巅店惦掂殿淀滇点玷电甸癜癫碘簟踮钿阽靛颠|diao:凋刁叼吊掉碉调貂钓铞铫雕鲷|die:叠喋嗲垤堞揲爹牒瓞碟耋蝶谍跌蹀迭鲽|ding:丁仃叮啶定玎疔盯碇耵腚订酊钉铤锭顶鼎|diu:丢铥|dong:东侗冬冻动咚垌岽峒恫懂栋氡洞硐胨胴董鸫|dou:兜抖斗痘窦篼蔸蚪豆逗都陡|du:嘟堵妒度杜椟毒渎渡牍犊独督睹碡笃肚芏蠹读赌镀髑黩|duan:断椴段煅短端簖缎锻|dui:兑堆对怼憝碓镦队|dun:吨囤墩敦沌炖盹盾砘礅趸蹲遁钝顿|duo:剁咄哆哚垛堕多夺惰掇朵柁缍舵裰跺踱躲铎|e:俄厄呃噩垩娥婀屙峨恶愕扼腭苊莪萼蛾讹谔轭遏鄂锇锷阏颚额饿鳄鹅鹗|ei:诶|en:恩摁蒽|er:二佴儿尔洱珥而耳贰迩铒饵鲕鸸|fa:乏伐发垡法珐砝筏罚阀|fan:凡反帆幡梵樊泛烦燔犯畈番矾繁翻范蕃藩蘩贩蹯返钒飯饭|fang:仿匚坊妨房放方枋纺肪舫芳访邡钫防鲂|fei:匪吠啡妃废悱扉斐榧沸淝狒痱篚绯翡肥肺腓芾菲蜚诽费镄霏非飞鲱|fen:份偾分吩坟奋忿愤棼氛汾瀵焚粉粪纷芬酚鲼鼢|feng:丰俸冯凤唪奉封峰枫沣烽疯砜缝葑蜂讽逢酆锋风|fou:否缶|fu:付伏佛俘俯傅凫副匐呋咐复夫妇孚孵富幅幞府弗怫扶抚拂拊敷斧服桴氟浮涪滏父甫砩祓福稃符绂绋缚罘肤腐腑腹艴芙苻茯莩菔蚨蜉蝠蝮袱覆讣负赋赙赴趺跗辅辐郛釜阜阝附馥驸鲋鳆麸黻黼|ga:伽呷嘎噶尕尜尬旮钆|gai:丐垓戤改概溉盖该赅钙陔|gan:坩尴干感擀敢旰杆柑橄泔淦澉甘疳矸秆竿绀肝苷赣赶酐|gang:冈刚岗戆杠港筻纲缸罡肛钢|gao:告搞杲槁槔皋睾稿篙糕缟羔膏藁诰郜锆镐高|ge:个仡割各咯哥哿嗝圪塥戈搁搿格歌疙硌纥胳膈舸葛虼袼铬镉阁隔革骼鬲鸽|gei:给|gen:亘哏根艮茛跟|geng:哽埂庚更梗绠羹耕耿赓鲠|gong:供公共功宫工巩廾弓恭拱攻汞珙肱蚣觥贡躬龚|gou:佝勾垢够媾岣彀构枸沟狗笱篝缑苟觏诟购遘钩鞲|gu:估古呱咕嘏固姑孤崮故梏毂汩沽牯牿痼瞽箍罟股臌菇菰蛄蛊觚诂谷轱辜酤钴锢雇顾骨鲴鸪鹄鹘鼓|gua:刮剐卦寡挂栝瓜聒胍褂诖鸹|guai:乖怪拐掴|guan:倌关冠官惯掼棺涫灌盥管罐莞观贯馆鳏鹳|guang:光咣广桄犷胱逛|gui:傀刽刿匦圭妫宄庋归晷柜桂桧炔瑰癸皈硅簋规诡贵跪轨闺鬼鲑鳜龟|gun:丨棍滚磙绲衮辊鲧|guo:呙国埚崞帼果椁猓虢蜾蝈裹过郭锅馘|ha:哈蛤铪|hai:亥嗨孩害氦海胲还醢骇骸|han:函含喊寒悍憨憾捍撖撼旱晗汉汗涵瀚焊焓罕翰菡蚶邗邯酣阚韩顸颔鼾|hang:夯杭沆珩绗航颃|hao:号嗥嚆嚎壕好昊毫浩濠灏皓耗蒿薅號蚝豪貉郝颢|he:何劾合呵和喝嗬壑曷核河涸盍盒禾翮荷菏蚵褐诃贺赫阂阖颌鹤|hei:嘿黑|hen:很恨狠痕|heng:亨哼恒桁横蘅衡|hong:哄宏弘泓洪烘红荭蕻薨虹訇讧轰闳鴻鸿黉|hou:侯候厚后吼喉堠後猴瘊篌糇逅骺鲎|hu:乎互冱呼唬唿囫壶岵弧忽怙惚户戽扈护斛槲沪浒湖滹烀煳狐猢琥瑚瓠祜笏糊胡葫虍虎蝴觳轷醐鹕鹱|hua:划化华哗桦滑猾画花華话铧骅|huai:坏徊怀槐淮踝|huan:唤圜奂宦寰幻患换擐桓欢洹浣涣漶焕獾环痪缓缳萑豢逭郇锾鬟鲩|huang:凰幌徨恍惶慌晃湟潢煌璜癀皇磺篁簧肓荒蝗蟥谎遑隍鳇黄|hui:会卉咴哕喙回彗徽恚恢悔惠慧挥晖晦毁汇洄浍灰烩珲秽绘缋茴荟蕙虺蛔蟪讳诙诲贿辉隳麾|hun:婚昏浑混溷荤诨阍馄魂|huo:伙劐嚯夥惑或攉活火砉祸耠获藿蠖豁货钬锪镬霍|ji:丌乩亟伎佶偈冀几击剂剞即及叽吉咭哜唧圾基墼妓姬嫉季寂寄屐岌嵇嵴己彐忌急悸戟戢技挤掎既暨机极棘楫殛汲洎济激犄玑畸畿疾瘠矶祭积稷稽笄笈箕籍级纪继绩缉羁肌脊芨芰荠蒺蓟蕺藉虮觊计讥记诘赍跻跽辑迹际集霁饥骥髻鲚鲫鸡麂齑|jia:价佳假加嘉夹嫁家岬恝戛架枷浃珈甲痂瘕稼笳胛茄荚葭蛱袈袷贾跏迦郏钾铗镓颊驾|jian:件俭健僭兼减剑剪囝坚奸尖建戋戬拣捡搛枧柬检楗歼毽涧渐湔溅煎牮犍监睑硷碱笕笺简箭缄缣翦肩腱舰艰茧荐菅蒹裥见謇谏谫贱趼践踺蹇鉴锏键间鞯饯鲣鹣|jiang:僵匠奖姜将桨江洚浆犟疆礓糨绛缰耩茳蒋讲豇酱降|jiao:交佼侥僬剿叫噍姣娇峤徼挢搅教敫椒浇湫焦狡皎矫礁窖绞缴胶脚艽茭蕉蛟角跤轿较郊酵醮铰饺骄鲛鹪|jie:介借劫卩喈嗟姐婕孑届戒截拮捷接揭杰桀洁界疖疥皆睫碣秸竭结羯节芥蚧街解讦诫阶颉骱鲒|jin:仅今劲卺噤堇妗尽巾廑斤晋槿津浸烬瑾矜禁筋紧缙荩衿襟觐谨赆近进金钅锦靳馑|jing:井京儆兢净刭境婧弪径惊憬敬旌景晶泾獍痉睛竞竟粳精经肼胫腈茎荆菁警迳镜阱靓靖静颈鲸|jiong:冂扃炅炯窘迥|jiu:久九僦厩咎啾就揪救旧柩桕灸玖疚究纠臼舅赳酒阄韭鬏鸠鹫|ju:举俱倨具剧句咀局居屦巨惧拒拘据掬桔椐榉榘橘沮炬犋狙琚疽矩窭聚苣苴莒菊菹裾讵趄距踞踽遽醵钜锔锯雎鞠鞫飓驹龃|juan:倦卷娟捐桊涓狷眷绢蠲鄄锩镌隽鹃|jue:倔决劂厥噘噱嚼孓崛抉掘撅攫桷橛爝爵獗珏矍绝蕨觉觖诀谲蹶镢|jun:俊军君均峻捃浚皲竣菌郡钧骏麇|ka:佧卡咔咖喀胩|kai:凯剀垲开忾恺慨揩楷蒈铠锎锴|kan:侃刊勘坎堪戡槛看瞰砍莰龛|kang:亢伉康慷扛抗炕糠钪闶|kao:尻拷栲烤犒考铐靠|ke:克刻可咳嗑坷壳客岢恪柯棵氪渴溘珂疴瞌磕科稞窠缂苛蝌课轲钶锞颏颗骒髁|ken:啃垦恳肯裉龈|keng:吭坑铿|kong:倥孔崆恐控空箜|kou:口叩寇扣抠眍筘芤蔻|ku:刳哭喾堀库枯窟绔苦裤酷骷|kua:侉垮夸挎胯跨|kuai:侩哙块快狯筷脍蒯郐|kuan:宽款髋|kuang:况匡哐圹夼旷框狂眶矿筐纩诓诳贶邝|kui:亏匮喟喹夔奎岿悝愦愧揆暌溃盔睽窥篑聩葵蒉蝰跬逵隗馈馗魁|kun:困坤悃捆昆琨醌锟阃髡鲲|kuo:廓扩括蛞阔|la:剌啦喇垃拉旯瘌砬腊蜡辣邋|lai:崃徕来涞濑癞睐籁莱赉赖铼|lan:兰婪岚懒拦揽斓栏榄滥漤澜烂篮缆罱蓝褴览谰镧阑|lang:啷廊朗榔浪狼琅稂莨蒗螂郎锒阆|lao:佬劳唠姥崂捞栳涝潦烙牢痨老耢酪醪铑铹|le:乐了仂叻泐肋鳓|lei:儡勒嘞垒嫘擂檑泪磊类累缧羸耒蕾诔酹镭雷|leng:冷塄愣棱楞|li:丽例俐俚俪傈利力励历厉厘吏呖哩唳喱坜娌嫠戾李枥栎栗梨沥溧漓澧犁狸猁理璃疠疬痢砺砾礼离立笠篥篱粒粝缡罹苈荔莅莉蓠藜蛎蜊蠡詈跞轹逦郦醴里锂隶雳骊鲡鲤鳢鹂黎黧|lia:俩|lian:奁帘廉怜恋敛梿楝殓涟潋濂炼琏练联脸臁莲蔹蠊裢裣连链镰鲢|liang:两亮凉墚晾梁椋粮粱良谅踉辆量魉|liao:僚嘹寥寮尥廖撂撩料燎獠疗缭聊蓼辽钌镣鹩|lie:冽列劣咧埒捩洌烈猎裂趔躐鬣|lin:临凛吝啉嶙廪懔拎林檩淋琳瞵磷粼膦蔺赁躏辚遴邻霖鳞麟|ling:令伶凌另呤囹岭柃棂泠灵玲瓴绫羚翎聆苓菱蛉酃铃陵零领鲮龄|liu:六刘旒柳榴流浏溜熘琉留瘤硫绺遛鎏锍镏馏骝鹨|long:咙垄垅拢栊泷珑癃砻窿笼聋胧茏陇隆龙|lou:偻喽娄嵝搂楼漏瘘篓耧蒌蝼镂陋髅|lu:卢卤噜垆庐录戮掳撸栌橹氇泸渌漉潞炉璐碌禄簏胪舻芦虏赂路轳辂辘逯镥陆露颅鲁鲈鸬鹭鹿麓|luan:乱卵娈孪峦挛栾滦脔銮鸾|lun:仑伦囵抡沦纶论轮|luo:倮摞椤泺洛漯猡珞瘰箩络罗脶荦萝落螺蠃裸逻锣镙雒骆骡|lv:侣吕屡履律捋旅榈櫚氯滤率稆绿缕膂虑褛铝闾驴|lve:掠略锊|ma:吗唛嘛妈嬷杩犸玛码蚂蟆马骂麻|mai:买劢卖埋脉荬迈霾麦|man:墁幔慢曼满漫熳瞒缦蔓蛮螨谩镘鞔颟馒鳗|mang:忙氓漭盲硭芒茫莽蟒邙|mao:冒卯峁帽懋旄昴毛泖牦猫瑁瞀矛耄茂茅茆蝥蟊袤貌贸铆锚髦|me:么|mei:妹媒媚寐嵋昧枚梅楣每没浼湄煤猸玫眉美莓袂酶镁镅霉魅鹛|men:们懑扪焖钔门闷|meng:勐孟懵朦梦檬猛甍盟瞢礞艋艨萌蒙虻蜢蠓锰|mi:冖咪嘧宓密幂弥弭敉汨泌猕眯祢秘米糜糸縻脒芈蘼蜜觅谜谧迷醚靡麋|mian:免冕勉娩宀棉沔渑湎眄眠绵缅腼面|miao:喵妙庙描杪淼渺眇瞄秒缈苗藐邈鹋|mie:乜咩灭篾蔑蠛|min:岷悯愍抿敏民泯珉皿缗苠闵闽鳘黾|ming:冥名命明暝溟瞑茗螟酩铭鸣|miu:谬|mo:墨嫫寞抹摩摸摹末模殁沫漠瘼磨秣耱膜茉莫蓦蘑谟貊貘镆陌馍魔麽默|mou:侔哞某牟眸缪蛑谋鍪|mu:亩仫募坶墓姆幕慕拇暮木母毪沐牡牧目睦穆苜钼|n:嗯|na:呐哪娜拿捺纳肭衲那钠镎|nai:乃奈奶柰氖耐艿萘鼐|nan:南喃囡楠男腩蝻赧难|nang:囊囔攮曩馕|nao:呶垴孬恼挠淖猱瑙硇脑蛲铙闹|ne:呢疒讷|nei:内馁|nen:嫩恁|neng:能|ni:伲你倪匿坭妮尼怩拟旎昵泥溺猊睨腻逆铌霓鲵|nian:埝年廿念拈捻撵碾蔫辇辗鲇鲶黏|niang:娘酿|niao:嬲尿脲茑袅鸟|nie:啮嗫孽捏涅聂臬蘖蹑镊镍陧颞|nin:您|ning:佞凝咛宁拧柠泞狞甯聍|niu:妞忸扭牛狃纽钮|nong:侬农哝弄浓脓|nou:耨|nu:努奴孥弩怒胬驽|nuan:暖|nuo:傩喏懦挪搦糯诺锘|nv:女恧衄钕|nve:疟虐|o:哦喔噢|ou:偶呕怄欧殴沤瓯耦藕讴鸥|pa:啪帕怕杷爬琶筢葩趴|pai:俳哌徘拍排派湃牌蒎|pan:判叛拚攀泮潘爿畔盘盼磐蟠袢襻蹒|pang:乓庞彷旁滂耪胖螃逄|pao:刨匏咆庖抛泡炮狍疱脬袍跑|pei:佩呸培帔旆沛胚裴赔辔配醅锫陪霈|pen:喷湓盆|peng:嘭堋彭怦抨捧朋棚澎烹砰硼碰篷膨蓬蟛鹏|pi:丕仳僻劈匹啤噼圮坯埤媲屁庀批披擗枇毗淠琵甓疋疲痞癖皮睥砒纰罴脾芘蚍蜱譬貔辟邳郫铍陴霹鼙|pian:偏片犏篇翩胼谝蹁骈骗|piao:剽嘌嫖殍漂瓢瞟票缥螵飘|pie:丿撇氕瞥苤|pin:品姘嫔拼榀牝聘贫频颦|ping:乒俜凭坪娉屏平枰瓶苹萍评鲆|po:叵坡婆泊泼珀皤破笸粕迫鄱钋钷颇魄|pou:剖掊裒|pu:仆匍噗圃埔扑攴攵普曝朴氆浦溥濮瀑璞脯莆菩葡蒲谱蹼铺镤镨|qi:七乞亓企俟其凄启嘁器圻奇契妻屺岂岐崎弃憩戚旗期杞柒栖桤棋槭欺歧气汔汽沏泣淇漆琦琪畦砌碛祁祈祺綦綮绮耆脐芑芪萁萋葺蕲蛴蜞讫起蹊迄颀骐骑鳍麒齐|qia:恰掐洽葜髂|qian:乾仟佥倩凵前千堑岍嵌悭愆慊扦掮搴椠欠歉浅潜牵签箝缱肷芊芡茜虔褰谦谴迁遣钎钤钱钳铅阡骞黔|qiang:丬呛墙嫱强戕戗抢枪樯炝羌羟腔蔷蜣襁跄锖锵镪|qiao:乔侨俏劁峭巧悄愀憔撬敲桥樵橇瞧硗窍缲翘荞诮谯跷锹鞒鞘|qie:且切妾怯惬挈窃箧郄锲|qin:亲侵勤吣嗪噙寝揿擒檎沁溱琴禽秦芩芹螓衾钦锓|qing:倾卿圊庆情擎晴檠氢氰清磬箐罄苘蜻謦请轻青顷鲭黥|qiong:琼穷穹筇芎茕蛩跫邛銎|qiu:丘俅囚巯楸求泅犰球秋糗虬蚯蝤裘赇逑遒邱酋鳅鼽|qu:劬区去取娶屈岖曲朐氍渠璩癯瞿磲祛蕖蘧蛆蛐蠼衢觑诎趋趣躯阒驱鸲麴黢龋|quan:全券劝圈悛拳权泉犬犭畎痊筌绻荃蜷诠辁醛铨颧鬈|que:却悫榷瘸确缺阕阙雀鹊|qun:群裙逡|ran:冉染然燃苒蚺髯|rang:嚷壤攘瓤禳穰让|rao:娆扰桡绕荛饶|re:惹热|ren:人亻仁仞任刃壬妊忍稔纫荏葚衽认轫韧饪|reng:仍扔|ri:日|rong:冗容嵘戎榕溶熔狨绒肜茸荣蓉蝾融|rou:揉柔糅肉蹂鞣|ru:乳儒入嚅如孺汝洳溽濡缛茹蓐薷蠕褥襦辱铷颥|ruan:朊软阮|rui:枘瑞睿芮蕊蕤蚋锐|run:润闰|ruo:偌弱箬若|sa:仨卅挲撒洒脎萨飒|sai:噻塞腮赛鳃|san:三伞叁散毵糁馓|sang:丧嗓搡桑磉颡|sao:埽嫂扫搔瘙缫臊骚鳋|se:啬涩瑟穑色铯|sen:森|seng:僧|sha:傻刹厦唼啥杀歃沙煞痧砂纱莎裟铩霎鲨|shai:晒筛酾|shan:删剡善埏姗嬗山彡扇擅杉汕潸煽珊疝缮膳膻舢芟苫蟮衫讪赡跚鄯钐闪陕骟鳝|shang:上伤商垧墒尚晌殇熵绱裳觞赏|shao:劭勺哨少捎梢潲烧稍筲绍艄芍苕蛸邵韶|she:佘厍奢射慑摄歙涉滠猞畲社舌舍蛇设赊赦麝|shen:什伸呻哂娠婶审慎椹沈深渖渗甚申矧砷神绅肾胂莘蜃诜谂身|sheng:剩升圣声嵊牲生甥盛省眚笙绳胜|shi:世事仕似使侍势匙十史嗜噬埘士失始实室尸屎市师式弑恃拭拾施时是柿氏湿炻狮矢石示礻筮舐莳蓍虱蚀螫视詩誓识试诗谥豉豕贳轼适逝释铈食饣饰驶鲥鲺|shou:兽受售守寿手扌授收狩瘦绶艏首|shu:书倏叔塾墅姝孰属庶恕戍抒摅数暑曙术束枢树梳殊殳毹沭淑漱澍熟疏秫竖纾署腧舒菽蔬薯蜀赎输述黍鼠|shua:刷唰耍|shuai:帅摔甩蟀衰|shuan:拴栓涮闩|shuang:双孀爽霜|shui:水氵睡税谁|shun:吮瞬舜顺|shuo:妁搠朔槊烁硕蒴说铄|si:丝兕厮厶司咝嗣嘶四姒寺巳思撕斯死汜泗澌祀私笥纟缌耜肆蛳锶饲驷鸶|song:凇宋崧嵩忪怂悚松淞竦耸菘讼诵送颂|sou:叟嗖嗽嗾搜擞溲瞍艘薮螋锼飕馊|su:俗僳嗉塑夙宿愫涑溯稣簌粟素肃苏蔌觫诉谡速酥|suan:狻算蒜酸|sui:岁濉燧眭睢碎祟穗绥荽虽谇遂邃隋随隧髓|sun:孙损榫狲笋荪隼飧|suo:唆唢嗍嗦娑所桫梭琐睃索缩羧蓑锁|ta:他塌塔她它挞榻溻獭趿踏蹋遢铊闼鳎|tai:台太态抬汰泰炱肽胎苔薹跆邰酞钛鲐|tan:叹坍坛坦忐探摊昙檀毯滩潭炭痰瘫碳袒覃谈谭贪郯钽锬|tang:倘傥唐堂塘帑搪棠樘汤淌溏烫瑭糖羰耥膛螗螳趟躺醣铴镗饧|tao:啕套掏桃洮涛淘滔绦萄讨逃陶韬饕鼗|te:忑忒慝特铽|teng:滕疼腾藤誊|ti:体倜剃剔啼嚏屉悌惕提替梯涕绨缇荑裼踢蹄逖醍锑题鹈|tian:填天忝恬掭殄添甜田畋腆舔阗|tiao:佻挑条眺祧窕笤粜蜩跳迢髫鲦龆|tie:帖萜贴铁餮|ting:亭停厅听婷庭廷挺梃汀烃町艇莛葶蜓霆|tong:仝佟僮同嗵彤恸捅桐桶潼痛瞳砼童筒统茼通酮铜|tou:亠偷头投透钭骰|tu:兔凸吐图土堍屠徒涂秃突荼菟途酴钍|tuan:团彖抟湍疃|tui:推煺腿蜕褪退颓|tun:吞屯暾氽臀豚饨|tuo:乇佗唾坨妥庹托拓拖柝椭橐沱沲砣箨脱跎酡陀驮驼鸵鼍|wa:佤哇娃娲挖洼瓦腽蛙袜|wai:外崴歪|wan:万丸剜婉完宛弯惋挽晚湾烷玩琬畹皖碗纨绾脘腕芄菀蜿豌顽|wang:亡妄往忘惘旺望枉汪王网罔辋魍|wei:为伟伪位偎卫危味唯喂囗围圩委威娓尉尾嵬巍帏帷微惟慰未桅沩洧涠渭潍炜煨猥猬玮畏痿纬维胃艉苇萎葳蔚薇诿谓軎违逶闱隈韦韪魏鲔|wen:刎吻文汶温玟璺瘟稳紊纹蚊问闻阌雯|weng:嗡瓮翁蓊蕹|wo:倭卧幄我挝握斡沃涡渥硪窝肟莴蜗龌|wu:乌五仵伍侮兀务勿午吴吾呒呜唔圬坞妩婺寤屋巫庑忤怃悟戊捂无晤杌梧武毋污浯焐物牾痦舞芜芴蜈诬误迕邬鋈钨阢雾骛鹉鹜鼯|xi:习僖兮吸唏喜嘻夕奚媳嬉屣希席徙息悉惜戏昔晰曦析樨檄欷汐洗浠淅溪烯熄熙熹牺犀玺皙矽硒禊禧稀穸粞系细羲翕膝舄舾菥葸蓰蜥螅蟋袭西觋郗醯铣锡阋隙隰饩鼷|xia:下侠匣吓夏峡暇柙狎狭瑕瞎硖罅虾辖遐霞黠|xian:仙先冼县咸娴嫌宪岘弦掀显暹氙涎燹猃献现痫祆筅籼纤线羡腺舷苋莶藓蚬衔贤跣跹酰锨闲限险陷霰馅鲜鹇|xiang:乡享像厢向响巷庠想橡湘相祥箱缃翔芗葙蟓襄详象镶项飨饷香骧鲞|xiao:哓哮啸嚣孝宵小崤效晓枭枵校消淆潇硝笑筱箫绡肖萧逍销霄骁魈|xie:些亵偕写勰协卸屑廨懈挟携撷斜械楔榍榭歇泄泻渫瀣燮獬绁缬胁薤蝎蟹谐谢躞邂邪鞋|xin:信囟心忄忻新昕欣歆芯薪衅辛鑫锌馨|xing:兴刑型姓幸形性悻惺擤星杏猩硎腥荇荥行邢醒陉|xiong:兄凶匈汹熊胸雄|xiu:休修咻嗅岫庥朽溴琇秀绣羞袖貅锈馐髹鸺|xu:勖叙吁嘘墟婿序徐恤戌旭栩洫溆煦盱糈絮绪续胥蓄蓿虚许诩酗醑需须顼|xuan:儇喧宣悬懸揎旋暄楦泫渲漩炫煊玄璇痃癣眩碹绚萱谖轩选铉镟|xue:削学泶穴薛血谑踅雪靴鳕|xun:勋埙寻峋巡巽徇循恂旬曛殉汛洵浔熏獯窨荀荨蕈薰训讯询迅逊醺驯鲟|ya:丫亚伢压吖呀哑垭娅岈崖押揠桠氩涯牙琊痖睚砑芽蚜衙讶轧迓雅鸦鸭|yan:严俨偃兖厌厣咽唁堰奄妍嫣宴岩崦延彦恹掩晏檐沿淹湮滟演炎烟焉焰焱燕琰盐眼研砚筵罨胭腌艳芫菸蜒衍言讠谚谳赝郾鄢酽闫阉阎雁颜餍验魇鼹|yang:仰佯养央徉怏恙扬揚杨样殃氧泱洋漾炀烊疡痒秧羊蛘阳鞅鸯|yao:吆咬夭妖姚尧崾幺徭摇曜杳爻珧瑶窈窑繇耀肴腰舀药要谣轺遥邀钥鳐鹞|ye:业也冶叶噎夜掖揶晔曳椰液烨爷耶腋谒邺野铘靥页|yi:一义乙亦亿以仪伊佚佾依倚刈劓医呓咦咿噫圯埸壹夷奕姨宜屹峄嶷已异弈弋彝役忆怡怿悒意懿抑挹揖旖易椅欹殪毅沂溢漪熠猗疑疫痍瘗癔益眙矣移绎缢羿翊翌翳翼肄胰臆舣艺苡薏蚁蜴衣衤裔议译诒诣谊贻轶迤逸遗邑酏钇铱镒镱颐饴驿黟|yin:印吟吲喑因垠堙夤姻寅尹廴引殷氤洇淫狺瘾胤茚茵荫蚓鄞铟银阴隐霪音饮|ying:嘤婴媵嬴应影撄映楹樱滢潆瀛瑛璎瘿盈硬缨罂膺英茔荧莹莺萤营萦蓥蝇赢迎郢颍颖鹦鹰|yo:哟唷|yong:佣俑勇咏喁墉壅庸恿慵拥永泳涌用甬痈臃蛹踊邕镛雍饔鳙|you:优佑侑卣又友右呦囿宥尢尤幼幽忧悠攸有柚油游牖犹猷由疣莜莠莸蚰蚴蝣诱邮酉釉铀铕鱿黝鼬|yu:与予于伛余俞俣喻圄圉域妤妪娱宇寓屿峪嵛庾御愈愉愚揄於昱榆欤欲毓浴淤渔渝煜燠狱狳玉瑜瘀瘐盂禹禺窬窳竽纡羽聿肀育腴臾舁舆芋萸蓣虞蜮蝓裕觎誉语谀谕豫迂逾遇郁钰阈隅雨雩预饫馀驭鬻鱼鹆鹬龉|yuan:元冤原员园圆垣垸塬媛怨愿掾援橼沅渊源爰猿瑗眢箢缘苑螈袁辕远院鸢鸳鼋|yue:刖岳悦曰月樾瀹粤约越跃钺阅龠|yun:云允匀孕恽愠昀晕殒氲熨狁筠纭耘芸蕴运郓郧酝陨韫韵|za:匝咂咋拶杂砸|zai:仔再哉在宰崽栽灾甾载|zan:咱攒昝暂瓒簪糌赞趱錾|zang:奘脏臧葬赃驵|zao:凿唣噪早枣澡灶燥皂糟藻蚤躁造遭|ze:仄则啧帻择昃泽笮箦舴责赜迮|zei:贼|zen:怎谮|zeng:增憎甑缯罾赠锃|zha:乍吒咤哳喳扎揸札柞栅楂榨渣炸痄眨砟蚱诈铡闸齄|zhai:债宅寨摘斋瘵砦窄|zhan:占展崭战搌斩旃栈毡沾湛盏瞻站粘绽蘸詹谵|zhang:丈仉仗嫜嶂帐幛张彰掌杖樟涨漳獐璋瘴章胀蟑账鄣长障|zhao:兆召啁找招昭棹沼照爪笊罩肇诏赵钊|zhe:哲折摺柘浙着磔者蔗蛰蜇褶谪赭辄辙这遮锗鹧|zhen:侦圳帧振斟朕枕桢榛浈珍甄畛疹真砧祯稹箴缜胗臻蓁诊贞赈轸针镇阵震鸩|zheng:争峥征徵怔拯挣政整正狰症睁筝蒸证诤郑钲铮|zhi:之侄值制卮只吱咫址埴夂峙帙帜彘志忮执指挚掷摭支旨智枝枳栀栉桎植止殖汁治滞炙痔痣直知祉祗秩稚窒絷纸织置职肢胝脂膣至致芝芷蛭蜘觯豸质贽趾跖踬踯轵轾郅酯陟雉骘鸷黹|zhong:中仲众冢忠盅种终肿舯螽衷踵重钟锺|zhou:周咒妯宙州帚昼洲皱籀粥纣绉肘胄舟荮诌轴酎骤|zhu:丶主伫住侏助嘱拄朱杼柱株槠橥注洙渚潴炷烛煮猪珠疰瘃瞩祝竹竺筑箸翥舳苎茱著蛀蛛诛诸贮躅逐邾铢铸驻麈|zhua:抓|zhuai:拽|zhuan:专啭撰砖篆赚转颛馔|zhuang:壮妆庄撞桩状装|zhui:坠惴缀缒赘追锥隹骓|zhun:准窀肫谆|zhuo:倬卓啄拙捉擢斫桌浊浞涿濯灼禚茁诼酌镯|zi:兹咨姊姿子字孜孳嵫恣梓淄渍滋滓眦秭笫籽粢紫缁耔自觜訾谘赀资趑辎锱髭鲻龇|zong:偬宗总棕粽纵综腙踪鬃|zou:奏揍楱诹走邹鄹陬驺鲰|zu:俎卒族祖租组诅足镞阻|zuan:攥纂缵躜钻|zui:嘴最罪蕞醉|zun:尊撙樽遵鳟|zuo:佐作做唑坐左座怍昨琢祚胙阼";
+// ---------- search core: match what was typed or heard to a name ----------
+// Pure functions only (tested in Node with shared/test_search.js). Needs PY_RAW (shared/pinyin.js) in scope.
+const PY = new Map();
+PY_RAW.split('|').forEach(g => { const i = g.indexOf(':'), s = g.slice(0, i); for (const c of g.slice(i + 1)) PY.set(c, s); });
+// toneless pinyin, folded so accent and recogniser slips still meet: zh/z, ch/c, sh/s, l/n, -ng/-n
+const fz = s => s.replace(/^zh/, 'z').replace(/^ch/, 'c').replace(/^sh/, 's').replace(/^l/, 'n').replace(/ng$/, 'n');
+const hanOnly = s => (s || '').replace(/[^一-鿿]/g, '');
+const pySyl = s => [...hanOnly(s)].map(c => PY.get(c)).filter(Boolean).map(fz);
+const grams = a => a.length === 1 ? [a[0]] : a.slice(0, -1).map((x, i) => x + '\u0001' + a[i + 1]);
+const GENERIC = /(富国岛|地铁站)/g;
+const FILLER = /(帮我|给我|我要|我想要|我想|麻烦|请你|能不能|可不可以|看一下|看一看|看看|查一下|查查|搜一下|搜索|找一下|找找|定位到|飞到|飞去|带我去|打开|显示|一下|那个|这个|一家|，|。|？|！|,|\?|!)/g;
+const EN_STOP = new Set(['the', 'hotel', 'hotels', 'resort', 'resorts', 'and', 'by', 'a', 'an', 'at', 'of', 'in', 'on', 'phu quoc', 'vietnam', 'cho', 'chua', 'bai', 'spa', 'sha', 'plus', 'extra']);
+const enTok = s => (s || '').toLowerCase().replace(/[（(].*?[)）]/g, ' ').normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .replace(/[^a-z0-9]+/g, ' ').split(' ').filter(t => t && !EN_STOP.has(t));
+
+// how much of the query is found in the name (weighted 0.7) and how much of the name the query explains (0.3)
+function overlap(q, n) {
+  if (!q.length || !n.length) return 0;
+  const ns = new Set(n), qs = new Set(q);
+  let a = 0, b = 0;
+  for (const g of q) if (ns.has(g)) a++;
+  for (const g of ns) if (qs.has(g)) b++;
+  return 0.7 * a / q.length + 0.3 * b / ns.size;
+}
+function lev1(a, b) {                         // at most one typo
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, e = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++e > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return e + (a.length - i) + (b.length - j) <= 1;
+}
+function enScore(q, n) {
+  if (!q.length || !n.length) return 0;
+  const near = (t, u) => t === u || (t.length >= 3 && u.startsWith(t)) || (t.length >= 5 && lev1(t, u));
+  let a = 0, b = 0;
+  for (const t of q) if (n.some(u => near(t, u))) a++;
+  for (const u of n) if (q.some(t => near(t, u))) b++;
+  return 0.7 * a / q.length + 0.3 * b / n.length;
+}
+
+function qObj(text) {
+  const clean = text.replace(FILLER, ' ').replace(GENERIC, ' ');
+  const han = hanOnly(clean), py = pySyl(han);
+  return {han, hanU: [...han], hanB: grams([...han]), py, pyB: grams(py), en: enTok(clean)};
+}
+
+function buildIndex(hotels, unloc) {
+  const mk = (h, i, loc) => {
+    const cn = hanOnly((h.cn || '').replace(GENERIC, '')), py = pySyl(cn);
+    return {h, i, loc, cn, cnU: [...cn], cnB: grams([...cn]), py, pyB: grams(py), en: enTok(h.en)};
+  };
+  return [...hotels.map((h, i) => mk(h, i, true)), ...(unloc || []).map((h, i) => mk(h, i, false))];
+}
+function scoreHotel(e, q) {
+  let s = 0;
+  if (q.han.length >= 2) {
+    if (e.cn.includes(q.han)) s = 0.8 + 0.2 * Math.min(1, q.han.length / Math.max(1, e.cn.length));
+    // pairs keep word order; single characters / syllables forgive words said in between (芭东…假日)
+    s = Math.max(s, 0.6 * overlap(q.hanB, e.cnB) + 0.4 * overlap(q.hanU, e.cnU), 0.95 * (0.6 * overlap(q.pyB, e.pyB) + 0.4 * overlap(q.py, e.py)));
+  } else if (q.han.length === 1 && e.cn.includes(q.han)) s = 0.3;
+  if (q.en.length) s = Math.max(s, enScore(q.en, e.en));
+  return s;
+}
+// best hotels for one or several transcripts (speech gives alternatives): highest score per hotel wins
+function rank(idx, texts, min = 0.3, n = 12) {
+  const qs = texts.map(t => qObj(t)), best = new Map();
+  for (const e of idx) {
+    let s = 0;
+    for (const q of qs) s = Math.max(s, scoreHotel(e, q));
+    if (s >= min) best.set(e, s);
+  }
+  return [...best].map(([e, s]) => ({e, s})).sort((a, b) => b.s - a.s || (a.e.loc ? 0 : 1) - (b.e.loc ? 0 : 1)).slice(0, n);
+}
+// ---------- place search: box + voice in the top bar; finds places, MRT stations, malls and named buildings ----------
+let SIDX = [], srchItems = [], srchSel = -1, srchFor = '';
+const ALIAS = {"sunsettown": "地中海小镇 意大利小镇 中央村 日落镇", "kissbridge": "吻桥 亲吻桥 情侣桥", "clocktower": "钟塔 钟楼", "kissshow": "海上秀 水秀 烟花秀 海洋之吻", "vuifest": "夜市", "cablecar": "缆车 跨海缆车 世界最长缆车", "honthom": "香岛 菠萝岛 太阳世界 水上乐园 Sun World", "khem": "肯滩 凯姆海滩 奶油海滩 白沙滩 JW", "sao": "星星沙滩 沙滩 白沙滩", "prison": "监狱 椰子树监狱 椰树", "hoquoc": "护国寺 观音", "longbeach": "长滩 长沙滩 白场", "longsouth": "洲际 丽晶 长滩", "dinhcau": "营求庙 石庙 丁考 阳东灯塔", "nightmarket": "夜市 阳东夜市 海鲜夜市", "townmarket": "早市 阳东", "fishsauce": "鱼露", "pepper": "胡椒", "onglang": "翁朗", "grandworld": "大世界 不夜城 威尼斯 赌场", "bamboo": "竹子 竹屋", "teddy": "小熊博物馆 泰迪", "vinwonders": "珍珠乐园 游乐园 主题乐园 水族馆", "castle": "城堡", "safari": "动物园 野生动物园 safari", "ganhdau": "坚豆角", "rachvem": "海星 海星沙滩", "nuichua": "国家公园 国家森林公园", "hamninh": "渔村 吃螃蟹 花蟹", "baivong": "码头 快船 河仙 迪石", "airport": "机场 airport 富国机场 PQC", "airportt2": "T2 新航站楼 凤凰", "islets": "跳岛 浮潜 四岛 指甲岛 梅鲁岛", "suoitranh": "瀑布"};
+function srchSay(msg, ms = 4200) {
+  const el = $('#srch-msg');
+  el.textContent = msg; el.hidden = !msg;
+  clearTimeout(srchSay.t);
+  if (msg) srchSay.t = setTimeout(() => { el.hidden = true; }, ms);
+}
+function buildFind() {
+  const L = [], used = new Set(), low = t => (t || '').toLowerCase();
+  for (const p of D.places) { const m = PLACES[p.key]; L.push({cn: m.zh + ' ' + (ALIAS[p.key] || ''), en: m.en + ' ' + m.zh.replace(/[^\x20-\x7e]/g, ' '), zh: m.zh, sub: m.en, tag: glyphOf(p), c: `var(--${m.type === 'port' ? 'transit' : m.type})`, w: 0.07 + 0.06 * (m.prio || 300) / 700, pl: 1, go: () => goPlace(p)}); used.add(low(m.en)); }
+  for (const p of D.pois) {
+    const st = p.k === 'station'; if (!st && used.has(low(p.name))) continue; used.add(low(p.name));
+    L.push({cn: p.name_zh || '', en: p.name, zh: p.name_zh || p.name, sub: st ? `${p.name} · ${stLine(p)}` : '商场 · Mall', tag: st ? ROUTE[p.lines[0]].kind : '商', c: st ? ROUTE[p.lines[0]].colour : 'var(--mall)', w: st ? 0.07 : 0.04, go: () => { flyTo(p.x, p.y, (p.z || 0) + 16, 700); openCard(poiCard(p), {bi: -1, pin: p.pin}); ding(); }});
+  }
+  const best = new Map();                    // every named building once: its tallest piece
+  for (let i = 0; i < city.count; i++) { const nm = city.name(i); if (nm < 0) continue; const h = city.h(i), o = best.get(nm); if (!o || h > o.h) best.set(nm, {i, h}); }
+  for (const [nm, {i, h}] of best) {
+    const name = D.names[nm]; if (!name || /^(blk|block)?\s*\d+[a-z]?$/i.test(name) || used.has(low(name))) continue;
+    L.push({cn: name, en: name, zh: name, sub: `${CAT_ZH[city.cat(i)]} · 约 ${Math.round(h)} 米`, tag: '楼', c: 'var(--area)', w: Math.min(0.03, h / 6000), go: () => { const c = city.centre(i); flyTo(c.x, c.y, topOf(i)); showBuilding(i); }});
+  }
+  return buildIndex(L, []);
+}
+// Chinese names typed in pinyin without tones (jinsha, wujielu, niu che shui): must start at the beginning of a syllable
+function pyTyped(text) {
+  const q = text.toLowerCase().trim(); if (!/^[a-z' ]+$/.test(q)) return [];
+  const t = q.replace(/[^a-z]/g, ''), out = []; if (t.length < 4) return out;
+  for (const e of SIDX) {
+    if (!e.pj) e.pj = (e.h.cn || '').split(' ').map(w => [...hanOnly(w)].map(c => PY.get(c) || '')).filter(w => w.length);
+    let s = 0;
+    for (const w of e.pj) for (let i = 0; i < w.length; i++) { const r = w.slice(i).join(''); if (r.startsWith(t)) s = Math.max(s, 0.62 + 0.3 * t.length / w.join('').length); }
+    if (s) out.push({e, s});
+  }
+  return out;
+}
+function find(texts) {
+  const best = new Map();
+  for (const r of [...rank(SIDX, texts, 0.34, 60), ...texts.flatMap(pyTyped)]) best.set(r.e, Math.max(best.get(r.e) || 0, r.s));
+  const T = new Set(texts.map(hanOnly).filter(t => t.length > 1)), full = e => T.size && (e.h.cn || '').split(' ').some(w => T.has(hanOnly(w))) ? 0.25 : 0, Q = new Set(texts.map(t => t.toLowerCase().trim())), word = e => e.h.pl && (e.h.cn || '').toLowerCase().split(' ').some(w => Q.has(w)) ? (Q.size && /[a-z]/.test([...Q][0]) ? 0.4 : 0.12) : 0;      // the whole name typed (乌布) beats a longer name that contains it (乌布市场)
+  return [...best].map(([e, s]) => ({e, s: s + e.h.w + full(e) + word(e)})).sort((a, b) => b.s - a.s).slice(0, 8);
+}
+function srchRender(items) {
+  srchItems = items; srchSel = items.length ? 0 : -1;
+  const list = $('#srch-list');
+  if (!items.length) { list.hidden = true; list.innerHTML = ''; return; }
+  list.innerHTML = items.map((it, k) => `<button role="option" data-k="${k}" aria-selected="${k === srchSel}"><span class="pb" style="--c:${it.e.h.c}">${esc(it.e.h.tag)}</span><span class="nm">${esc(it.e.h.zh)}<small>${esc(it.e.h.sub)}</small></span><span class="pv"></span></button>`).join('');
+  list.hidden = false;
+  list.querySelectorAll('[data-k]').forEach(b => b.onmousedown = e => { e.preventDefault(); srchChoose(srchItems[+b.dataset.k]); });
+}
+function srchSuggest(text) { const t = text.trim(); srchFor = t; srchRender(t ? find([t]) : []); }
+function srchChoose(it) {
+  if (!it) return;
+  $('#srch-list').hidden = true; $('#srch-q').value = it.e.h.zh; it.e.h.go(); $('#srch-q').blur();
+}
+// Enter, or a finished voice result: act on the clear winner, otherwise leave the choices open
+function srchAct(texts, fromVoice) {
+  const r = find(texts);
+  if (!r.length) { srchRender([]); srchSay(`没找到「${texts[0]}」。可以换个叫法，或者用英文名`); return; }
+  if (!fromVoice || (r[0].s >= 0.6 && r[0].s - (r[1] ? r[1].s : 0) >= 0.08)) return srchChoose(r[0]);
+  srchRender(r); srchSay(`有 ${r.length} 个名字相近，点一下选`);
+}
+
+// ----- voice -----
+// Inside Claude the platform's dictation holds the microphone; on a plain web page (GitHub Pages) the browser's own
+// speech recognition does; with neither, the phone keyboard's microphone still types into the box.
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false, srchLang = 'zh-CN', DICT = null, dictBuf = '', dictNoLang = false;
+try { srchLang = localStorage.getItem('skyline-voice-lang') || 'zh-CN'; } catch (e) {}
+function dictWire(d) {
+  DICT = d;
+  d.onPartial(({text}) => { if (text) { $('#srch-q').value = (dictBuf + text).trim(); srchSuggest($('#srch-q').value); } });
+  d.onFinal(({text}) => { dictBuf += text; $('#srch-q').value = dictBuf.trim(); d.stop().catch(() => {}); });   // one phrase is enough
+  d.onState(({state, reason}) => {
+    const mic = $('#srch-mic'), on = state !== 'idle';
+    mic.classList.toggle('on', on); mic.setAttribute('aria-pressed', String(on));
+    if (state === 'listening') srchSay('在听… 说一个海滩、景点或楼的名字', 8000);
+    if (on) return;
+    const said = dictBuf.trim(); dictBuf = '';
+    if (said) { srchSay(''); srchAct([said], true); return; }
+    const m = {
+      not_granted: '麦克风没有权限。可以在这个页面的权限菜单里打开，或者直接打字搜索',
+      unavailable: dictNoLang ? '这里用不了语音听写，可以直接打字搜索' : '这个语言的听写用不了，再点一次麦克风改用默认语言',
+      rate_limited: '语音用得太频繁了，稍等一下再试', upstream_error: '语音服务出错了，再点一次试试',
+    }[reason];
+    if (reason === 'unavailable' && !dictNoLang) dictNoLang = true;
+    srchSay(m || '', m ? 7000 : 0);
+  });
+}
+function voiceStart() {
+  const inp = $('#srch-q'), mic = $('#srch-mic');
+  if (DICT) {
+    if (DICT.active()) { DICT.stop().catch(() => {}); return; }
+    dictBuf = ''; inp.value = '';
+    DICT.start(dictNoLang ? {} : {language: srchLang === 'en-US' ? 'en' : 'zh'}).catch(e => {
+      if (e && e.code === 'no_gesture') srchSay('请再点一次麦克风');
+    });
+    return;
+  }
+  if (!SR) { inp.focus(); srchSay('这个浏览器不支持网页语音。点搜索框后，用手机键盘上的麦克风说出地点名也可以', 7000); return; }
+  if (listening) { rec.stop(); return; }
+  rec = new SR();
+  rec.lang = srchLang; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+  rec.onstart = () => { listening = true; mic.classList.add('on'); mic.setAttribute('aria-pressed', 'true'); inp.value = ''; srchSay('在听… 说一个海滩、景点或楼的名字', 8000); };
+  rec.onresult = ev => {
+    const r = ev.results[ev.results.length - 1], alts = [...r].map(a => a.transcript.trim()).filter(Boolean);
+    if (!alts.length) return;
+    inp.value = alts[0];
+    if (r.isFinal) { srchSay(''); srchAct(alts, true); } else srchSuggest(alts[0]);
+  };
+  rec.onerror = ev => {
+    const m = {
+      'not-allowed': '麦克风没有权限。请在浏览器里允许使用麦克风，或者点搜索框用键盘上的麦克风说',
+      'service-not-allowed': '这个浏览器不让网页用语音识别。点搜索框，用键盘上的麦克风说也可以',
+      'network': '语音识别服务连不上（Chrome 的语音识别要连 Google）。点搜索框，用键盘上的麦克风说也可以',
+      'no-speech': '没听到声音，再点一次麦克风试试',
+      'audio-capture': '没找到麦克风',
+    }[ev.error];
+    if (ev.error !== 'aborted') srchSay(m || '语音识别出错：' + ev.error, 7000);
+  };
+  rec.onend = () => { listening = false; mic.classList.remove('on'); mic.setAttribute('aria-pressed', 'false'); };
+  try { rec.start(); } catch (e) { srchSay('语音没能启动：' + e.message); }
+}
+
+
+function initSearch() {
+  SIDX = buildFind();
+  if (window.claude && typeof window.claude.use === 'function') window.claude.use('dictation').then(d => { if (d) dictWire(d); }).catch(() => {});
+  const box = document.createElement('div'); box.className = 'srch';
+  box.innerHTML = `<div class="srch-box">
+      <svg class="srch-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="srch-q" type="search" placeholder="搜海滩、景点、商场或楼名" autocomplete="off" enterkeyhint="search" aria-label="搜索海滩、景点、商场或楼名" aria-controls="srch-list">
+      <button class="srch-lang" id="srch-lang" type="button" title="语音识别的语言（点一下切换）">${srchLang === 'en-US' ? 'EN' : '中'}</button>
+      <button class="srch-mic" id="srch-mic" type="button" aria-label="语音搜索" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </div>
+    <div class="srch-list panel" id="srch-list" role="listbox" hidden></div>
+    <div class="srch-msg" id="srch-msg" role="status" aria-live="polite" hidden></div>`;
+  document.querySelector('.top').appendChild(box);
+  const inp = $('#srch-q'); let t = 0;
+  inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => srchSuggest(inp.value), 90); });
+  inp.addEventListener('focus', () => { if (inp.value.trim()) srchSuggest(inp.value); });
+  inp.addEventListener('blur', () => setTimeout(() => { $('#srch-list').hidden = true; }, 120));
+  inp.addEventListener('keydown', e => {
+    const list = $('#srch-list');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!srchItems.length) return;
+      e.preventDefault(); srchSel = (srchSel + (e.key === 'ArrowDown' ? 1 : -1) + srchItems.length) % srchItems.length;
+      list.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-selected', String(+b.dataset.k === srchSel)));
+      list.querySelector(`[data-k="${srchSel}"]`)?.scrollIntoView({block: 'nearest'});
+    } else if (e.key === 'Enter') {
+      e.preventDefault(); clearTimeout(t);
+      const v = inp.value.trim(); if (srchFor !== v) srchSuggest(v);          // typed faster than the suggestions caught up
+      if (!list.hidden && srchSel >= 0) srchChoose(srchItems[srchSel]); else if (v) srchAct([v], false);
+    } else if (e.key === 'Escape') { list.hidden = true; e.stopPropagation(); }
+  });
+  $('#srch-mic').onclick = voiceStart;
+  $('#srch-lang').onclick = e => {
+    srchLang = srchLang === 'zh-CN' ? 'en-US' : 'zh-CN'; e.currentTarget.textContent = srchLang === 'en-US' ? 'EN' : '中';
+    try { localStorage.setItem('skyline-voice-lang', srchLang); } catch (err) {}
+    dictNoLang = false; srchSay(srchLang === 'en-US' ? '语音改为英文识别：适合直接说英文名' : '语音改为中文识别');
+  };
+}
+// search:end
+
+// ---------- boot ----------
+const LITE = innerWidth < 760 || (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4;      // phones: same island, coarser hills and fewer trees
+const loadBar = k => { const b = $('#load-bar'); if (b) b.style.width = Math.round(k * 100) + '%'; };
+const getJSON = f => fetch(f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); });
+loadBar(0.06);
+Promise.all([getJSON('city.json'), getJSON('city3d.json')]).then(async ([data, E]) => {
+  loadBar(0.35);
+  D = data;
+
+  D.places.forEach(p => { if (p.bi >= 0 && !['area', 'beach'].includes(PLACES[p.key].type)) poiByB.set(p.bi, p); });
+  await initScene(E);
+  buildFilters();
+  applyLook();
+  buildPins();
+  initSearch();
+  new ResizeObserver(() => layout()).observe(wrap);
+  layout();
+  $('#loading').hidden = true;
+  requestAnimationFrame(loop);
+  setTimeout(popPins, 150);
+}).catch(err => {
+  $('#loading').innerHTML = `<div><b>城市数据没有载入</b>刷新页面再试一次（${esc(err.message)}）</div>`;
+});
+})();
+</script>
+
+</body></html>

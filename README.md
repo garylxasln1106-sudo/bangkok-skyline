@@ -10,6 +10,12 @@
 - [同一视频的 MP4 直链](https://garylxasln1106-sudo.github.io/bangkok-skyline/media/thailand-bd-two-hotels-one-month.mp4)
 - [曼谷天际线沙盘 · 利润版](https://garylxasln1106-sudo.github.io/bangkok-skyline/skyline.html)
 - [普吉岛天际线沙盘 · 利润版](https://garylxasln1106-sudo.github.io/bangkok-skyline/phuket/)
+- [新加坡天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/singapore/)（[效果图](singapore/stills/)）
+- [巴厘岛天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/bali/)（[效果图](bali/stills/)）
+- [胡志明市天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/hochiminh/)（[效果图](hochiminh/stills/)）
+- [河内天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/hanoi/)（[效果图](hanoi/stills/)）
+- [芽庄天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/nhatrang/)（[效果图](nhatrang/stills/)）
+- [富国岛天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/phuquoc/)（[效果图](phuquoc/stills/)）
 
 视频：英文配音，中英字幕，1920 × 1080，30 fps，162.5 秒。
 
@@ -27,5 +33,12 @@
 普吉岛沙盘自带全部资源，放在 `phuket/`（地形高程来自 AWS Terrain Tiles，地图数据 © OpenStreetMap 贡献者，图片署名见各地标卡片）；2026-11-07 经用户确认公开含 P 级、房价和利润的版本，口径与曼谷利润版相同。
 
 2026-12-27：两个沙盘换成用 Blender 重建的真实颜色版（`assets/city3d.js` 是绘制程序，`city3d.json` 是楼、路、树的数据）。地面、海水和屋顶颜色取自 Copernicus Sentinel-2 卫星影像（经处理）；楼的轮廓和道路 © OpenStreetMap 贡献者；没有登记的楼高、多数外墙颜色和窗户是按类型估计的。
+
+2026-12-27：新增新加坡、巴厘岛和越南四地（胡志明市、河内、芽庄、富国岛），经用户要求公开。每个城市自成一个文件夹，自带全部资源；`stills/` 里是 Blender 效果图。这六个沙盘只有城市，还没有酒店。
+
+- 地形：AWS Terrain Tiles。楼、路和海岸线：© OpenStreetMap 贡献者（ODbL）。缺的房子用 Overture Maps 补上（Google Open Buildings，CC BY 4.0；Microsoft ML Buildings，ODbL），它们是卫星识别的轮廓。
+- 地面、海水和屋顶颜色：Copernicus Sentinel-2 卫星影像（经处理）。
+- 地标照片来自 Wikimedia Commons，作者和许可写在每张卡片里。
+- 没有登记的楼高、多数外墙颜色、窗户、树、车和船是估计或示意的；胡志明市堤岸、新平一带缺房屋数据，看起来比实际空。
 
 原曼谷沙盘资源与图片署名保留在 `skyline.html`、`assets/`、`img/`、`photos/`。原页面位于同级路径，避免相对资源地址变化。

@@ -1,0 +1,1329 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>新加坡天际线沙盘</title>
+<meta name="description" content="新加坡 3D 沙盘：真实地形、真实颜色的立体城市，可以看滨海湾、乌节路、圣淘沙、樟宜机场、港口和每条地铁线，搜索或用语音找地点，点楼看名称和高度">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap'; document.head.appendChild(l); }</script>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<style>
+/* Layout: one-screen app. Top bar = name + 视角切换; the 3D stage fills the rest; filters float on the left,
+   the detail card slides in on the right (bottom sheet on phones). Price tier is the loudest color on screen. */
+:root{
+  --bg:#ECEFF1; --panel:#FFFFFF; --panel-2:#F3F5F6; --ink:#15202A; --muted:#5A6874; --line:#D5DCE1;
+  --accent:#FFC21A; --accent-ink:#1E1600;
+  --hi:#D2283F; --mid:#16788A; --lo:#64748B; --mall:#D88400; --sight:#2C9A5A; --transit:#3B5BC6; --office:#5B21B6; --night:#C026D3; --area:#475569;
+  --sky-top:#BFD1DF; --sky-bot:#EDEBE6; --ground:#E3E0D9; --clay:#F7F5F1; --water:#94C0CE; --park:#B6D29F; --road:#D3CDC0; --rail:#55A563;
+  --sand:#EADFC0; --land-lo:#D3DDBD; --land-mid:#A6BD8A; --land-hi:#6C8A5A; --runway:#8B8F96; --beach:#0E8F9C; --view:#7C3AED;
+  --f-ui:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-num:"Barlow Condensed","DIN Alternate","Arial Narrow",sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1218; --panel:#151E27; --panel-2:#1B2631; --ink:#E5ECF2; --muted:#94A3B1; --line:#283541;
+    --accent:#FFC21A; --accent-ink:#1E1600;
+    --hi:#FF4E62; --mid:#3DB6CC; --lo:#9AA8BA; --mall:#FFA62B; --sight:#4CC27E; --transit:#7C9CFF; --office:#A78BFA; --night:#E879F9; --area:#A3B1C2;
+    --sky-top:#08101C; --sky-bot:#1F2C42; --ground:#111922; --clay:#3B4756; --water:#1B4156; --park:#1E3828; --road:#2A3543; --rail:#4D9C5B;
+    --sand:#5A5340; --land-lo:#2D3B2C; --land-mid:#26412D; --land-hi:#1B3423; --runway:#3D4652; --beach:#3CC8D4; --view:#A78BFA;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1218; --panel:#151E27; --panel-2:#1B2631; --ink:#E5ECF2; --muted:#94A3B1; --line:#283541;
+  --accent:#FFC21A; --accent-ink:#1E1600;
+  --hi:#FF4E62; --mid:#3DB6CC; --lo:#9AA8BA; --mall:#FFA62B; --sight:#4CC27E; --transit:#7C9CFF; --office:#A78BFA; --night:#E879F9; --area:#A3B1C2;
+  --sky-top:#08101C; --sky-bot:#1F2C42; --ground:#111922; --clay:#3B4756; --water:#1B4156; --park:#1E3828; --road:#2A3543; --rail:#4D9C5B;
+  --sand:#5A5340; --land-lo:#2D3B2C; --land-mid:#26412D; --land-hi:#1B3423; --runway:#3D4652; --beach:#3CC8D4; --view:#A78BFA;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);overflow:hidden}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{height:100%;display:flex;flex-direction:column}
+
+/* top bar */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:10px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:var(--panel);border-bottom:1px solid var(--line);position:relative;z-index:5}
+.brand{display:flex;flex-direction:column;min-width:0}
+.chip.wide{border-radius:8px}
+.brand b{font-size:17px;letter-spacing:.02em;text-wrap:balance}
+.brand span{font-family:var(--f-num);font-size:13px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.views{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none;align-items:center}
+.views::-webkit-scrollbar{display:none}
+.views .lbl{font-size:11px;color:var(--muted);letter-spacing:.08em;white-space:nowrap;padding-left:6px}
+.views button{white-space:nowrap;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.views button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+/* stage */
+.wrap{position:relative;flex:1;min-height:0;overflow:hidden;background:linear-gradient(var(--sky-top),var(--sky-bot) 58%,var(--sky-bot))}
+.stage{position:absolute;left:0;top:0;overflow:hidden;z-index:1}
+#gl{display:block;width:100%;height:100%;touch-action:none}
+#photo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .25s}
+.pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+
+/* pins: a stem from the roof, a bubble on top */
+.pin{position:absolute;left:0;top:0;pointer-events:auto;border:0;background:none;padding:0;margin:0;cursor:pointer;--c:var(--muted)}
+.pin[hidden]{display:none}
+.pin::before{content:"";position:absolute;left:-1px;bottom:3px;width:2px;height:15px;background:var(--c);opacity:.9}
+.pin::after{content:"";position:absolute;left:-4px;bottom:-1px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--panel)}
+.pin .b{position:absolute;bottom:17px;left:0;transform:translateX(-50%);transform-origin:50% 100%;display:flex;align-items:center;gap:5px;
+  white-space:nowrap;padding:2px 9px 2px 3px;border-radius:999px;font-size:12px;font-weight:600;line-height:18px;
+  background:var(--panel);color:var(--ink);border:1.5px solid var(--c);box-shadow:0 3px 10px rgba(10,20,30,.22)}
+.pin .b i{font-style:normal;font-family:var(--f-num);font-weight:700;min-width:20px;height:18px;border-radius:9px;padding:0 4px;
+  background:var(--c);color:#fff;display:grid;place-items:center;font-size:12px;letter-spacing:.02em}
+.pin.hi{--c:var(--hi)} .pin.hi .b{background:var(--hi);color:#fff} .pin.hi .b i{background:#fff;color:var(--hi)}
+.pin.mid{--c:var(--mid)} .pin.lo{--c:var(--lo)} .pin.lo .b{border-style:dashed}
+.pin.mall{--c:var(--mall)} .pin.sight{--c:var(--sight)} .pin.transit{--c:var(--transit)}
+.pin.transit .b{font-size:11px;padding-right:7px}
+.pin.here{--c:var(--accent)} .pin.here .b{background:var(--accent);color:var(--accent-ink);border-color:var(--accent-ink)} .pin.here .b i{background:var(--accent-ink);color:var(--accent)}
+.pin.tmp{--c:var(--ink)}
+.pin.office{--c:var(--office)} .pin.office .b{background:var(--office);color:#fff;font-size:13px;padding:4px 12px 4px 4px;border-color:#fff}
+.pin.office .b i{background:#fff;color:var(--office);min-width:22px;height:22px;border-radius:11px}
+.pin.office::after{width:12px;height:12px;left:-6px;bottom:-3px;animation:ring 1.8s ease-out infinite}
+@keyframes ring{0%{box-shadow:0 0 0 2px var(--panel),0 0 0 2px var(--office)}100%{box-shadow:0 0 0 2px var(--panel),0 0 0 18px transparent}}
+.pin.night{--c:var(--night)}
+.pin.beach{--c:var(--beach)} .pin.view{--c:var(--view)} .pin.port{--c:var(--transit)} .pin.island{--c:var(--sight)} .pin.island .b{border-style:dashed}
+.pin.area{--c:var(--area)} .pin.area .b{border-style:dashed}
+.pin.transit .b i{background:var(--lc,var(--transit))}
+.pin.transit .b{border-color:var(--lc,var(--transit))}
+.pin.transit::before,.pin.transit::after{background:var(--lc,var(--transit))}
+.pin.p4 .b{opacity:.88}
+.pin.dot .b,.pin.dot::before{display:none}
+.pin.dot::after{width:7px;height:7px;left:-3.5px}
+.pin.sel{z-index:5000!important}
+.pin.sel .b{box-shadow:0 0 0 3px var(--accent),0 4px 14px rgba(10,20,30,.3)}
+.pin.pop .b{animation:pop .55s cubic-bezier(.3,1.7,.5,1) both}
+.pin.pop.dot::after{animation:dotpop .4s ease-out both}
+@keyframes pop{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
+@keyframes dotpop{from{transform:scale(0)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pin.pop .b,.pin.pop.dot::after,.pin.office::after{animation:none}}
+
+/* floating panels */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px rgba(10,20,30,.16)}
+.rail{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:12px;width:212px;max-height:calc(100% - 24px);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px;z-index:3}
+.rail h4{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:3px 9px;font-size:12px;cursor:pointer}
+.chip .sw{width:9px;height:9px;border-radius:50%;background:var(--c,var(--muted))}
+.chip .n{font-family:var(--f-num);font-size:13px;color:var(--muted)}
+.chip[aria-pressed="false"]{opacity:.45}
+.chip[aria-pressed="false"] .sw{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c,var(--muted))}
+.legend-tag{display:flex;align-items:center;gap:8px;font-size:12px}
+.legend-tag .demo{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 8px 1px 2px;font-weight:600;border:1.5px solid var(--c)}
+.legend-tag .demo i{font-style:normal;font-family:var(--f-num);font-weight:700;background:var(--c);color:#fff;border-radius:8px;padding:0 4px;font-size:11px}
+.legend-tag.hi .demo{--c:var(--hi);background:var(--hi);color:#fff} .legend-tag.hi .demo i{background:#fff;color:var(--hi)}
+.legend-tag.mid .demo{--c:var(--mid);background:var(--panel)}
+.legend-tag.lo .demo{--c:var(--lo);background:var(--panel);border-style:dashed}
+.row-btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.hint{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
+.legend2{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12px;margin-top:8px}
+.legend2 span{display:inline-flex;align-items:center;white-space:nowrap}
+.legend2 i{font-style:normal;display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--c);color:#fff;font-size:11px;margin-right:4px;font-weight:700;padding:0 3px}
+.chip .bar{width:14px;height:5px;border-radius:3px;background:var(--c)}
+
+.card{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:12px;width:350px;max-height:calc(100% - 24px);overflow:auto;z-index:4;padding:16px 16px 14px}
+.card .x{position:absolute;right:10px;top:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;font-size:15px;line-height:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap;padding-right:34px}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line)}
+.tag.hi{background:var(--hi);color:#fff;border-color:var(--hi)}
+.tag.mid{color:var(--mid);border-color:var(--mid)}
+.tag.lo{color:var(--lo);border-color:var(--lo)}
+.card h2{font-size:19px;line-height:1.3;margin:10px 0 2px;text-wrap:balance}
+.card .en{margin:0;color:var(--muted);font-size:13px}
+.stars{color:#E0A100;font-size:13px;margin-top:4px;letter-spacing:1px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:12px 0 4px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kpi div{padding:8px 10px;background:var(--panel-2)}
+.kpi div+div{border-left:1px solid var(--line)}
+.kpi.profit{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px;border-color:var(--ink)}
+.kpi.profit div{background:var(--panel)}
+.kpi.profit dt{color:var(--ink);font-weight:600}
+.kpi .neg{color:var(--hi)}
+.kpi dt{font-size:11px;color:var(--muted)}
+.kpi dd{margin:2px 0 0;font-family:var(--f-num);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.05}
+.kpi dd small{font-family:var(--f-ui);font-size:11px;font-weight:400;color:var(--muted);margin-left:2px}
+.sec{margin-top:12px}
+.sec h3{margin:0 0 5px;font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--muted)}
+.sec p,.sec li{font-size:13px;line-height:1.6;margin:0}
+.sec ul{margin:0;padding-left:0;list-style:none}
+.sec li{display:flex;justify-content:space-between;gap:10px}
+.sec li span:last-child{font-family:var(--f-num);font-size:14px;color:var(--muted);white-space:nowrap}
+.bearing{font-family:var(--f-num);font-size:15px}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.card .x{z-index:2}
+.ph{display:block;width:calc(100% + 32px);max-width:none;margin:-16px -16px 6px;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r) var(--r) 0 0;cursor:zoom-in;background:var(--panel-2);animation:phpop .45s cubic-bezier(.2,1.25,.4,1) both}
+@keyframes phpop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.credit{font-size:10.5px;color:var(--muted);margin:0 0 10px;line-height:1.4}
+.credit a{color:var(--muted)}
+.card p.en-p{color:var(--muted);font-size:12.5px;margin-top:5px}
+.hl{display:grid;gap:8px}
+.sec .hl li{display:block;padding-left:15px;position:relative}
+.hl li::before{content:"";position:absolute;left:1px;top:.55em;width:6px;height:6px;border-radius:1px;background:var(--hc,var(--accent));transform:rotate(45deg)}
+.hl small{display:block;color:var(--muted);font-size:12px;line-height:1.45}
+.lightbox{position:fixed;inset:0;z-index:60;background:rgba(6,10,16,.86);display:grid;place-items:center;cursor:zoom-out;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.lightbox figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%}
+.lightbox img{max-width:min(1100px,100%);max-height:78vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lightbox figcaption{color:#E2E8EE;font-size:13px;text-align:center;line-height:1.5}
+.lightbox figcaption small{display:block;color:#A9B4BF;font-size:11px}
+@media (prefers-reduced-motion:reduce){.ph{animation:none}}
+.links a{font-size:12px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel-2)}
+.src{margin:12px 0 0;font-size:11px;color:var(--muted);line-height:1.5}
+.conf{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line)}
+.conf.ok{border-color:var(--sight);color:var(--sight)}
+.conf.warn{border-color:var(--mall);color:var(--mall)}
+
+.list-head{display:flex;flex-direction:column;gap:8px;padding-right:34px}
+.list-head input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;color:var(--ink)}
+.hlist{list-style:none;margin:10px 0 0;padding:0}
+.hlist li{border-top:1px solid var(--line)}
+.hlist button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 2px;cursor:pointer}
+.hlist .pb{font-family:var(--f-num);font-weight:700;font-size:12px;border-radius:6px;padding:0 5px;color:#fff;background:var(--c)}
+.hlist .hi{--c:var(--hi)} .hlist .mid{--c:var(--mid)} .hlist .lo{--c:var(--lo)}
+.hlist .nm{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hlist .pv{font-family:var(--f-num);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hlist .off .nm{color:var(--muted)}
+.hlist h5{margin:14px 0 4px;font-size:11px;letter-spacing:.1em;color:var(--muted)}
+
+.calib{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:3;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;width:min(560px,calc(100% - 24px));box-sizing:border-box}
+.calib label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);flex:1 1 260px}
+.calib input[type=range]{flex:1;accent-color:var(--ink)}
+.calib .nudge{display:flex;gap:4px;flex-wrap:wrap}
+.calib .nudge button{border:1px solid var(--line);background:var(--panel-2);border-radius:6px;padding:3px 7px;font-size:12px;cursor:pointer}
+.calib .read{font-family:var(--f-num);font-size:13px;color:var(--muted);letter-spacing:.03em}
+
+.loading{position:absolute;inset:0;display:grid;place-items:center;z-index:6;background:color-mix(in srgb,var(--bg) 70%,transparent);font-size:14px;color:var(--muted)}
+.loading b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px;text-align:center}
+
+@media (max-width:760px){
+  .rail{top:auto;bottom:max(10px,env(safe-area-inset-bottom,0px));left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));width:auto;max-height:none;flex-direction:row;overflow-x:auto;gap:14px;padding:10px}
+  .rail>div{flex:0 0 auto}
+  .rail .hint,.rail .legend{display:none}
+  .card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:64%;border-radius:16px 16px 0 0;
+    padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
+  .calib{bottom:auto;top:10px}
+}
+body.photo .rail{display:none}
+/* search:start */
+/* search box + voice (top bar), BD scope pill (map) */
+.srch{position:relative;flex:1 1 260px;max-width:430px;margin-left:auto;min-width:0}
+.srch-box{display:flex;align-items:center;gap:2px;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:3px 3px 3px 11px;transition:border-color .15s,box-shadow .15s}
+.srch-box:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}
+.srch-ic{width:16px;height:16px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.srch-box input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:14px;color:var(--ink);padding:6px 6px;outline:none;-webkit-appearance:none;appearance:none}
+.srch-box input:focus-visible{outline:none}
+.srch-box input::placeholder{color:var(--muted)}
+.srch-box button{flex:none;border:0;background:transparent;border-radius:999px;height:32px;min-width:32px;display:grid;place-items:center;cursor:pointer;color:var(--muted);padding:0}
+.srch-lang{font-family:var(--f-num);font-size:13px;font-weight:700;padding:0 8px!important;letter-spacing:.04em}
+.srch-lang:hover{color:var(--ink)}
+.srch-mic{background:var(--ink)!important;color:var(--panel)!important;width:34px;height:34px!important}
+.srch-mic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.srch-mic.on{background:var(--hi)!important;color:#fff!important;animation:srch-pulse 1.1s ease-in-out infinite}
+@keyframes srch-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hi) 55%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--hi) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.srch-mic.on{animation:none}}
+.srch-list{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:min(62vh,440px);overflow:auto;padding:4px;z-index:30}
+.srch-list button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:8px 9px;border-radius:8px;cursor:pointer}
+.srch-list button[aria-selected="true"],.srch-list button:hover{background:var(--panel-2)}
+.srch-list .nm{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srch-list .nm small{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.srch-list .off .nm{color:var(--muted)}
+.srch-list .pv{font-family:var(--f-num);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.srch-list .pb{font-family:var(--f-num);font-weight:700;font-size:12px;border-radius:6px;padding:0 5px;color:#fff;background:var(--c)}
+.srch-list .hi{--c:var(--hi)} .srch-list .mid{--c:var(--mid)} .srch-list .lo{--c:var(--lo)} .srch-list .pb.bd{--c:var(--ink);color:var(--panel)}
+.srch-msg{position:absolute;right:0;top:calc(100% + 6px);max-width:100%;box-sizing:border-box;background:var(--ink);color:var(--panel);font-size:12px;line-height:1.5;padding:6px 11px;border-radius:10px;z-index:29;box-shadow:0 8px 24px rgba(10,20,30,.2)}
+.srch-list:not([hidden])~.srch-msg{top:auto;bottom:calc(100% + 6px)}
+.scope{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:6px;padding:5px 5px 5px 14px;border-radius:999px;font-size:13px;white-space:nowrap;max-width:calc(100% - 24px)}
+.scope span{overflow:hidden;text-overflow:ellipsis}
+.scope button{flex:none;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.srch-back,.srch-clear{border:0;background:none;padding:0 0 8px;font-size:12px;color:var(--muted);cursor:pointer;text-align:left}
+.srch-back:hover,.srch-clear:hover{color:var(--ink)}
+.srch-clear{padding:0;align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:760px){
+  .srch{flex-basis:100%;max-width:none;margin-left:0}
+  .scope{top:8px}
+}
+/* search:end */
+.links a.r3d{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:600}
+.r3d-top{white-space:nowrap;text-decoration:none;font-size:13px;font-weight:600;border-radius:999px;padding:6px 12px;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent)}
+
+.wrap{background:linear-gradient(#6fa3d8,#c4d5e2 56%,#c4d5e2)}
+.wrap.night{background:linear-gradient(#070b1c,#3a2f4e 52%,#2b2a44 58%,#2b2a44)}
+.load{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:12px;overflow:hidden}
+.load u{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><b>新加坡天际线沙盘</b><span>Singapore · 3D</span></div>
+    <nav class="views" id="views" aria-label="区域">
+      <button data-area="all" aria-pressed="true">全岛</button>
+      <button data-area="bay" aria-pressed="false">滨海湾</button>
+      <button data-area="cbd" aria-pressed="false">金融区 · 牛车水</button>
+      <button data-area="bugis" aria-pressed="false">武吉士 · 小印度</button>
+      <button data-area="orchard" aria-pressed="false">乌节路</button>
+      <button data-area="sentosa" aria-pressed="false">圣淘沙</button>
+      <button data-area="sports" aria-pressed="false">体育城 · 加东</button>
+      <button data-area="changi" aria-pressed="false">樟宜机场</button>
+      <button data-area="port" aria-pressed="false">港口</button>
+      <button data-area="jurong" aria-pressed="false">裕廊东</button>
+      <button data-area="north" aria-pressed="false">万礼 · 北部</button>
+    </nav>
+  </header>
+  <main class="wrap" id="wrap">
+    <div class="stage" id="stage">
+      <canvas id="gl"></canvas>
+      <div class="pins" id="pins"></div>
+    </div>
+
+    <aside class="rail panel" id="rail">
+      <div class="legend">
+        <h4>标签含义</h4>
+        <div class="legend2">
+          <span><i style="--c:var(--mall)">综</i>商场</span>
+          <span><i style="--c:var(--sight)">景</i>景点</span>
+          <span><i style="--c:var(--view)">观</i>观景台</span>
+          <span><i style="--c:var(--beach)">滩</i>海滩</span>
+          <span><i style="--c:var(--night)">食</i>美食 / 夜生活</span>
+          <span><i style="--c:var(--area)">街</i>特色街区</span>
+          <span><i style="--c:var(--transit)">港</i>机场 / 码头 / 关卡</span>
+          <span><i style="--c:var(--transit)">NS</i>地铁站</span>
+        </div>
+      </div>
+      <div><h4>城市要素</h4><div class="chips" id="f-poi"></div></div>
+      <div><h4>地铁 / 轻轨</h4><div class="chips" id="f-lines"></div></div>
+      <div><h4>工具</h4><div class="row-btns">
+        <button class="btn primary" id="b-office">飞到机场</button>
+        <button class="btn" id="b-kp">全岛视角</button>
+        <button class="btn" id="b-list">地点清单</button>
+        <button class="btn" id="b-use" aria-pressed="false">按用途给楼上色</button>
+        <button class="btn" id="b-night" aria-pressed="false">夜景</button>
+        <button class="btn" id="b-sound" aria-pressed="true">叮声 开</button>
+      </div></div>
+      <p class="hint">像地图一样操作：拖动平移，滚轮或双指捏合缩放（以鼠标/手指位置为中心），右键拖动或双指旋转改变角度。点标签看卡片，点任意一栋楼看它的名字和高度。酒店还没放上来，以后再加。</p>
+      <p class="hint">地形来自 AWS Terrain Tiles；楼、路、地铁和港口岸桥来自 © OpenStreetMap；1.2 万多栋组屋的楼层数来自新加坡建屋发展局（data.gov.sg，Open Data Licence）；地面、海水和屋顶颜色取自 Copernicus Sentinel-2 卫星影像（2024–2026，经处理）。其他楼的高度多数按类型估计，外墙颜色和窗户也有估计成分；树、车、船和集装箱的摆放是示意。</p>
+    </aside>
+
+    <section class="card panel" id="card" hidden></section>
+
+    <div class="lightbox" id="lb" hidden><figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure></div>
+
+    <div class="loading" id="loading"><div><b>正在搭建 3D 新加坡…</b>载入地形、13.4 万栋楼、地铁线、港口和真实的地面、海水颜色<i class="load"><u id="load-bar"></u></i></div></div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="city3d.js"></script>
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const wrap = $('#wrap'), stage = $('#stage'), canvas = $('#gl'), photo = $('#photo'), pinLayer = $('#pins'), card = $('#card');
+const AREAS = {                        // 区域快捷视角：中心点 + 镜头距离（米）
+  all: {ll: [1.322, 103.822], d: 45000, from: [-.14, .60, .74]}, bay: {ll: [1.2848, 103.8590], d: 2300, from: [.74, .36, .44]}, cbd: {ll: [1.2818, 103.8492], d: 1900, from: [-.62, .42, .50]}, bugis: {ll: [1.3030, 103.8565], d: 2300, from: [-.45, .48, .62]},
+  orchard: {ll: [1.3040, 103.8325], d: 2500, from: [-.62, .42, .52]}, sentosa: {ll: [1.2535, 103.8240], d: 4300, from: [-.66, .32, .50]}, sports: {ll: [1.3040, 103.8760], d: 3300, from: [-.42, .36, .66]}, changi: {ll: [1.3600, 103.9890], d: 4600, from: [-.50, .42, .62]},
+  port: {ll: [1.2765, 103.7760], d: 4600, from: [-.52, .30, .62]}, jurong: {ll: [1.3331, 103.7430], d: 2900, from: [-.40, .42, .62]}, north: {ll: [1.4080, 103.7950], d: 7000, from: [-.20, .46, .70]},
+};
+const CAT_ZH = {low: '低层建筑 / 排屋', home: '组屋 / 公寓', office: '写字楼 / 商业', mall: '商场 / 零售', hotel: '酒店', temple: '寺庙 / 宗教', civic: '学校 / 医院 / 公共', other: '未分类建筑'};
+const USE_TINT = {home: '#8E79C4', office: '#5A82B6', mall: '#E08A00', hotel: '#D2283F', temple: '#D4A72C', civic: '#4FA383'};
+
+const NOTES = [], FAR = [];
+
+const MALL_CLS = {lux: ['奢', '高端奢侈'], big: ['综', '大型综合'], value: ['平', '平价 / 批发'], street: ['潮', '潮流街区']};
+const PLACES = { // 坐标来自 OpenStreetMap，见 singapore-blender/build/places.py；hi = 亮点 [中文, English]
+  mbs: {type: 'sight', prio: 700, zh: '滨海湾金沙 Marina Bay Sands', en: 'Marina Bay Sands',
+    txt: '三座 55 层高楼顶着一条"空中船"，新加坡最好认的地标。顶层有观景台和住客专用的无边泳池，楼下连着会展中心、赌场和商场。',
+    txt_en: 'Three 55-storey towers under a ship-like SkyPark. Observation deck and guests-only infinity pool on top; convention centre, casino and mall below.',
+    hi: [['空中花园观景台可买票上去', 'SkyPark observation deck, ticketed'], ['无边泳池只对住客开放', 'Infinity pool for hotel guests only'], ['步行可到滨海湾花园', 'Walk across to Gardens by the Bay']]},
+  merlion: {type: 'sight', zh: '鱼尾狮公园 Merlion Park', en: 'Merlion Park',
+    txt: '狮头鱼身、高 8.6 米的喷水像，对着滨海湾，是拍金沙和天际线的经典位置。',
+    txt_en: 'The 8.6 m half-lion, half-fish fountain facing the bay: the classic spot for skyline photos.',
+    hi: [['免费，全天开放', 'Free and open all day'], ['正对滨海湾金沙', 'Straight across from Marina Bay Sands'], ['清晨和夜里人少', 'Quietest early morning and late night']]},
+  gardens: {type: 'sight', prio: 660, zh: '滨海湾花园 · 擎天大树', en: 'Gardens by the Bay, Supertree Grove',
+    txt: '18 棵 25 到 50 米高的擎天大树，晚上有灯光音乐秀，空中走道可以在树之间走。',
+    txt_en: 'Eighteen Supertrees, 25 to 50 m tall, with an evening light-and-sound show and a skyway between them.',
+    hi: [['户外花园免费', 'Outdoor gardens are free'], ['每晚两场灯光秀', 'Two light shows every evening'], ['OCBC 空中走道需买票', 'OCBC Skyway is ticketed']]},
+  flowerdome: {type: 'sight', zh: '花穹与云雾林', en: 'Flower Dome and Cloud Forest',
+    txt: '两座恒温玻璃温室：花穹看世界各地的花，云雾林里有一座人造山和 35 米高的室内瀑布。',
+    txt_en: 'Two cooled glasshouses: flowers from around the world in one, a planted mountain with a 35 m indoor waterfall in the other.',
+    hi: [['室内恒温，热天和雨天都合适', 'Cool indoors, good in heat or rain'], ['云雾林 35 米室内瀑布', '35 m waterfall in the Cloud Forest'], ['两馆可买联票', 'Combined ticket for both']]},
+  artscience: {type: 'sight', zh: '艺术科学博物馆', en: 'ArtScience Museum',
+    txt: '像一朵莲花的白色展馆，有长期的沉浸式光影展，也接国际巡回大展。',
+    txt_en: 'Lotus-shaped white museum with a long-running immersive digital show and touring exhibitions.',
+    hi: [['莲花外形，2011 年开馆', 'Lotus shape, opened 2011'], ['沉浸式光影展适合带孩子', 'Immersive digital show, good with children'], ['在金沙旁边', 'Next to Marina Bay Sands']]},
+  flyer: {type: 'view', zh: '新加坡摩天观景轮', en: 'Singapore Flyer',
+    txt: '165 米高的摩天轮，转一圈约 30 分钟，能看到滨海湾、F1 赛道，天气好时能看到海峡对面。',
+    txt_en: '165 m observation wheel; one turn takes about 30 minutes over the bay, the F1 circuit and, on clear days, the strait.',
+    hi: [['高 165 米', '165 m high'], ['一圈约 30 分钟', 'About 30 minutes a turn'], ['傍晚上去能看日落和夜景', 'Go at dusk for sunset and night views']]},
+  esplanade: {type: 'sight', zh: '滨海艺术中心（榴莲）', en: 'Esplanade – Theatres on the Bay',
+    txt: '两个带尖刺的圆顶，当地人叫它"榴莲"。有音乐厅和剧院，屋顶平台可以看滨海湾。',
+    txt_en: 'Two spiky domes nicknamed the Durian: concert hall and theatre, with a roof terrace facing the bay.',
+    hi: [['外号"榴莲"', 'Nicknamed the Durian'], ['屋顶平台免费看夜景', 'Free roof terrace with bay views'], ['常有免费演出', 'Frequent free performances']]},
+  natgallery: {type: 'sight', zh: '国家美术馆', en: 'National Gallery Singapore',
+    txt: '由旧最高法院和政府大厦改成，收藏新加坡和东南亚现代艺术，2015 年开馆。',
+    txt_en: 'The former Supreme Court and City Hall, opened in 2015 with modern art of Singapore and Southeast Asia.',
+    hi: [['两座历史建筑连成一馆', 'Two historic buildings joined'], ['东南亚现代艺术收藏', 'Modern Southeast Asian art'], ['屋顶有餐厅和景观', 'Rooftop dining with a view']]},
+  clarkequay: {type: 'night', prio: 610, zh: '克拉码头 Clarke Quay', en: 'Clarke Quay',
+    txt: '新加坡河边由旧仓库改成的餐饮和夜生活区，彩色骑楼上盖着大伞，可以坐游船去滨海湾。',
+    txt_en: 'Riverside warehouses turned into restaurants and bars under big canopies; river boats leave for Marina Bay.',
+    hi: [['晚上最热闹的河边', 'The liveliest stretch of the river at night'], ['可坐新加坡河游船', 'Singapore River cruises'], ['步行可到福康宁公园', 'Walk to Fort Canning Park']]},
+  chinatown: {type: 'area', zh: '牛车水 Chinatown', en: 'Chinatown',
+    txt: '老华人区，整排的骑楼老屋，有宝塔街、史密斯街美食和几座历史庙宇。春节前最热闹。',
+    txt_en: 'The old Chinese quarter: rows of shophouses, Pagoda Street, Smith Street food and historic temples. Busiest before Chinese New Year.',
+    hi: [['骑楼老屋保存完整', 'Well-kept shophouse rows'], ['牛车水大厦里有大型熟食中心', 'Large hawker centre in Chinatown Complex'], ['紧挨金融区', 'Right beside the business district']]},
+  buddhatooth: {type: 'sight', zh: '佛牙寺龙华院', en: 'Buddha Tooth Relic Temple',
+    txt: '仿唐风格的大型佛寺，2007 年落成，供奉佛牙舍利，楼上有佛教文物馆。',
+    txt_en: 'Large Tang-style temple completed in 2007, holding a relic regarded as a tooth of the Buddha, with a museum upstairs.',
+    hi: [['免费入内，注意着装', 'Free entry, dress modestly'], ['仿唐建筑', 'Tang-style architecture'], ['旁边就是麦士威熟食中心', 'Maxwell Food Centre next door']]},
+  kampongglam: {type: 'sight', zh: '苏丹回教堂 · 甘榜格南', en: 'Sultan Mosque, Kampong Glam',
+    txt: '金色大圆顶是甘榜格南的标志。周围是马来和阿拉伯风格的老街，餐馆、布料和香水店多。',
+    txt_en: 'The golden dome marks Kampong Glam, a quarter of Malay and Arab streets with restaurants, textiles and perfume shops.',
+    hi: [['金色圆顶', 'Golden dome'], ['祷告时间以外可参观', 'Open to visitors outside prayer times'], ['旁边是哈芝巷', 'Haji Lane is around the corner']]},
+  hajilane: {type: 'area', zh: '哈芝巷 Haji Lane', en: 'Haji Lane',
+    txt: '一条很窄的老街，两边是彩色壁画、独立小店和咖啡馆，年轻人和游客都爱来拍照。',
+    txt_en: 'A narrow lane of murals, independent shops and cafés, popular for photos.',
+    hi: [['彩色壁画', 'Colourful murals'], ['独立小店多', 'Independent boutiques'], ['晚上有露天酒吧', 'Open-air bars at night']]},
+  littleindia: {type: 'area', zh: '小印度 Little India', en: 'Little India',
+    txt: '印度族群的老街区，有竹脚中心、印度庙、香料和花环店。屠妖节前后整条街亮灯。',
+    txt_en: 'The Indian quarter: Tekka Centre, Hindu temples, spice and garland shops. Streets light up around Deepavali.',
+    hi: [['竹脚中心吃印度菜', 'Indian food at Tekka Centre'], ['彩色老屋陈东龄故居', 'The colourful House of Tan Teng Niah'], ['屠妖节亮灯', 'Deepavali light-up']]},
+  mustafa: {type: 'mall', cls: 'value', zh: '慕达发中心 Mustafa', en: 'Mustafa Centre',
+    txt: '小印度的大型平价百货，从药妆、电子到黄金、食品都有，营业到深夜，也有换汇。',
+    txt_en: 'Huge budget department store in Little India: cosmetics, electronics, gold, groceries and money changing, open until late.',
+    hi: [['营业到深夜', 'Open until late'], ['品类非常全', 'Almost everything in one place'], ['买伴手礼和药妆方便', 'Handy for souvenirs and pharmacy items']]},
+  laupasat: {type: 'night', zh: '老巴刹 Lau Pa Sat', en: 'Lau Pa Sat',
+    txt: '金融区里的维多利亚式铸铁老市场，现在是熟食中心，傍晚旁边的街封路变成沙爹街。',
+    txt_en: 'Victorian cast-iron market in the business district, now a food hall; the street beside it becomes Satay Street in the evening.',
+    hi: [['傍晚的沙爹街', 'Satay Street in the evening'], ['国家古迹', 'National monument'], ['在写字楼中间', 'Among the office towers']]},
+  maxwell: {type: 'night', zh: '麦士威熟食中心', en: 'Maxwell Food Centre',
+    txt: '牛车水旁边的老牌熟食中心，天天海南鸡饭就在这里，中午排队长。',
+    txt_en: 'Long-standing hawker centre by Chinatown, home of Tian Tian Hainanese Chicken Rice; long queues at lunch.',
+    hi: [['天天海南鸡饭', 'Tian Tian chicken rice'], ['人均便宜', 'Cheap eats'], ['对面是佛牙寺', 'Opposite the Buddha Tooth temple']]},
+  satay: {type: 'night', zh: 'Makansutra 滨海湾美食街', en: 'Makansutra Gluttons Bay',
+    txt: '滨海艺术中心旁边的露天小吃街，傍晚开，对着滨海湾夜景吃沙爹、辣椒蟹。',
+    txt_en: 'Open-air hawker stalls beside the Esplanade, open in the evening with bay views, satay and chilli crab.',
+    hi: [['边吃边看夜景', 'Night views while you eat'], ['傍晚开市', 'Opens in the evening'], ['离鱼尾狮不远', 'Close to the Merlion']]},
+  newton: {type: 'night', zh: '纽顿熟食中心', en: 'Newton Food Centre',
+    txt: '大型露天熟食中心，海鲜摊多，电影《摘金奇缘》在这里取过景。晚上最热闹。',
+    txt_en: 'Large open-air hawker centre with many seafood stalls, a location in Crazy Rich Asians. Busiest at night.',
+    hi: [['《摘金奇缘》取景地', 'Seen in Crazy Rich Asians'], ['海鲜按重量计价，先问价', 'Seafood is priced by weight, ask first'], ['挨着纽顿地铁站', 'By Newton MRT']]},
+  botanic: {type: 'sight', zh: '新加坡植物园', en: 'Singapore Botanic Gardens',
+    txt: '1859 年建园，2015 年列入世界遗产。园内的国家胡姬花园收藏大量兰花。',
+    txt_en: 'Founded in 1859 and a World Heritage Site since 2015; the National Orchid Garden is inside.',
+    hi: [['世界文化遗产', 'UNESCO World Heritage'], ['除胡姬花园外免费', 'Free except the orchid garden'], ['早晨散步最舒服', 'Best for a morning walk']]},
+  fortcanning: {type: 'sight', zh: '福康宁公园', en: 'Fort Canning Park',
+    txt: '市中心的小山公园，有历史遗迹、二战地下指挥所和很红的"树洞"旋转楼梯。',
+    txt_en: 'Hilltop park downtown with historic remains, a wartime bunker and the photogenic spiral-staircase tree tunnel.',
+    hi: [['"树洞"拍照点', 'Tree tunnel photo spot'], ['二战地下指挥所', 'The Battlebox bunker'], ['免费入园', 'Free entry']]},
+  orchard: {type: 'area', prio: 650, zh: '乌节路 Orchard Road', en: 'Orchard Road',
+    txt: '新加坡最有名的购物街，约 2 公里，商场一家挨一家，大多有地下通道相连。圣诞亮灯很有名。',
+    txt_en: 'Singapore\'s main shopping street, about 2 km of malls, many linked underground. Famous for its Christmas lights.',
+    hi: [['约 2 公里连续商场', 'About 2 km of malls'], ['地下通道相连，不怕下雨', 'Underground links for rainy days'], ['圣诞亮灯', 'Christmas light-up']]},
+  ion: {type: 'mall', cls: 'lux', zh: 'ION Orchard', en: 'ION Orchard',
+    txt: '乌节路地铁站正上方的高端商场，奢侈品旗舰店集中，地下层有平价餐饮。',
+    txt_en: 'Upmarket mall right above Orchard MRT, with luxury flagships and affordable food in the basement.',
+    hi: [['直通乌节地铁站', 'Direct link to Orchard MRT'], ['奢侈品旗舰店集中', 'Luxury flagships'], ['地下美食层', 'Basement food hall']]},
+  takashimaya: {type: 'mall', cls: 'lux', zh: '义安城 · 高岛屋', en: 'Ngee Ann City (Takashimaya)',
+    txt: '乌节路中段的大型商场，里面是高岛屋百货和纪伊国屋书店。',
+    txt_en: 'Large mall in the middle of Orchard Road housing Takashimaya and the Kinokuniya bookstore.',
+    hi: [['高岛屋百货', 'Takashimaya department store'], ['纪伊国屋书店', 'Kinokuniya bookstore'], ['地下食品馆', 'Basement food hall']]},
+  paragon: {type: 'mall', cls: 'lux', zh: '百利宫 Paragon', en: 'Paragon',
+    txt: '乌节路的高端商场，奢侈品和设计师品牌多，楼上有不少医疗诊所。',
+    txt_en: 'High-end Orchard Road mall with luxury and designer labels, and medical suites above.',
+    hi: [['奢侈品与设计师品牌', 'Luxury and designer labels'], ['对面是义安城', 'Opposite Ngee Ann City'], ['童装品牌集中', 'Good for children\'s fashion']]},
+  shoppes: {type: 'mall', cls: 'lux', zh: '金沙购物城', en: 'The Shoppes at Marina Bay Sands',
+    txt: '金沙楼下沿着海湾的长条商场，室内有一条运河，奢侈品旗舰店很多，外面每晚有水舞灯光秀。',
+    txt_en: 'Long bayside mall below Marina Bay Sands with an indoor canal, luxury flagships and an evening light-and-water show outside.',
+    hi: [['室内运河', 'An indoor canal runs through the mall'], ['湾边水舞灯光秀', 'Light-and-water show by the bay'], ['直通湾舫地铁站', 'Direct to Bayfront MRT']]},
+  vivocity: {type: 'mall', cls: 'big', zh: '怡丰城 VivoCity', en: 'VivoCity',
+    txt: '港湾边的大型购物中心，进圣淘沙的捷运就在三楼，屋顶有亲水平台。',
+    txt_en: 'Large waterfront mall at HarbourFront; the Sentosa Express leaves from level 3 and there is a roof-top pool deck.',
+    hi: [['三楼坐圣淘沙捷运', 'Sentosa Express from level 3'], ['直通港湾地铁站', 'Direct to HarbourFront MRT'], ['大型超市和美食广场', 'Big supermarket and food court']]},
+  suntec: {type: 'mall', cls: 'big', zh: '新达城 Suntec City', en: 'Suntec City',
+    txt: '五座写字楼围着财富之泉，底下是商场，旁边是会展中心，办展期间周边酒店紧张。',
+    txt_en: 'Five office towers around the Fountain of Wealth, with a mall below and the convention centre alongside; hotels nearby fill up during fairs.',
+    hi: [['财富之泉', 'Fountain of Wealth'], ['连着新达会展中心', 'Linked to Suntec Convention Centre'], ['地下通往滨海中心一带', 'Covered links across Marina Centre']]},
+  bugisjunction: {type: 'mall', cls: 'street', zh: '武吉士 Bugis Junction', en: 'Bugis Junction',
+    txt: '带玻璃顶的老街式商场，年轻品牌多，对面的武吉士街是平价小店市场。',
+    txt_en: 'Glass-roofed shopping streets with youthful brands; the budget stalls of Bugis Street are across the road.',
+    hi: [['直通武吉士地铁站', 'Direct to Bugis MRT'], ['对面武吉士街平价淘货', 'Bargains on Bugis Street opposite'], ['走路到甘榜格南', 'Walk to Kampong Glam']]},
+  jewel: {type: 'mall', cls: 'big', prio: 660, zh: '星耀樟宜 Jewel', en: 'Jewel Changi Airport',
+    txt: '樟宜机场的玻璃穹顶综合体，2019 年开业，中间是 40 米高的室内瀑布"雨漩涡"和森林谷。',
+    txt_en: 'Glass-domed complex at Changi Airport, opened in 2019 around the 40 m Rain Vortex indoor waterfall and a forest valley.',
+    hi: [['40 米室内瀑布，晚上有灯光秀', '40 m indoor waterfall, light show at night'], ['连着 T1，可步行到 T2、T3', 'Joined to T1, walkable to T2 and T3'], ['转机时间长可以来逛', 'Good for a long layover']]},
+  jem: {type: 'mall', cls: 'big', zh: '裕廊东商圈 JEM · Westgate', en: 'JEM and Westgate, Jurong East',
+    txt: '西部最大的商圈，JEM、Westgate、IMM 等几家商场用空中走廊连在一起，挨着裕廊东换乘站。',
+    txt_en: 'The main shopping hub of the west: JEM, Westgate and IMM are linked by covered walkways at Jurong East interchange.',
+    hi: [['几家商场连在一起', 'Several malls joined together'], ['IMM 有奥莱折扣店', 'Outlet stores at IMM'], ['裕廊东换乘站', 'At Jurong East interchange']]},
+  tampines: {type: 'mall', cls: 'big', zh: '淡滨尼商圈 Tampines', en: 'Tampines Mall and Century Square',
+    txt: '东部的区域中心，淡滨尼广场、世纪广场等几家商场紧挨着地铁站，本地家庭客多。',
+    txt_en: 'Regional centre of the east: Tampines Mall, Century Square and Tampines 1 stand by the MRT station, mostly local families.',
+    hi: [['离机场近', 'Close to the airport'], ['三家商场挨着', 'Three malls side by side'], ['本地生活感强', 'Everyday local life']]},
+  sentosa: {type: 'area', prio: 665, zh: '圣淘沙 Sentosa', en: 'Sentosa Island',
+    txt: '南边的度假岛，有环球影城、海滩、缆车和度假酒店。可以坐捷运、缆车、公交或走跨海步道进岛。',
+    txt_en: 'The resort island in the south: Universal Studios, beaches, cable car and resort hotels. Reach it by monorail, cable car, bus or the boardwalk.',
+    hi: [['环球影城、海滩、缆车都在岛上', 'Universal Studios, beaches and cable car'], ['从怡丰城坐捷运进岛', 'Monorail from VivoCity'], ['度假型酒店集中', 'Most of the resort hotels']]},
+  uss: {type: 'sight', prio: 640, zh: '新加坡环球影城', en: 'Universal Studios Singapore',
+    txt: '圣淘沙名胜世界里的主题乐园，有变形金刚、侏罗纪和小黄人等主题区。',
+    txt_en: 'Theme park inside Resorts World Sentosa, with Transformers, Jurassic and Minion areas.',
+    hi: [['东南亚唯一的环球影城', 'The only Universal Studios in Southeast Asia'], ['节假日排队长，可买快速通道', 'Long holiday queues, express passes sold'], ['一般安排一整天', 'Plan a full day']]},
+  rws: {type: 'sight', zh: '圣淘沙名胜世界', en: 'Resorts World Sentosa',
+    txt: '圣淘沙入口的大型综合度假区，有环球影城、海洋馆、赌场和几家酒店。',
+    txt_en: 'Integrated resort at the entrance to Sentosa: Universal Studios, the oceanarium, a casino and several hotels.',
+    hi: [['一站式综合度假区', 'Everything in one resort'], ['海洋馆就在旁边', 'Oceanarium alongside'], ['捷运名胜世界站', 'Own monorail stop']]},
+  oceanarium: {type: 'sight', zh: '新加坡海洋馆', en: 'Singapore Oceanarium',
+    txt: '由原来的 S.E.A. 海洋馆扩建而成，2025 年重新开放，展区比以前大很多。',
+    txt_en: 'The former S.E.A. Aquarium, much enlarged and reopened in 2025.',
+    hi: [['2025 年扩建后开放', 'Reopened larger in 2025'], ['适合亲子', 'Great with children'], ['和环球影城同一片区', 'Same precinct as Universal Studios']]},
+  siloso: {type: 'beach', zh: '西乐索海滩 Siloso', en: 'Siloso Beach',
+    txt: '圣淘沙最热闹的海滩，有沙滩排球、海滩酒吧和高空滑索，西端是西乐索炮台。',
+    txt_en: 'Sentosa\'s liveliest beach: volleyball, beach bars and the zipline, with Fort Siloso at the western end.',
+    hi: [['岛上最热闹的海滩', 'The liveliest beach on the island'], ['高空滑索和沙滩酒吧', 'Zipline and beach bars'], ['西乐索炮台', 'Fort Siloso']]},
+  palawan: {type: 'beach', zh: '巴拉湾海滩 Palawan', en: 'Palawan Beach',
+    txt: '适合家庭的海滩，一条吊桥通到小岛，岛上立着"亚洲大陆最南端"的牌子。',
+    txt_en: 'Family beach with a rope bridge to an islet signed as the southernmost point of continental Asia.',
+    hi: [['吊桥通小岛', 'Rope bridge to an islet'], ['适合带孩子', 'Family friendly'], ['离捷运海滩站近', 'Near Beach Station']]},
+  tanjongbeach: {type: 'beach', zh: '丹戎海滩 Tanjong', en: 'Tanjong Beach',
+    txt: '圣淘沙最安静的一段海滩，有一家海滩俱乐部，周末下午人多。',
+    txt_en: 'The quietest of Sentosa\'s beaches, with a beach club that fills up on weekend afternoons.',
+    hi: [['三个海滩里最安静', 'The quietest of the three'], ['海滩俱乐部', 'Beach club'], ['岛内接驳车可到', 'Reached by beach shuttle']]},
+  faber: {type: 'view', zh: '花柏山 Mount Faber', en: 'Mount Faber',
+    txt: '约 100 米高的山头，可以看港口、圣淘沙和市区，也是缆车的起点。',
+    txt_en: 'A hill of about 100 m with views of the harbour, Sentosa and the city; the cable car starts here.',
+    hi: [['缆车起点', 'Cable car terminus'], ['看港口和圣淘沙', 'Harbour and Sentosa views'], ['山顶有餐厅', 'Restaurants on top']]},
+  cablecar: {type: 'sight', zh: '新加坡缆车', en: 'Singapore Cable Car',
+    txt: '从花柏山经港湾跨海到圣淘沙的缆车，1974 年开通，岛上还有一条线通到西乐索。',
+    txt_en: 'Cable car from Mount Faber over the harbour to Sentosa, running since 1974, with a second line on the island to Siloso.',
+    hi: [['跨海进圣淘沙', 'Crosses the harbour to Sentosa'], ['1974 年开通', 'Running since 1974'], ['傍晚坐最好看', 'Best around sunset']]},
+  southernridges: {type: 'view', zh: '南部山脊 · 亨德申波浪桥', en: 'Southern Ridges, Henderson Waves',
+    txt: '连接几个山头公园的步道，全长约 10 公里，波浪桥离地 36 米，是其中最有名的一段。',
+    txt_en: 'About 10 km of trails joining hilltop parks; the wave-shaped Henderson bridge stands 36 m above the road.',
+    hi: [['波浪桥离地 36 米', 'Bridge 36 m above the road'], ['免费', 'Free'], ['可从花柏山走过去', 'Walk over from Mount Faber']]},
+  eastcoast: {type: 'beach', zh: '东海岸公园 East Coast', en: 'East Coast Park',
+    txt: '约 15 公里长的海滨公园，可以骑车、烧烤，海面上能看到一排排等候进港的货轮。',
+    txt_en: 'About 15 km of seaside park for cycling and barbecues, with rows of cargo ships waiting offshore.',
+    hi: [['租车骑行', 'Bike rental'], ['东海岸海鲜和熟食', 'Seafood and hawker food'], ['离机场近', 'Close to the airport']]},
+  stadium: {type: 'sight', zh: '国家体育场 · 体育城', en: 'National Stadium, Singapore Sports Hub',
+    txt: '可开合屋顶的大圆顶体育场，约 5.5 万座，常办演唱会和国际赛事，大型演出时全城酒店都会涨价。',
+    txt_en: 'Domed stadium with a retractable roof and about 55,000 seats, host to concerts and international matches; hotel prices jump on big nights.',
+    hi: [['约 5.5 万座', 'About 55,000 seats'], ['可开合屋顶', 'Retractable roof'], ['体育场地铁站直达', 'Stadium MRT at the door']]},
+  zoo: {type: 'sight', zh: '万礼 · 新加坡动物园', en: 'Mandai Wildlife Reserve, Singapore Zoo',
+    txt: '北部万礼的野生动物园区，动物园、夜间野生动物园、河川生态园和飞禽公园都在一起。',
+    txt_en: 'Wildlife precinct in the north: the Zoo, Night Safari, River Wonders and Bird Paradise side by side.',
+    hi: [['开放式动物园', 'Open-concept zoo'], ['夜间野生动物园傍晚开', 'Night Safari opens in the evening'], ['离市区约 40 分钟车程', 'About 40 minutes from downtown']]},
+  macritchie: {type: 'view', zh: '麦里芝树顶吊桥', en: 'MacRitchie Reservoir, TreeTop Walk',
+    txt: '岛中央的蓄水池和热带雨林，林间步道通到 250 米长的树顶吊桥。',
+    txt_en: 'Reservoir and rainforest in the middle of the island; trails lead to a 250 m suspension bridge above the canopy.',
+    hi: [['250 米树顶吊桥', '250 m canopy bridge'], ['真正的热带雨林', 'Real tropical rainforest'], ['带够水，早上走', 'Go early and carry water']]},
+  bukittimah: {type: 'view', zh: '武吉知马山', en: 'Bukit Timah Hill',
+    txt: '新加坡最高的天然山头，约 164 米，周围是受保护的原始雨林。',
+    txt_en: 'Singapore\'s highest natural point at about 164 m, inside a protected primary rainforest.',
+    hi: [['全国最高点，约 164 米', 'Highest point, about 164 m'], ['原始雨林', 'Primary rainforest'], ['小心猴子抢食物', 'Mind the monkeys']]},
+  pinnacle: {type: 'view', zh: '达士岭组屋 Pinnacle@Duxton', en: 'The Pinnacle@Duxton',
+    txt: '七座 50 层的公共组屋，用空中花园连在一起，50 楼的平台买票可以上去看市区和港口。',
+    txt_en: 'Seven 50-storey public housing blocks joined by sky bridges; the 50th-floor deck is open to ticketed visitors.',
+    hi: [['50 楼空中花园', '50th-floor sky garden'], ['公共组屋的代表作', 'Showpiece of public housing'], ['看港口和金融区', 'Views of the port and business district']]},
+  tiongbahru: {type: 'area', zh: '中峇鲁 Tiong Bahru', en: 'Tiong Bahru',
+    txt: '上世纪三十年代的老住宅区，流线型白色老楼里开了很多咖啡馆和书店，巴刹楼上是有名的熟食中心。',
+    txt_en: 'A 1930s housing estate of rounded white blocks, now full of cafés and bookshops, with a well-known hawker centre above the market.',
+    hi: [['三十年代老楼', '1930s architecture'], ['咖啡馆和面包店', 'Cafés and bakeries'], ['中峇鲁市场熟食中心', 'Tiong Bahru Market food']]},
+  hollandv: {type: 'area', zh: '荷兰村 Holland Village', en: 'Holland Village',
+    txt: '外籍人士和年轻人常去的餐饮小区，酒吧、餐厅集中，晚上热闹。',
+    txt_en: 'Dining and bar enclave popular with expats and a younger crowd, lively in the evening.',
+    hi: [['餐厅酒吧集中', 'Bars and restaurants'], ['有地铁站', 'Own MRT station'], ['离植物园近', 'Near the Botanic Gardens']]},
+  joochiat: {type: 'area', zh: '加东 · 如切', en: 'Katong and Joo Chiat',
+    txt: '土生华人（娘惹）老街区，彩色骑楼很上镜，加东叻沙、娘惹粽和老咖啡店都在这一带。',
+    txt_en: 'The Peranakan quarter: pastel shophouses, Katong laksa, nonya dumplings and old coffee shops.',
+    hi: [['彩色娘惹骑楼', 'Pastel Peranakan houses'], ['加东叻沙', 'Katong laksa'], ['坤成路拍照', 'Photos on Koon Seng Road']]},
+  airport: {type: 'port', prio: 670, zh: '樟宜机场 SIN', en: 'Singapore Changi Airport',
+    txt: '在岛的最东边，四座航站楼，到市区一般 20–30 分钟车程，也可以坐地铁。',
+    txt_en: 'At the eastern tip of the island with four terminals; usually 20–30 minutes by road to the city, or take the MRT.',
+    hi: [['到滨海湾约 20–30 分钟', 'About 20–30 min to Marina Bay'], ['地铁直达 T2、T3', 'MRT to T2 and T3'], ['连着星耀樟宜', 'Joined to Jewel']]},
+  hfcentre: {type: 'port', zh: '港湾渡轮码头', en: 'HarbourFront ferry terminal',
+    txt: '去印尼巴淡岛的渡轮在港湾一带出发，挨着怡丰城和港湾地铁站。登船位置以船公司通知为准。',
+    txt_en: 'Ferries to Batam, Indonesia, leave from the HarbourFront area next to VivoCity and the MRT. Check the boarding point with the ferry company.',
+    hi: [['去巴淡岛的渡轮', 'Ferries to Batam'], ['挨着怡丰城', 'Next to VivoCity'], ['记得带护照', 'Bring your passport']]},
+  tanahmerah: {type: 'port', zh: '丹那美拉渡轮码头', en: 'Tanah Merah Ferry Terminal',
+    txt: '东部的渡轮码头，主要去民丹岛和巴淡岛农莎，离机场很近。',
+    txt_en: 'Ferry terminal in the east, mainly for Bintan and Nongsa on Batam, close to the airport.',
+    hi: [['去民丹岛的主要码头', 'Main terminal for Bintan'], ['离机场约 10 分钟', 'About 10 min from the airport'], ['提前办好值船', 'Check in early']]},
+  marinabaycruise: {type: 'port', zh: '滨海湾邮轮中心', en: 'Marina Bay Cruise Centre',
+    txt: '大型邮轮停靠的码头，在滨海湾南端，开航日周边酒店需求会上来。',
+    txt_en: 'Berth for the big cruise ships at the southern end of Marina Bay; hotel demand rises on sailing days.',
+    hi: [['大型邮轮母港', 'Home port for large cruise ships'], ['挨着滨海南码头地铁站', 'By Marina South Pier MRT'], ['离金融区约 10 分钟', 'About 10 min from the CBD']]},
+  woodlandscp: {type: 'port', zh: '兀兰关卡（去新山）', en: 'Woodlands Checkpoint',
+    txt: '过新柔长堤去马来西亚新山的主要陆路口岸，早晚高峰和周末排队很久。',
+    txt_en: 'The main land crossing to Johor Bahru in Malaysia over the Causeway; long queues at rush hour and weekends.',
+    hi: [['对面就是新山', 'Johor Bahru is just across'], ['高峰很堵', 'Heavy traffic at peak times'], ['可坐跨境巴士', 'Cross-border buses']]},
+  tuascp: {type: 'port', zh: '大士关卡（第二通道）', en: 'Tuas Checkpoint',
+    txt: '西边的第二条跨海通道，去新山西部和乐高乐园方向走这里更顺。',
+    txt_en: 'The Second Link in the west, handier for western Johor and Legoland.',
+    hi: [['第二通道', 'The Second Link'], ['去乐高乐园更顺', 'Handier for Legoland'], ['一般比兀兰通畅', 'Usually less busy than Woodlands']]},
+  psapp: {type: 'sight', prio: 330, zh: '巴西班让港口', en: 'Pasir Panjang Terminal',
+    txt: '新加坡港的主力集装箱码头之一，成排的岸桥和集装箱从南部山脊上就能看到。',
+    txt_en: 'One of the main container terminals of the port; its rows of cranes and boxes can be seen from the Southern Ridges.',
+    hi: [['世界最忙的港口之一', 'Part of one of the world\'s busiest ports'], ['不对外开放', 'Not open to the public'], ['模型里的岸桥位置是真实的', 'Crane positions in the model are mapped']]},
+  tuasport: {type: 'sight', prio: 320, zh: '大士港 Tuas Port', en: 'Tuas Port',
+    txt: '正在分期建设的自动化新港，2022 年启用，将来新加坡的集装箱业务都会搬到这里。',
+    txt_en: 'The automated new port being built in phases; opened in 2022, it will in time take over all of Singapore\'s container business.',
+    hi: [['2022 年启用', 'Opened in 2022'], ['自动化码头', 'Automated terminal'], ['仍在填海扩建', 'Still being reclaimed and extended']]},
+};
+const IMG = {"mbs": {"f": "img/mbs.jpg", "artist": "Supanut Arunoprayote", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_(I).jpg"}, "merlion": {"f": "img/merlion.jpg", "artist": "Bjørn Christian Tørrissen", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Singapore_Merlion_BCT.jpg"}, "gardens": {"f": "img/gardens.jpg", "artist": "Shiny Things.", "license": "CC BY 2.0", "page": "https://commons.wikimedia.org/wiki/File:Supertree_Grove,_Gardens_by_the_Bay,_Singapore_-_20120712-02.jpg"}, "artscience": {"f": "img/artscience.jpg", "artist": "Basile Morin", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:ArtScience_Museum,_Marina_Bay_Sands,_Singapore.jpg"}, "flyer": {"f": "img/flyer.jpg", "artist": "DvTor8303", "license": "CC0", "page": "https://commons.wikimedia.org/wiki/File:Singapore_Flyer_20250903.jpg"}, "esplanade": {"f": "img/esplanade.jpg", "artist": "William Cho", "license": "CC BY-SA 2.0", "page": "https://commons.wikimedia.org/wiki/File:The_Esplanade_%E2%80%93_Theatres_on_the_Bay.jpg"}, "natgallery": {"f": "img/natgallery.jpg", "artist": "Basile Morin", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Interior_of_the_National_Gallery_Singapore.jpg"}, "clarkequay": {"f": "img/clarkequay.jpg", "artist": "Chensiyuan", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:1_clarke_quay_singapore_night_2014.jpg"}, "chinatown": {"f": "img/chinatown.jpg", "artist": "Bob Tan", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Aerial_perspective_of_Singapore%27s_Chinatown.jpg"}, "buddhatooth": {"f": "img/buddhatooth.jpg", "artist": "Chainwit.", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:BTRTM_as_seen_from_Maxwell_MRT_entrance_(2025)_-_img_05.jpg"}, "kampongglam": {"f": "img/kampongglam.jpg", "artist": "Chainwit.", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Masjid_Sultan,_Singapore_(2023_June)_-_img_07.jpg"}, "hajilane": {"f": "img/hajilane.jpg", "artist": "Nick-D", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Haji_Lane,_November_2016.jpg"}, "littleindia": {"f": "img/littleindia.jpg", "artist": "KimonBerlin", "license": "CC BY-SA 2.0", "page": "https://commons.wikimedia.org/wiki/File:Little_India_(4048444495).jpg"}, "mustafa": {"f": "img/mustafa.jpg", "artist": "Sengkang", "license": "Copyrighted free use", "page": "https://commons.wikimedia.org/wiki/File:Mustafa_Centre,_Sep_06.JPG"}, "laupasat": {"f": "img/laupasat.jpg", "artist": "kallerna", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Lau_Pa_Sat_Singapore_2.jpg"}, "botanic": {"f": "img/botanic.jpg", "artist": "Velela", "license": "Public domain", "page": "https://commons.wikimedia.org/wiki/File:Symphony_Lake,_Singapore_Botanic_Gardens_-_20041025.jpg"}, "fortcanning": {"f": "img/fortcanning.jpg", "artist": "LN9267", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Fort_Canning_Park_09-11-2023(1).jpg"}, "orchard": {"f": "img/orchard.jpg", "artist": "Erwin Soo from Singapore, Singapore", "license": "CC BY 2.0", "page": "https://commons.wikimedia.org/wiki/File:Presenting..._the_real_ION_(8200217734).jpg"}, "ion": {"f": "img/ion.jpg", "artist": "chensiyuan", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:1_ion_orchard_road_singapore_2012.jpg"}, "takashimaya": {"f": "img/takashimaya.jpg", "artist": "Nicolas Lannuzel", "license": "CC BY-SA 2.0", "page": "https://commons.wikimedia.org/wiki/File:Ngee_Ann_City,_2009.jpg"}, "vivocity": {"f": "img/vivocity.jpg", "artist": "TenthAvenueFreezeOut", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:VivoCity_Singapore_July_2026.jpg"}, "suntec": {"f": "img/suntec.jpg", "artist": "Majush", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Suntec_city.JPG"}, "bugisjunction": {"f": "img/bugisjunction.jpg", "artist": "Nkon21", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Bugis_Junction_230404.jpg"}, "jewel": {"f": "img/jewel.jpg", "artist": "LN9267", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Jewel_Changi_Airport_13-11-2023(1).jpg"}, "sentosa": {"f": "img/sentosa.jpg", "artist": "Chensiyuan", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:1_sentosa_aerial_2016.jpg"}, "uss": {"f": "img/uss.jpg", "artist": "ashleyt", "license": "CC BY-SA 2.0", "page": "https://commons.wikimedia.org/wiki/File:Universal_Studios_Singapore_Gate.jpg"}, "rws": {"f": "img/rws.jpg", "artist": "Balou46.", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Resorts_World_Sentosa_viewed_from_the_Singapore_Cruise_Centre_-_20130311.jpg"}, "faber": {"f": "img/faber.jpg", "artist": "Sengkang", "license": "Copyrighted free use", "page": "https://commons.wikimedia.org/wiki/File:Faber_Point_4,_Nov_06.JPG"}, "cablecar": {"f": "img/cablecar.jpg", "artist": "kallerna", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Singapore_cable_car_Mount_Faber_1.jpg"}, "southernridges": {"f": "img/southernridges.jpg", "artist": "Kok Leng Yeo from Singapore.", "license": "CC BY 2.0", "page": "https://commons.wikimedia.org/wiki/File:HendersonWaves-Singapore-externalview-20090220.jpg"}, "eastcoast": {"f": "img/eastcoast.jpg", "artist": "S5A-0043", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:(SGP-Singapore)_East_Coast_Park_Zone_B_2026-01-25.jpg"}, "stadium": {"f": "img/stadium.jpg", "artist": "CEphoto, Uwe Aranas", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Singapore_Singapore-Sports-Hub-with-National-Stadium-01.jpg"}, "zoo": {"f": "img/zoo.jpg", "artist": "Drew", "license": "CC BY 3.0", "page": "https://commons.wikimedia.org/wiki/File:Singapore_Zoo_entrance-15Feb2010.jpg"}, "macritchie": {"f": "img/macritchie.jpg", "artist": "Timothy A. Gonsalves", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Info_Board_MacRitchie_Reservoir_Singapore_Feb23_D72_25337.jpg"}, "bukittimah": {"f": "img/bukittimah.jpg", "artist": "Mx. Granger", "license": "CC0", "page": "https://commons.wikimedia.org/wiki/File:Bukit_Timah_Hill.jpg"}, "pinnacle": {"f": "img/pinnacle.jpg", "artist": "Someformofhuman.", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Pinnacle@Duxton,_Singapore_-_20100101.jpg"}, "joochiat": {"f": "img/joochiat.jpg", "artist": "Sengkang", "license": "Copyrighted free use", "page": "https://commons.wikimedia.org/wiki/File:Joo_Chiat_Road,_Apr_06.JPG"}, "hfcentre": {"f": "img/hfcentre.jpg", "artist": "Sengkang", "license": "Copyrighted free use", "page": "https://commons.wikimedia.org/wiki/File:HarbourFront_Centre_2,_Aug_06.JPG"}, "marinabaycruise": {"f": "img/marinabaycruise.jpg", "artist": "7", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Costa_Victoria_docked_at_MBCCS.JPG"}, "woodlandscp": {"f": "img/woodlandscp.jpg", "artist": "Seasurfer at zh.wikipedia.", "license": "CC BY-SA 2.0", "page": "https://commons.wikimedia.org/wiki/File:Woodlands_Checkpoint,_Singapore_-_200301.jpg"}};
+let ROUTE = {}, SELF = new Set(), OFFICE_BI = -1, PLACE_MALL_BI = new Set();
+
+let D = null, renderer, scene, camera, controls, city = null, flats = [];      // city = City3D: the island modelled in Blender
+let mode = 'sky', viewKey = null, dirty = true, sw = 1, sh = 1, savedSky = null;
+const S = {tier: {hi: true, mid: true, lo: true}, pr: {P1: true, P2: true, P3: true, P4: true}, star: {5: true, 4: true, 3: true},
+           poi: {mall: true, sight: true, view: true, beach: true, night: true, area: true, port: true, transit: true}, lines: {}, night: null, use: false, sound: true, sel: null};
+const pins = [];
+const poiByB = new Map();
+let PAL = {};
+
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = n => n == null ? '—' : Math.round(n).toLocaleString('en-US');
+const money = v => v == null ? '<small style="margin:0">表内无数据</small>' : (v < 0 ? '−¥' : '¥') + fmt(Math.abs(v));
+const fdist = m => m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
+const shortCN = s => (s || '').replace(/[（(].*?[)）]/g, '').replace(/-.*$/, '').replace(/^新加坡/, '').replace(/酒店$|大酒店$/, '').trim().slice(0, 12) || s;
+
+function readPalette() {
+  for (const k of ['--clay', '--ground', '--water', '--park', '--road', '--rail', '--sky-bot', '--hi', '--mid', '--lo', '--mall', '--accent', '--office', '--sand', '--land-lo', '--land-mid', '--land-hi', '--runway'])
+    PAL[k] = new THREE.Color(tok(k));
+}
+
+// ---------- geometry ----------
+const xyToLL = (x, y) => [D.origin[0] + y / 110574, D.origin[1] + x / (111320 * Math.cos(D.origin[0] * Math.PI / 180))];
+const llToXY = (lat, lon) => [(lon - D.origin[1]) * 111320 * Math.cos(D.origin[0] * Math.PI / 180), (lat - D.origin[0]) * 110574];
+
+const tintC = new THREE.Color();
+const paint = (bi, col, a) => { for (const i of city.group(bi)) city.tint(i, col.r, col.g, col.b, a); };
+// buildings keep their real colours; hotels (with every house on their grounds), malls and the picked building get a tint on top
+function recolor() {
+  if (!city) return;
+  city.clear();
+  if (S.use) for (let i = 0; i < city.count; i++) { const c = USE_TINT[city.cat(i)]; if (c) { tintC.set(c); city.tint(i, tintC.r, tintC.g, tintC.b, 0.62); } }
+  if (S.poi.mall) for (const bi of PLACE_MALL_BI) paint(bi, PAL['--mall'], 0.42);
+
+  if (S.sel && S.sel.bi >= 0) paint(S.sel.bi, PAL['--accent'], 0.78);
+  city.flush();
+  dirty = true;
+}
+
+// ---------- terrain: heights come from the model ----------
+const hAt = (x, y) => city ? city.gy(x, y) : 0;
+function terrainHit(r, out) {                // where a view ray meets the hills or the sea
+  const p = city && city.ground(r);
+  if (!p) return false;
+  out.set(p.x, p.y, p.z); return true;
+}
+
+// ---------- MRT and LRT: a coloured band over the ground where a line is in a tunnel, over the track where it is on a viaduct ----------
+function lineMesh(r) {
+  const P = [], I = [];
+  r.lines.forEach((l, li) => {
+    const up = r.up[li], w = up ? 3.2 : 5, pts = [];
+    for (let i = 0; i + 3 < l.length; i += 2) { const a = l[i], b = l[i + 1], c = l[i + 2], d = l[i + 3], m = Math.max(1, Math.ceil(Math.hypot(c - a, d - b) / 45)); for (let k = 0; k < m; k++) pts.push([a + (c - a) * k / m, b + (d - b) * k / m]); }
+    pts.push([l[l.length - 2], l[l.length - 1]]);
+    const base = P.length / 3;
+    pts.forEach(([x, y], i) => {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L * w, ny = (b[0] - a[0]) / L * w;
+      const h = Math.max(city.gy(x + nx, y + ny), city.gy(x - nx, y - ny), city.gy(x, y), 0) + (up ? 17.5 : 4);
+      P.push(x + nx, h, -(y + ny), x - nx, h, -(y - ny));
+      if (i) I.push(base + i * 2 - 2, base + i * 2 - 1, base + i * 2, base + i * 2 - 1, base + i * 2 + 1, base + i * 2);
+    });
+  });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: r.colour, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40}));
+  m.frustumCulled = false; m.renderOrder = 3; return m;
+}
+
+// ---------- scene ----------
+const VIEW_DIR = new THREE.Vector3(-0.22, 0.78, 0.58).normalize();   // look north-north-east, tilted
+async function initScene(E) {
+  readPalette();
+  renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(PAL['--sky-bot'], 9000, 60000);
+  camera = new THREE.PerspectiveCamera(42, 1, 10, 500000);
+  const tex = f => new Promise((ok, no) => new THREE.TextureLoader().load(f, ok, undefined, () => no(new Error(f + ' 没有载入'))));
+  const q = LITE ? '_s' : '', pair = async k => { const [map, water] = await Promise.all([tex(`ground_${k}${q}.jpg`), tex(`water_${k}${q}.png`)]); water.format = THREE.RedFormat; return {map, water}; };      // phones load the pictures at half size
+  const [g0, g1, wide] = await Promise.all(['0', '1', 'far'].map(pair));
+  city = await City3D.create({data: E, renderer, scene, ground: [g0, g1], far: wide, lite: LITE, progress: k => loadBar(0.35 + k * 0.65)});
+  D.places.forEach(p => { if (PLACES[p.key]?.type === 'mall' && p.bi >= 0) PLACE_MALL_BI.add(p.bi); });
+  for (const r of D.routes) { ROUTE[r.id] = r; S.lines[r.id] = true; r.mesh = lineMesh(r); scene.add(r.mesh); }
+  applyLook();
+
+  // map-style controls: drag = pan on the ground, right-drag / two fingers = rotate & tilt, wheel = zoom at the cursor
+  controls = new THREE.MapControls(camera, canvas);
+  controls.screenSpacePanning = false;
+  controls.enableDamping = true; controls.dampingFactor = 0.09;
+  controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 120; controls.maxDistance = 140000;
+  const [ax, ay] = llToXY(...AREAS.all.ll);
+  controls.target.set(ax, 0, -ay);
+  camera.position.copy(controls.target).add(new THREE.Vector3(...AREAS.all.from).normalize().multiplyScalar(AREAS.all.d * (innerWidth < 760 ? 2.0 : 1)));
+  controls.addEventListener('change', () => { dirty = true; });
+}
+
+function layout() {
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  let w = W, h = H, l = 0, t = 0;
+  if (mode === 'photo') {
+    if (W / H > 4 / 3) { h = H; w = Math.round(H * 4 / 3); l = Math.round((W - w) / 2); }
+    else { w = W; h = Math.round(W * 3 / 4); t = Math.round((H - h) / 2); }
+  }
+  Object.assign(stage.style, {left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px'});
+  sw = w; sh = h;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  dirty = true;
+}
+
+function flyArea(key) {
+  document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.area === key)));
+  const a = AREAS[key], [x, y] = llToXY(...a.ll), tgt = new THREE.Vector3(x, hAt(x, y), -y);
+  flyCam(tgt, tgt.clone().add(new THREE.Vector3(...a.from).normalize().multiplyScalar(a.d * (innerWidth < 760 ? 1.35 : 1))));
+  popPins();
+}
+
+// ---------- pins ----------
+
+function mkPin(o) {
+  const el = document.createElement('button');
+  el.className = `pin ${o.cls}`;
+  el.setAttribute('aria-label', o.aria || o.label);
+  el.innerHTML = `<span class="b">${o.glyph ? `<i>${esc(o.glyph)}</i>` : ''}${esc(o.label)}</span>`;
+  el.addEventListener('click', e => { e.stopPropagation(); o.open(); });
+  pinLayer.appendChild(el);
+  const p = Object.assign(o, {el, v: new THREE.Vector3(o.x, o.h + 6, -o.y), w: (el.firstChild.offsetWidth || 0) + 6});
+  pins.push(p); return p;
+}
+function pinOn(p) {
+  if (p.kind === 'here' || p.kind === 'tmp') return mode === 'sky' || p.kind === 'tmp';
+  if (p.kind === 'office') return true;
+  if (p.kind === 'transit') return S.poi.transit && p.d.lines.some(l => S.lines[l] !== false);
+  return S.poi[p.kind];
+}
+
+const pv = new THREE.Vector3();
+// a hill in between hides a label, unless it was searched for or picked
+function behindHill(p) {
+  const a = camera.position, b = p.v, d = a.distanceTo(b); if (d < 900 || a.y > 9000) return false;
+  for (let k = 1; k < 22; k++) { const f = 0.04 + k / 22 * 0.93; if (hAt(a.x + (b.x - a.x) * f, -(a.z + (b.z - a.z) * f)) > a.y + (b.y - a.y) * f + 12) return true; }
+  return false;
+}
+function placePins() {
+  const placed = [], up = camera.position.y;
+  const order = pins.slice().sort((a, b) => (b === S.selPin) - (a === S.selPin) || b.prio - a.prio);
+  for (const p of order) {
+    if (!pinOn(p)) { p.el.hidden = true; continue; }
+    pv.copy(p.v).project(camera);
+    const dist = camera.position.distanceTo(p.v);
+    if (pv.z > 1 || Math.abs(pv.x) > 1.15 || Math.abs(pv.y) > 1.15 || (p !== S.selPin && !S.srch && behindHill(p))) { p.el.hidden = true; continue; }
+    const x = (pv.x + 1) / 2 * sw, y = (1 - pv.y) / 2 * sh;
+    if (p.w < 10) p.w = 96;
+    let label = true;
+    if (mode === 'sky') {
+      const reach = p.prio >= 640 ? 1e9 : p.prio >= 500 ? 26000 : p.prio >= 300 ? 16000 : p.prio >= 200 ? 7000 : 1700;
+      label = dist < reach;
+    }
+    if (p === S.selPin) label = true;
+    const r = [x - p.w / 2, y - 42, x + p.w / 2, y - 16];
+    if (label && p !== S.selPin) for (const q of placed) if (r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]) { label = false; break; }
+    if (!label && p !== S.selPin) { p.el.hidden = true; continue; }
+    p.el.hidden = false;
+    if (label) placed.push(r);
+    p.el.classList.toggle('dot', !label);
+    p.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    p.el.style.zIndex = label ? 1000 + p.prio : p.prio;
+  }
+}
+function popPins() {
+  let i = 0;
+  for (const p of pins) {
+    p.el.classList.remove('pop'); void p.el.offsetWidth;
+    if (!pinOn(p)) continue;
+    p.el.style.animationDelay = '0ms';
+    p.el.firstChild.style.animationDelay = Math.min(i++ * 18, 900) + 'ms';
+    p.el.classList.add('pop');
+  }
+  setTimeout(() => pins.forEach(p => p.el.classList.remove('pop')), 2200);
+  ding();
+}
+
+let actx;
+function ding() {
+  if (!S.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(1760, t); o.frequency.exponentialRampToValueAtTime(1318, t + 0.12);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.45);
+  } catch (e) {}
+}
+
+// ---------- facts for cards ----------
+const dXY = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function nearest(kind, at, n, maxD) {
+  return D.pois.filter(p => p.k === kind || (Array.isArray(kind) && kind.includes(p.k)))
+    .map(p => ({p, d: dXY(p, at)})).filter(o => o.d <= maxD).sort((a, b) => a.d - b.d).slice(0, n);
+}
+function bearingText(x, y) {
+  const b = (Math.atan2(x, y) * 180 / Math.PI + 360) % 360;
+  const base = Math.round(b / 90) % 4, off = ((b - base * 90 + 540) % 360) - 180;
+  const N = ['北', '东', '南', '西'], cw = ['东', '南', '西', '北'], ccw = ['西', '北', '东', '南'];
+  const word = Math.abs(off) < 2 ? `正${N[base]}` : `${N[base]}偏${off > 0 ? cw[base] : ccw[base]} ${Math.abs(off).toFixed(0)}°`;
+  return {b, word};
+}
+const viewSection = () => '';
+const stLine = p => p.lines.map(l => ROUTE[l].zh).join(' / ');
+function nearbyList(o, types, osmKinds, n, maxD) {
+  const out = D.places.filter(p => types.includes(PLACES[p.key]?.type) && dXY(p, o) > 30)
+    .map(p => ({name: PLACES[p.key].zh, d: dXY(p, o), x: p.x, y: p.y}));
+  for (const p of D.pois) {
+    if (!osmKinds.includes(p.k)) continue;
+    if (D.places.some(q => dXY(q, p) < 250)) continue;
+    if (p.k !== 'mall' && !noteFor(p)) continue;
+    if (p.k === 'mall' && !/^[\x20-\x7E]+$/.test(p.name || '')) continue;   // skip Thai-only shop names
+    out.push({name: noteFor(p)?.zh || p.name, d: dXY(p, o)});
+  }
+  return out.filter(e => e.d <= maxD).sort((a, b) => a.d - b.d).slice(0, n);
+}
+const placeBy = key => D.places.find(p => p.key === key);
+const drive = d => Math.max(5, Math.round(d * 1.35 / 1000 / 42 * 60 / 5) * 5);   // straight line x1.35 at ~42 km/h, rounded to 5 min
+function distSection(o) {
+  const rows = [['airport', '樟宜机场 · Changi Airport'], ['mbs', '滨海湾金沙 · Marina Bay'], ['orchard', '乌节路 · Orchard Road'], ['sentosa', '圣淘沙 · Sentosa']]
+    .map(([k, label]) => { const p = placeBy(k); return p ? {label, d: dXY(o, p)} : null; }).filter(r => r && r.d > 400);
+  if (!rows.length) return '';
+  return `<div class="sec"><h3>距离 · Distance</h3><ul>${rows.map(r => `<li><span>到${esc(r.label)}</span><span>${fdist(r.d)} · 车程约 ${drive(r.d)} 分钟</span></li>`).join('')}</ul>
+    <p class="hint" style="margin-top:4px">直线距离；车程按一般路况估算，早晚高峰会更久。</p></div>`;
+}
+function beachList(o, n) {
+  const ours = D.places.filter(p => PLACES[p.key]?.type === 'beach');
+  const out = ours.map(p => ({name: PLACES[p.key].zh, d: dXY(p, o)}));
+  for (const p of D.pois) if (p.k === 'beach' && p.name && !ours.some(q => dXY(q, p) < 900)) out.push({name: p.name, d: dXY(p, o)});
+  return out.sort((a, b) => a.d - b.d).filter((e, i, a) => a.findIndex(f => f.name === e.name) === i).slice(0, n);
+}
+function aroundSection(o) {
+  const st = D.pois.filter(p => p.k === 'station' && p !== o).map(p => ({p, d: dXY(p, o)})).filter(e => e.d < 2500).sort((a, b) => a.d - b.d).slice(0, 3);
+  const beaches = beachList(o, 3).filter(e => e.d < 4000);
+  const malls = nearbyList(o, ['mall'], ['mall'], 3, 2500);
+  const sights = nearbyList(o, ['sight', 'view', 'night', 'area', 'port'], [], 4, 3500);
+  const li = arr => arr.map(e => `<li><span>${esc(e.name)}</span><span>${fdist(e.d)}</span></li>`).join('');
+  return `
+    <div class="sec"><h3>地铁 · MRT</h3>${st.length ? `<ul>${st.map(({p, d}) => `<li><span>${p.lines.map(l => `<span style="color:${ROUTE[l].colour}">●</span>`).join('')} ${esc(p.name_zh || p.name)} <small style="color:var(--muted)">${esc(p.name)}</small></span><span>${fdist(d)}${d < 1500 ? ` · 步行约 ${Math.max(1, Math.round(d * 1.3 / 75))} 分钟` : ''}</span></li>`).join('')}</ul>` : '<p>2.5 公里内没有地铁站</p>'}</div>
+    ${malls.length ? `<div class="sec"><h3>附近商场 · Nearby malls</h3><ul>${li(malls)}</ul></div>` : ''}
+    ${sights.length ? `<div class="sec"><h3>附近地点 · Nearby</h3><ul>${li(sights)}</ul></div>` : ''}
+    ${beaches.length ? `<div class="sec"><h3>海滩 · Beaches</h3><ul>${li(beaches)}</ul></div>` : ''}`;
+}
+const noteFor = p => NOTES.find(n => n.re.test(p.name || '') || n.re.test(p.name_th || ''));
+const confCls = c => c === '两源一致' ? 'ok' : (c || '').includes('待核实') || c === '地址检索' ? 'warn' : '';
+
+function poiCard(p) {
+  const st = p.k === 'station';
+  return `<div class="tags"><span class="tag">${st ? '地铁站 · MRT / LRT' : '商场 · Mall'}</span></div>
+    <h2>${esc(p.name_zh || p.name)}</h2>${p.name_zh ? `<p class="en">${esc(p.name)}</p>` : ''}
+    ${st ? `<div class="sec"><h3>线路 · Lines</h3><p>${p.lines.map(l => `<span style="color:${ROUTE[l].colour}">●</span> ${esc(ROUTE[l].zh)}`).join('<br>')}</p></div>${distSection(p)}` : ''}
+    ${aroundSection(p)}
+    <div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${xyToLL(p.x, p.y).map(v => v.toFixed(5)).join(',')}" target="_blank" rel="noopener">Google 地图</a></div>
+    <p class="src">位置来自 OpenStreetMap。</p>`;
+}
+function placeCard(pl) {
+  const m = PLACES[pl.key], img = IMG[pl.key];
+  const typeZh = {mall: '商场 · Mall', sight: '景点 · Sight', view: '观景台 · Viewpoint', night: '美食 / 夜生活 · Food & nightlife', area: '特色街区 · Neighbourhood',
+    beach: '海滩 · Beach', port: '机场 / 码头 / 关卡 · Gateway'}[m.type];
+  const col = `var(--${{port: 'transit'}[m.type] || m.type})`;
+  return `${img ? `<img class="ph" src="${img.f}" alt="${esc(m.zh)}" data-lb="${pl.key}">
+    <p class="credit">图片 Photo: ${esc(img.artist || 'Wikimedia Commons')} · ${esc(img.license)} · <a href="${img.page}" target="_blank" rel="noopener">Wikimedia Commons</a></p>` : ''}
+    <div class="tags"><span class="tag" style="border-color:${col};color:${col}">${typeZh}</span>${m.cls ? `<span class="tag">${MALL_CLS[m.cls][1]}</span>` : ''}</div>
+    <h2>${esc(m.zh)}</h2><p class="en">${esc(m.en || pl.g)}</p>
+    <div class="sec"><p>${esc(m.txt)}</p>${m.txt_en ? `<p class="en-p">${esc(m.txt_en)}</p>` : ''}</div>
+    ${m.hi ? `<div class="sec"><h3>亮点 · Highlights</h3><ul class="hl" style="--hc:${col}">${m.hi.map(([zh, en]) => `<li>${esc(zh)}<small>${esc(en)}</small></li>`).join('')}</ul></div>` : ''}
+    ${distSection(pl)}
+    ${aroundSection(pl)}
+    ${viewSection(pl, pl.bh || 0)}
+    <div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${pl.lat},${pl.lon}" target="_blank" rel="noopener">Google 地图</a></div>
+    <p class="src">位置来自 OpenStreetMap。开放时间和票价会变，请以官方公布为准。</p>`;
+}
+// height of a building above its own ground; a tower drawn in several pieces counts as one
+const topOf = bi => { const o = city.centre(bi); return Math.max(...city.group(bi).filter(i => i === bi || Math.hypot(city.centre(i).x - o.x, city.centre(i).y - o.y) < 45).map(i => city.z(i) + city.h(i))); };
+function buildingCard(bi) {
+  const nm = city.name(bi), name = nm >= 0 ? D.names[nm] : null, o = city.centre(bi), z = city.z(bi), top = Math.max(1, Math.round(topOf(bi) - z));
+  return {o, html: `<div class="tags"><span class="tag">${CAT_ZH[city.cat(bi)]}</span></div>
+    <h2>${esc(name || '未命名建筑')}</h2>
+    <dl class="kpi"><div><dt>高度${city.real(bi) ? '' : '（估算）'}</dt><dd>${top}<small>m</small></dd></div><div><dt>约合楼层</dt><dd>${Math.max(1, Math.round(top / 3.4))}<small>层</small></dd></div><div><dt>海拔</dt><dd>${Math.round(z)}<small>m</small></dd></div></dl>
+    ${aroundSection(o)}${viewSection(o, top)}
+    <div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${xyToLL(o.x, o.y).map(v => v.toFixed(5)).join(',')}" target="_blank" rel="noopener">在 Google 地图核对</a></div>
+    <p class="src">用途按 OpenStreetMap 的 building 标签归类，很多楼没有标注，只能显示为"未分类"。</p>`};
+}
+
+function openCard(html, sel) {
+  card.innerHTML = `<button class="x" aria-label="关闭">✕</button>` + html;
+  card.hidden = false; card.scrollTop = 0;
+  card.querySelector('.x').onclick = closeCard;
+  card.querySelectorAll('[data-lb]').forEach(im => im.onclick = () => {
+    const k = im.dataset.lb, m = PLACES[k], c = IMG[k];
+    $('#lb-img').src = c.f; $('#lb-img').alt = m.zh;
+    $('#lb-cap').innerHTML = `${esc(m.zh)} · ${esc(m.en || '')}<small>${esc(c.artist || '')} · ${esc(c.license)} · Wikimedia Commons</small>`;
+    $('#lb').hidden = false;
+  });
+  markSel(sel);
+}
+function markSel(sel) {
+  const prevB = S.sel?.bi;
+  if (S.selPin) S.selPin.el.classList.remove('sel');
+  S.sel = sel || null; S.selPin = sel?.pin || null;
+  if (S.selPin) S.selPin.el.classList.add('sel');
+  if (prevB !== S.sel?.bi) recolor(city);
+  dirty = true;
+}
+function closeCard() { card.hidden = true; tmpPin.el.hidden = true; tmpPin.kind = 'off'; markSel(null); }
+
+function flyCam(tgt, end) {
+  const p0 = camera.position.clone(), t0v = controls.target.clone(), t0 = performance.now();
+  const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  (function step(now) {
+    const k = Math.min(1, (now - t0) / 1000), e = ease(k);
+    camera.position.lerpVectors(p0, end, e); controls.target.lerpVectors(t0v, tgt, e); controls.update(); dirty = true;
+    if (k < 1) requestAnimationFrame(step);
+  })(t0);
+}
+function flyTo(x, y, h, reach) {
+  const g = hAt(x, y), tgt = new THREE.Vector3(x, Math.max(g, h - 10), -y);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  if (dir.y < 0.35) { dir.y = 0.35; dir.normalize(); }
+  const end = tgt.clone().add(dir.multiplyScalar(reach || Math.max(560, Math.min(1500, (h - g) * 3.4 + 420))));
+  end.y = Math.max(end.y, tgt.y + 260, hAt(end.x, -end.z) + 90);
+  if (innerWidth < 760) { const l = Math.hypot(dir.x, dir.z) || 1, back = end.distanceTo(tgt) * 0.3, v = new THREE.Vector3(dir.x / l * back, 0, dir.z / l * back); tgt.add(v); end.add(v); }      // phones: the card covers the lower half, so keep the hotel in the upper one
+  flyCam(tgt, end);
+}
+
+// temporary pin for a clicked building
+let tmpPin;
+function showBuilding(bi) {
+  const {o, html} = buildingCard(bi), nm = city.name(bi), roof = topOf(bi);
+  const name = nm >= 0 ? D.names[nm] : CAT_ZH[city.cat(bi)];
+  tmpPin.el.firstChild.innerHTML = `<i>${Math.max(1, Math.round(roof - city.z(bi)))}m</i>${esc(name)}`;
+  tmpPin.el.hidden = false; tmpPin.w = tmpPin.el.firstChild.offsetWidth + 6; tmpPin.x = o.x; tmpPin.y = o.y; tmpPin.v.set(o.x, roof + 6, -o.y); tmpPin.kind = 'tmp';
+  openCard(html, {bi, pin: tmpPin});
+  ding();
+}
+
+// ---------- list ----------
+function openList() {
+  const T = [['sight', '景点'], ['view', '观景'], ['mall', '商场'], ['night', '美食 / 夜生活'], ['area', '街区'], ['beach', '海滩'], ['port', '机场 / 码头 / 关卡']];
+  card.innerHTML = `<button class="x" aria-label="关闭">✕</button><div class="list-head"><b style="font-size:16px">重点地点 ${D.places.length} 个</b><span class="hint">点一个飞过去。地铁站、其他商场和有名字的楼用上面的搜索框找。</span></div>` +
+    T.map(([t, zh]) => `<h5 class="hlist" style="margin:14px 0 0;font-size:11px;letter-spacing:.1em;color:var(--muted)">${zh}</h5><ul class="hlist">${D.places.map((p, i) => ({p, i})).filter(({p}) => PLACES[p.key].type === t).map(({p, i}) =>
+      `<li><button data-place="${i}"><span class="pb" style="--c:var(--${t === 'port' ? 'transit' : t})">${glyphOf(p)}</span><span class="nm">${esc(PLACES[p.key].zh)}</span><span class="pv"></span></button></li>`).join('')}</ul>`).join('');
+  card.hidden = false; card.scrollTop = 0; card.querySelector('.x').onclick = closeCard;
+  card.querySelectorAll('[data-place]').forEach(b => b.onclick = () => goPlace(D.places[+b.dataset.place]));
+}
+const glyphOf = pl => { const m = PLACES[pl.key]; return m.type === 'mall' ? MALL_CLS[m.cls][0] : pl.key === 'airport' ? '机' : {sight: '景', night: '食', area: '街', beach: '滩', view: '观', port: '港'}[m.type]; };
+const REACH = {gardens: 520, sentosa: 2600, orchard: 1500, airport: 3200, eastcoast: 2600, zoo: 1500, macritchie: 2200, bukittimah: 2000, psapp: 2600, tuasport: 5200, southernridges: 900, faber: 1100, cablecar: 1500, stadium: 1100, botanic: 1300, chinatown: 800, littleindia: 800, joochiat: 900, tiongbahru: 800, siloso: 800, palawan: 700, tanjongbeach: 700, uss: 800, rws: 800, tuascp: 1500, woodlandscp: 1100, jewel: 900, mbs: 950, flyer: 700};
+function goPlace(pl) { flyTo(pl.x, pl.y, Math.min((pl.bh || pl.z || 0), (pl.z || 0) + 210), REACH[pl.key]); openCard(placeCard(pl), {bi: pl.bi, pin: pl.pin}); ding(); }
+
+// ---------- filters ----------
+function chip(host, label, color, count, get, set) {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.style.setProperty('--c', color);
+  b.innerHTML = `<span class="sw"></span>${label}${count != null ? ` <span class="n">${count}</span>` : ''}`;
+  b.setAttribute('aria-pressed', String(get()));
+  b.onclick = () => { set(!get()); b.setAttribute('aria-pressed', String(get())); recolor(city); dirty = true; };
+  host.appendChild(b);
+}
+function buildFilters() {
+  chip($('#f-poi'), '商场', 'var(--mall)', null, () => S.poi.mall, v => S.poi.mall = v);
+  chip($('#f-poi'), '景点', 'var(--sight)', null, () => S.poi.sight, v => S.poi.sight = v);
+  chip($('#f-poi'), '观景台', 'var(--view)', null, () => S.poi.view, v => S.poi.view = v);
+  chip($('#f-poi'), '海滩', 'var(--beach)', null, () => S.poi.beach, v => S.poi.beach = v);
+  chip($('#f-poi'), '美食 / 夜生活', 'var(--night)', null, () => S.poi.night, v => S.poi.night = v);
+  chip($('#f-poi'), '街区', 'var(--area)', null, () => S.poi.area, v => S.poi.area = v);
+  chip($('#f-poi'), '机场 / 码头 / 关卡', 'var(--transit)', null, () => S.poi.port, v => S.poi.port = v);
+  chip($('#f-poi'), '地铁站', 'var(--transit)', null, () => S.poi.transit, v => S.poi.transit = v);
+  for (const r of D.routes) {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.style.setProperty('--c', r.colour); b.innerHTML = `<span class="bar"></span>${esc(r.zh)}`; b.setAttribute('aria-pressed', 'true');
+    b.onclick = () => { S.lines[r.id] = !S.lines[r.id]; r.mesh.visible = S.lines[r.id]; b.setAttribute('aria-pressed', String(S.lines[r.id])); dirty = true; };
+    $('#f-lines').appendChild(b);
+  }
+  $('#b-list').onclick = () => openList();
+  $('#b-office').onclick = () => { const o = placeBy('airport'); if (o) goPlace(o); };
+  $('#b-kp').onclick = () => flyArea('all');
+  $('#b-use').onclick = e => { S.use = !S.use; e.currentTarget.setAttribute('aria-pressed', S.use); e.currentTarget.classList.toggle('primary', S.use); recolor(city); };
+  $('#b-night').onclick = () => { S.night = !isNight(); applyLook(); };
+  $('#b-sound').onclick = e => { S.sound = !S.sound; e.currentTarget.setAttribute('aria-pressed', S.sound); e.currentTarget.textContent = S.sound ? '叮声 开' : '叮声 关'; };
+}
+
+// ---------- pins from data ----------
+function buildPins() {
+  for (const pl of D.places) {
+    const m = PLACES[pl.key];
+    if (!m) continue;
+    const glyph = glyphOf(pl);
+    pl.pin = mkPin({kind: m.type, d: pl, cls: `${m.type}${m.cls ? ' ' + m.cls : ''}`, glyph, label: m.zh,
+      x: pl.x, y: pl.y, h: Math.max(pl.bh || 0, pl.z || 0) + (m.type === 'beach' ? 3 : 10),
+      prio: m.prio || {port: 575, mall: 570, sight: 600, view: 590, beach: 565, night: 560}[m.type] || 560,
+      open: () => { openCard(placeCard(pl), {bi: pl.bi, pin: pl.pin}); ding(); }});
+  }
+  const KEY_ST = new Set(['Raffles Place', 'City Hall', 'Orchard', 'Marina Bay', 'Bayfront', 'Dhoby Ghaut', 'Bugis', 'HarbourFront', 'Jurong East', 'Changi Airport', 'Tampines', 'Paya Lebar', 'Serangoon', 'Bishan', 'Woodlands', 'Outram Park', 'Chinatown', 'Little India', 'Newton', 'Punggol', 'Yishun', 'Clementi', 'Pasir Ris', 'Expo', 'Tuas Link']);
+  for (const p of D.pois) {                // stations; other malls small and only up close
+    if (p.k === 'station') {
+      const key = KEY_ST.has(p.name);
+      p.pin = mkPin({kind: 'transit', d: p, cls: 'transit' + (key ? ' key' : ''), glyph: ROUTE[p.lines[0]].kind, label: p.name_zh || p.name, aria: p.name, x: p.x, y: p.y, h: (p.z || 0) + 16, prio: key ? 290 : 125, open: () => { openCard(poiCard(p), {bi: -1, pin: p.pin}); ding(); }});
+      p.pin.el.style.setProperty('--lc', ROUTE[p.lines[0]].colour); continue;
+    }
+    if (p.k !== 'mall' || !p.name || !/^[\x20-\x7E]+$/.test(p.name) || D.places.some(q => dXY(q, p) < 160)) continue;
+    p.pin = mkPin({kind: 'mall', d: p, cls: 'mall', glyph: '', label: p.name, x: p.x, y: p.y, h: (p.z || 0) + 22, prio: 120, open: () => { openCard(poiCard(p), {bi: -1, pin: p.pin}); ding(); }});
+  }
+  tmpPin = mkPin({kind: 'off', cls: 'tmp', glyph: '', label: '', x: 0, y: 0, h: 0, prio: 2000, open: () => {}});
+  tmpPin.el.hidden = true;
+}
+
+// ---------- picking ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+
+// zoom toward whatever is under the cursor, like a web map
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitP = new THREE.Vector3();
+stage.addEventListener('wheel', e => {
+  if (mode !== 'sky') return;
+  e.preventDefault(); e.stopPropagation();
+  const rc = canvas.getBoundingClientRect();
+  ndc.set((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  if (!terrainHit(ray.ray, hitP) && !ray.ray.intersectPlane(groundPlane, hitP)) hitP.copy(controls.target);
+  const f = Math.pow(1.0018, e.deltaY * (e.deltaMode === 1 ? 33 : 1));
+  const dist = camera.position.distanceTo(controls.target);
+  const k = THREE.MathUtils.clamp(dist * f, controls.minDistance, controls.maxDistance) / dist;
+  camera.position.sub(hitP).multiplyScalar(k).add(hitP);
+  controls.target.sub(hitP).multiplyScalar(k).add(hitP);
+  controls.update(); dirty = true;
+}, {capture: true, passive: false});
+canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  if (mode === 'photo' && +$('#ov').value > 60) return;
+  const rc = canvas.getBoundingClientRect();
+  ndc.set((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  let bi = city.pick(ray.ray, null);
+  if (bi < 0) return;
+  if (!poiByB.has(bi)) bi = city.group(bi).find(i => poiByB.has(i)) ?? bi;      // pieces of one tower answer together
+  if (poiByB.has(bi)) goCard(poiByB.get(bi));
+  else showBuilding(bi);
+});
+
+function goCard(p) { openCard(PLACES[p.key] ? placeCard(p) : poiCard(p), {bi: p.bi ?? -1, pin: p.pin}); ding(); }
+document.querySelectorAll('#views button').forEach(b => b.onclick = () => flyArea(b.dataset.area));
+$('#lb').addEventListener('click', () => { $('#lb').hidden = true; });
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#lb').hidden) $('#lb').hidden = true; else if (!card.hidden) closeCard();
+});
+
+// ---------- theme ----------
+// day or night: follows the page's light / dark theme until the 夜景 button is used
+const isNight = () => S.night ?? (0.3 * PAL['--sky-bot'].r + 0.6 * PAL['--sky-bot'].g + 0.1 * PAL['--sky-bot'].b < 0.4);
+function applyLook() {
+  const n = isNight(), air = new THREE.Color(n ? '#2b2a44' : '#c4d5e2');
+  wrap.classList.toggle('night', n); $('#b-night').setAttribute('aria-pressed', String(n)); $('#b-night').classList.toggle('primary', n);
+  scene.fog.color.copy(air); city.look(n, air); recolor();
+}
+function retheme() {
+  readPalette();
+  if (city) applyLook();
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
+new MutationObserver(retheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+
+// ---------- loop ----------
+function loop() {
+  if (mode === 'sky' && controls.enabled && controls.update()) dirty = true;
+  if (dirty) {
+    const low = hAt(camera.position.x, -camera.position.z) + 14; if (camera.position.y < low) camera.position.y = low;      // never fly into a hill
+    const d = camera.position.distanceTo(controls.target), n = Math.max(2, Math.min(250, d * 0.02));
+    if (Math.abs(camera.near - n) > n * 0.2) { camera.near = n; camera.updateProjectionMatrix(); }
+    const from = Math.max(9000, d * 1.05), far = Math.max(60000, d * 2.1); scene.fog.near = from; scene.fog.far = far; city.fog(from, far);      // from high up the air must not swallow the island
+    const more = city.update(camera, controls.target.x, controls.target.z);
+    renderer.render(scene, camera); placePins(); dirty = more;      // more: the woods near the camera are still growing
+  }
+  requestAnimationFrame(loop);
+}
+
+
+
+
+
+// search:start
+const PY_RAW = "a:啊嗄锕阿|ai:哀哎唉嗌嗳埃嫒挨捱暧爱瑷癌皑矮砹碍艾蔼锿隘霭|an:俺埯安岸庵按揞暗案桉氨犴胺谙铵鞍鹌黯|ang:昂盎肮|ao:傲凹嗷坳奥媪岙廒懊拗敖澳熬獒翱聱螯袄遨鏊鏖骜鳌|ba:八叭吧坝岜巴扒把拔捌灞爸疤笆粑罢耙芭茇菝跋钯霸靶魃鲅|bai:佰拜捭掰摆擘柏白百稗败|ban:伴办半坂扮扳拌搬斑板版班瓣瘢癍绊舨般钣阪颁|bang:傍帮梆棒榜浜磅绑膀蒡蚌谤邦镑|bao:保勹包堡孢宝报抱暴煲爆胞苞葆薄褒褓豹趵雹饱鲍鸨龅|bei:倍北卑呗备孛悖悲惫杯焙狈碑碚背蓓被褙贝辈邶鐾钡陂鞴鹎|ben:坌奔本畚笨苯贲锛|beng:嘣崩泵甏甭绷蹦迸|bi:俾匕吡哔壁妣婢嬖币庇庳弊弼彼必愎敝比毕毖毙滗濞狴璧畀痹碧秕笔筚箅篦臂舭荜荸萆蓖蔽薜裨襞跸逼避鄙铋闭陛髀鼻|bian:便匾卞变弁忭扁汴煸砭碥窆笾缏编苄蝙褊贬辨辩辫边遍鞭鳊|biao:婊彪杓标灬瘭膘表裱镖镳飑飙飚骠髟鳔|bie:別别憋瘪蹩鳖|bin:傧宾彬摈斌槟殡滨濒玢缤膑豳镔髌鬓|bing:丙兵冫冰并摒柄炳病禀秉邴饼|bo:亳伯剥勃博卜啵帛拨搏播檗波渤玻礴箔簸脖膊舶菠跛踣钵钹铂饽驳鹁|bu:不卟哺埠布怖捕晡步瓿簿补逋部醭钚钸|ca:嚓擦礤|cai:彩才材猜睬菜蔡裁财踩采|can:参孱惨惭掺残灿璨粲蚕餐骖黪|cang:仓伧沧舱苍藏|cao:嘈操曹槽漕糙艚艹草螬|ce:侧册厕恻测策|cen:岑涔|ceng:噌层曾蹭|cha:叉姹察岔差插搽杈查槎檫汊猹碴茬茶衩诧锸镲馇|chai:侪拆柴瘥虿豺钗|chan:产冁婵廛忏搀潺澶禅缠羼蒇蝉蟾觇谄谗躔铲镡阐颤馋骣|chang:伥倡偿厂唱场娼嫦尝常徜怅惝敞昌昶氅猖畅肠苌菖阊鬯鲳|chao:吵嘲巢怊抄晁朝潮炒焯耖超钞|che:坼屮彻扯掣撤澈砗车|chen:嗔宸尘忱抻晨榇沉琛碜臣衬谌谶趁辰郴陈龀|cheng:丞乘呈城埕塍惩成承撑晟枨柽橙澄瞠秤称程蛏裎诚逞酲铖骋|chi:侈傺叱吃哧啻嗤坻墀媸尺弛彳持敕斥池炽痴瘛眵笞篪翅耻茌蚩螭褫赤踟迟饬驰魑鸱齿|chong:充冲宠崇忡憧舂艟茺虫铳|chou:丑仇俦帱惆愁抽畴瘳瞅稠筹绸臭踌酬雠|chu:亍储出刍初厨处怵憷搐杵楚楮樗橱滁畜矗础绌蜍褚触蹰躇锄除雏黜|chuai:啜嘬揣搋膪踹|chuan:串传喘巛川椽氚穿舛舡船遄钏|chuang:创幢床怆疮窗闯|chui:吹垂捶棰椎槌炊锤陲|chun:唇春椿淳纯莼蝽蠢醇鹑|chuo:戳绰踔辍辶龊|ci:伺刺呲慈次此瓷疵磁祠糍茈茨词赐辞雌鹚|cong:丛从匆囱枞淙琮璁聪苁葱骢|cou:凑腠辏|cu:促徂殂猝簇粗蔟蹙蹴酢醋|cuan:撺汆爨窜篡蹿镩|cui:催啐崔悴摧榱毳淬璀瘁粹翠脆萃|cun:存寸忖村皴|cuo:厝嵯挫措搓撮痤矬磋脞蹉锉错鹾|da:哒嗒大妲怛打搭沓瘩笪答耷褡达靼鞑|dai:代傣呆呔埭岱带待怠戴歹殆玳甙绐袋贷迨逮骀黛|dan:丹但儋单啖弹惮担掸旦殚氮淡澹疸瘅眈箪耽聃胆萏蛋诞赕郸|dang:党凼宕当挡档砀荡菪裆谠铛|dao:倒刀刂到叨导岛島忉悼捣氘焘盗祷稻纛蹈道|de:得德的锝|deng:凳噔嶝戥灯登瞪磴等簦蹬邓镫|di:低嘀地堤娣嫡帝底弟抵敌柢棣氐涤滴狄睇砥碲笛第籴缔羝翟荻蒂觌诋谛迪递邸镝骶|dian:佃典坫垫奠巅店惦掂殿淀滇点玷电甸癜癫碘簟踮钿阽靛颠|diao:凋刁叼吊掉碉调貂钓铞铫雕鲷|die:叠喋嗲垤堞揲爹牒瓞碟耋蝶谍跌蹀迭鲽|ding:丁仃叮啶定玎疔盯碇耵腚订酊钉铤锭顶鼎|diu:丢铥|dong:东侗冬冻动咚垌岽峒恫懂栋氡洞硐胨胴董鸫|dou:兜抖斗痘窦篼蔸蚪豆逗都陡|du:嘟堵妒度杜椟毒渎渡牍犊独督睹碡笃肚芏蠹读赌镀髑黩|duan:断椴段煅短端簖缎锻|dui:兑堆对怼憝碓镦队|dun:吨囤墩敦沌炖盹盾砘礅趸蹲遁钝顿|duo:剁咄哆哚垛堕多夺惰掇朵柁缍舵裰跺踱躲铎|e:俄厄呃噩垩娥婀屙峨恶愕扼腭苊莪萼蛾讹谔轭遏鄂锇锷阏颚额饿鳄鹅鹗|ei:诶|en:恩摁蒽|er:二佴儿尔洱珥而耳贰迩铒饵鲕鸸|fa:乏伐发垡法珐砝筏罚阀|fan:凡反帆幡梵樊泛烦燔犯畈番矾繁翻范蕃藩蘩贩蹯返钒飯饭|fang:仿匚坊妨房放方枋纺肪舫芳访邡钫防鲂|fei:匪吠啡妃废悱扉斐榧沸淝狒痱篚绯翡肥肺腓芾菲蜚诽费镄霏非飞鲱|fen:份偾分吩坟奋忿愤棼氛汾瀵焚粉粪纷芬酚鲼鼢|feng:丰俸冯凤唪奉封峰枫沣烽疯砜缝葑蜂讽逢酆锋风|fou:否缶|fu:付伏佛俘俯傅凫副匐呋咐复夫妇孚孵富幅幞府弗怫扶抚拂拊敷斧服桴氟浮涪滏父甫砩祓福稃符绂绋缚罘肤腐腑腹艴芙苻茯莩菔蚨蜉蝠蝮袱覆讣负赋赙赴趺跗辅辐郛釜阜阝附馥驸鲋鳆麸黻黼|ga:伽呷嘎噶尕尜尬旮钆|gai:丐垓戤改概溉盖该赅钙陔|gan:坩尴干感擀敢旰杆柑橄泔淦澉甘疳矸秆竿绀肝苷赣赶酐|gang:冈刚岗戆杠港筻纲缸罡肛钢|gao:告搞杲槁槔皋睾稿篙糕缟羔膏藁诰郜锆镐高|ge:个仡割各咯哥哿嗝圪塥戈搁搿格歌疙硌纥胳膈舸葛虼袼铬镉阁隔革骼鬲鸽|gei:给|gen:亘哏根艮茛跟|geng:哽埂庚更梗绠羹耕耿赓鲠|gong:供公共功宫工巩廾弓恭拱攻汞珙肱蚣觥贡躬龚|gou:佝勾垢够媾岣彀构枸沟狗笱篝缑苟觏诟购遘钩鞲|gu:估古呱咕嘏固姑孤崮故梏毂汩沽牯牿痼瞽箍罟股臌菇菰蛄蛊觚诂谷轱辜酤钴锢雇顾骨鲴鸪鹄鹘鼓|gua:刮剐卦寡挂栝瓜聒胍褂诖鸹|guai:乖怪拐掴|guan:倌关冠官惯掼棺涫灌盥管罐莞观贯馆鳏鹳|guang:光咣广桄犷胱逛|gui:傀刽刿匦圭妫宄庋归晷柜桂桧炔瑰癸皈硅簋规诡贵跪轨闺鬼鲑鳜龟|gun:丨棍滚磙绲衮辊鲧|guo:呙国埚崞帼果椁猓虢蜾蝈裹过郭锅馘|ha:哈蛤铪|hai:亥嗨孩害氦海胲还醢骇骸|han:函含喊寒悍憨憾捍撖撼旱晗汉汗涵瀚焊焓罕翰菡蚶邗邯酣阚韩顸颔鼾|hang:夯杭沆珩绗航颃|hao:号嗥嚆嚎壕好昊毫浩濠灏皓耗蒿薅號蚝豪貉郝颢|he:何劾合呵和喝嗬壑曷核河涸盍盒禾翮荷菏蚵褐诃贺赫阂阖颌鹤|hei:嘿黑|hen:很恨狠痕|heng:亨哼恒桁横蘅衡|hong:哄宏弘泓洪烘红荭蕻薨虹訇讧轰闳鴻鸿黉|hou:侯候厚后吼喉堠後猴瘊篌糇逅骺鲎|hu:乎互冱呼唬唿囫壶岵弧忽怙惚户戽扈护斛槲沪浒湖滹烀煳狐猢琥瑚瓠祜笏糊胡葫虍虎蝴觳轷醐鹕鹱|hua:划化华哗桦滑猾画花華话铧骅|huai:坏徊怀槐淮踝|huan:唤圜奂宦寰幻患换擐桓欢洹浣涣漶焕獾环痪缓缳萑豢逭郇锾鬟鲩|huang:凰幌徨恍惶慌晃湟潢煌璜癀皇磺篁簧肓荒蝗蟥谎遑隍鳇黄|hui:会卉咴哕喙回彗徽恚恢悔惠慧挥晖晦毁汇洄浍灰烩珲秽绘缋茴荟蕙虺蛔蟪讳诙诲贿辉隳麾|hun:婚昏浑混溷荤诨阍馄魂|huo:伙劐嚯夥惑或攉活火砉祸耠获藿蠖豁货钬锪镬霍|ji:丌乩亟伎佶偈冀几击剂剞即及叽吉咭哜唧圾基墼妓姬嫉季寂寄屐岌嵇嵴己彐忌急悸戟戢技挤掎既暨机极棘楫殛汲洎济激犄玑畸畿疾瘠矶祭积稷稽笄笈箕籍级纪继绩缉羁肌脊芨芰荠蒺蓟蕺藉虮觊计讥记诘赍跻跽辑迹际集霁饥骥髻鲚鲫鸡麂齑|jia:价佳假加嘉夹嫁家岬恝戛架枷浃珈甲痂瘕稼笳胛茄荚葭蛱袈袷贾跏迦郏钾铗镓颊驾|jian:件俭健僭兼减剑剪囝坚奸尖建戋戬拣捡搛枧柬检楗歼毽涧渐湔溅煎牮犍监睑硷碱笕笺简箭缄缣翦肩腱舰艰茧荐菅蒹裥见謇谏谫贱趼践踺蹇鉴锏键间鞯饯鲣鹣|jiang:僵匠奖姜将桨江洚浆犟疆礓糨绛缰耩茳蒋讲豇酱降|jiao:交佼侥僬剿叫噍姣娇峤徼挢搅教敫椒浇湫焦狡皎矫礁窖绞缴胶脚艽茭蕉蛟角跤轿较郊酵醮铰饺骄鲛鹪|jie:介借劫卩喈嗟姐婕孑届戒截拮捷接揭杰桀洁界疖疥皆睫碣秸竭结羯节芥蚧街解讦诫阶颉骱鲒|jin:仅今劲卺噤堇妗尽巾廑斤晋槿津浸烬瑾矜禁筋紧缙荩衿襟觐谨赆近进金钅锦靳馑|jing:井京儆兢净刭境婧弪径惊憬敬旌景晶泾獍痉睛竞竟粳精经肼胫腈茎荆菁警迳镜阱靓靖静颈鲸|jiong:冂扃炅炯窘迥|jiu:久九僦厩咎啾就揪救旧柩桕灸玖疚究纠臼舅赳酒阄韭鬏鸠鹫|ju:举俱倨具剧句咀局居屦巨惧拒拘据掬桔椐榉榘橘沮炬犋狙琚疽矩窭聚苣苴莒菊菹裾讵趄距踞踽遽醵钜锔锯雎鞠鞫飓驹龃|juan:倦卷娟捐桊涓狷眷绢蠲鄄锩镌隽鹃|jue:倔决劂厥噘噱嚼孓崛抉掘撅攫桷橛爝爵獗珏矍绝蕨觉觖诀谲蹶镢|jun:俊军君均峻捃浚皲竣菌郡钧骏麇|ka:佧卡咔咖喀胩|kai:凯剀垲开忾恺慨揩楷蒈铠锎锴|kan:侃刊勘坎堪戡槛看瞰砍莰龛|kang:亢伉康慷扛抗炕糠钪闶|kao:尻拷栲烤犒考铐靠|ke:克刻可咳嗑坷壳客岢恪柯棵氪渴溘珂疴瞌磕科稞窠缂苛蝌课轲钶锞颏颗骒髁|ken:啃垦恳肯裉龈|keng:吭坑铿|kong:倥孔崆恐控空箜|kou:口叩寇扣抠眍筘芤蔻|ku:刳哭喾堀库枯窟绔苦裤酷骷|kua:侉垮夸挎胯跨|kuai:侩哙块快狯筷脍蒯郐|kuan:宽款髋|kuang:况匡哐圹夼旷框狂眶矿筐纩诓诳贶邝|kui:亏匮喟喹夔奎岿悝愦愧揆暌溃盔睽窥篑聩葵蒉蝰跬逵隗馈馗魁|kun:困坤悃捆昆琨醌锟阃髡鲲|kuo:廓扩括蛞阔|la:剌啦喇垃拉旯瘌砬腊蜡辣邋|lai:崃徕来涞濑癞睐籁莱赉赖铼|lan:兰婪岚懒拦揽斓栏榄滥漤澜烂篮缆罱蓝褴览谰镧阑|lang:啷廊朗榔浪狼琅稂莨蒗螂郎锒阆|lao:佬劳唠姥崂捞栳涝潦烙牢痨老耢酪醪铑铹|le:乐了仂叻泐肋鳓|lei:儡勒嘞垒嫘擂檑泪磊类累缧羸耒蕾诔酹镭雷|leng:冷塄愣棱楞|li:丽例俐俚俪傈利力励历厉厘吏呖哩唳喱坜娌嫠戾李枥栎栗梨沥溧漓澧犁狸猁理璃疠疬痢砺砾礼离立笠篥篱粒粝缡罹苈荔莅莉蓠藜蛎蜊蠡詈跞轹逦郦醴里锂隶雳骊鲡鲤鳢鹂黎黧|lia:俩|lian:奁帘廉怜恋敛梿楝殓涟潋濂炼琏练联脸臁莲蔹蠊裢裣连链镰鲢|liang:两亮凉墚晾梁椋粮粱良谅踉辆量魉|liao:僚嘹寥寮尥廖撂撩料燎獠疗缭聊蓼辽钌镣鹩|lie:冽列劣咧埒捩洌烈猎裂趔躐鬣|lin:临凛吝啉嶙廪懔拎林檩淋琳瞵磷粼膦蔺赁躏辚遴邻霖鳞麟|ling:令伶凌另呤囹岭柃棂泠灵玲瓴绫羚翎聆苓菱蛉酃铃陵零领鲮龄|liu:六刘旒柳榴流浏溜熘琉留瘤硫绺遛鎏锍镏馏骝鹨|long:咙垄垅拢栊泷珑癃砻窿笼聋胧茏陇隆龙|lou:偻喽娄嵝搂楼漏瘘篓耧蒌蝼镂陋髅|lu:卢卤噜垆庐录戮掳撸栌橹氇泸渌漉潞炉璐碌禄簏胪舻芦虏赂路轳辂辘逯镥陆露颅鲁鲈鸬鹭鹿麓|luan:乱卵娈孪峦挛栾滦脔銮鸾|lun:仑伦囵抡沦纶论轮|luo:倮摞椤泺洛漯猡珞瘰箩络罗脶荦萝落螺蠃裸逻锣镙雒骆骡|lv:侣吕屡履律捋旅榈櫚氯滤率稆绿缕膂虑褛铝闾驴|lve:掠略锊|ma:吗唛嘛妈嬷杩犸玛码蚂蟆马骂麻|mai:买劢卖埋脉荬迈霾麦|man:墁幔慢曼满漫熳瞒缦蔓蛮螨谩镘鞔颟馒鳗|mang:忙氓漭盲硭芒茫莽蟒邙|mao:冒卯峁帽懋旄昴毛泖牦猫瑁瞀矛耄茂茅茆蝥蟊袤貌贸铆锚髦|me:么|mei:妹媒媚寐嵋昧枚梅楣每没浼湄煤猸玫眉美莓袂酶镁镅霉魅鹛|men:们懑扪焖钔门闷|meng:勐孟懵朦梦檬猛甍盟瞢礞艋艨萌蒙虻蜢蠓锰|mi:冖咪嘧宓密幂弥弭敉汨泌猕眯祢秘米糜糸縻脒芈蘼蜜觅谜谧迷醚靡麋|mian:免冕勉娩宀棉沔渑湎眄眠绵缅腼面|miao:喵妙庙描杪淼渺眇瞄秒缈苗藐邈鹋|mie:乜咩灭篾蔑蠛|min:岷悯愍抿敏民泯珉皿缗苠闵闽鳘黾|ming:冥名命明暝溟瞑茗螟酩铭鸣|miu:谬|mo:墨嫫寞抹摩摸摹末模殁沫漠瘼磨秣耱膜茉莫蓦蘑谟貊貘镆陌馍魔麽默|mou:侔哞某牟眸缪蛑谋鍪|mu:亩仫募坶墓姆幕慕拇暮木母毪沐牡牧目睦穆苜钼|n:嗯|na:呐哪娜拿捺纳肭衲那钠镎|nai:乃奈奶柰氖耐艿萘鼐|nan:南喃囡楠男腩蝻赧难|nang:囊囔攮曩馕|nao:呶垴孬恼挠淖猱瑙硇脑蛲铙闹|ne:呢疒讷|nei:内馁|nen:嫩恁|neng:能|ni:伲你倪匿坭妮尼怩拟旎昵泥溺猊睨腻逆铌霓鲵|nian:埝年廿念拈捻撵碾蔫辇辗鲇鲶黏|niang:娘酿|niao:嬲尿脲茑袅鸟|nie:啮嗫孽捏涅聂臬蘖蹑镊镍陧颞|nin:您|ning:佞凝咛宁拧柠泞狞甯聍|niu:妞忸扭牛狃纽钮|nong:侬农哝弄浓脓|nou:耨|nu:努奴孥弩怒胬驽|nuan:暖|nuo:傩喏懦挪搦糯诺锘|nv:女恧衄钕|nve:疟虐|o:哦喔噢|ou:偶呕怄欧殴沤瓯耦藕讴鸥|pa:啪帕怕杷爬琶筢葩趴|pai:俳哌徘拍排派湃牌蒎|pan:判叛拚攀泮潘爿畔盘盼磐蟠袢襻蹒|pang:乓庞彷旁滂耪胖螃逄|pao:刨匏咆庖抛泡炮狍疱脬袍跑|pei:佩呸培帔旆沛胚裴赔辔配醅锫陪霈|pen:喷湓盆|peng:嘭堋彭怦抨捧朋棚澎烹砰硼碰篷膨蓬蟛鹏|pi:丕仳僻劈匹啤噼圮坯埤媲屁庀批披擗枇毗淠琵甓疋疲痞癖皮睥砒纰罴脾芘蚍蜱譬貔辟邳郫铍陴霹鼙|pian:偏片犏篇翩胼谝蹁骈骗|piao:剽嘌嫖殍漂瓢瞟票缥螵飘|pie:丿撇氕瞥苤|pin:品姘嫔拼榀牝聘贫频颦|ping:乒俜凭坪娉屏平枰瓶苹萍评鲆|po:叵坡婆泊泼珀皤破笸粕迫鄱钋钷颇魄|pou:剖掊裒|pu:仆匍噗圃埔扑攴攵普曝朴氆浦溥濮瀑璞脯莆菩葡蒲谱蹼铺镤镨|qi:七乞亓企俟其凄启嘁器圻奇契妻屺岂岐崎弃憩戚旗期杞柒栖桤棋槭欺歧气汔汽沏泣淇漆琦琪畦砌碛祁祈祺綦綮绮耆脐芑芪萁萋葺蕲蛴蜞讫起蹊迄颀骐骑鳍麒齐|qia:恰掐洽葜髂|qian:乾仟佥倩凵前千堑岍嵌悭愆慊扦掮搴椠欠歉浅潜牵签箝缱肷芊芡茜虔褰谦谴迁遣钎钤钱钳铅阡骞黔|qiang:丬呛墙嫱强戕戗抢枪樯炝羌羟腔蔷蜣襁跄锖锵镪|qiao:乔侨俏劁峭巧悄愀憔撬敲桥樵橇瞧硗窍缲翘荞诮谯跷锹鞒鞘|qie:且切妾怯惬挈窃箧郄锲|qin:亲侵勤吣嗪噙寝揿擒檎沁溱琴禽秦芩芹螓衾钦锓|qing:倾卿圊庆情擎晴檠氢氰清磬箐罄苘蜻謦请轻青顷鲭黥|qiong:琼穷穹筇芎茕蛩跫邛銎|qiu:丘俅囚巯楸求泅犰球秋糗虬蚯蝤裘赇逑遒邱酋鳅鼽|qu:劬区去取娶屈岖曲朐氍渠璩癯瞿磲祛蕖蘧蛆蛐蠼衢觑诎趋趣躯阒驱鸲麴黢龋|quan:全券劝圈悛拳权泉犬犭畎痊筌绻荃蜷诠辁醛铨颧鬈|que:却悫榷瘸确缺阕阙雀鹊|qun:群裙逡|ran:冉染然燃苒蚺髯|rang:嚷壤攘瓤禳穰让|rao:娆扰桡绕荛饶|re:惹热|ren:人亻仁仞任刃壬妊忍稔纫荏葚衽认轫韧饪|reng:仍扔|ri:日|rong:冗容嵘戎榕溶熔狨绒肜茸荣蓉蝾融|rou:揉柔糅肉蹂鞣|ru:乳儒入嚅如孺汝洳溽濡缛茹蓐薷蠕褥襦辱铷颥|ruan:朊软阮|rui:枘瑞睿芮蕊蕤蚋锐|run:润闰|ruo:偌弱箬若|sa:仨卅挲撒洒脎萨飒|sai:噻塞腮赛鳃|san:三伞叁散毵糁馓|sang:丧嗓搡桑磉颡|sao:埽嫂扫搔瘙缫臊骚鳋|se:啬涩瑟穑色铯|sen:森|seng:僧|sha:傻刹厦唼啥杀歃沙煞痧砂纱莎裟铩霎鲨|shai:晒筛酾|shan:删剡善埏姗嬗山彡扇擅杉汕潸煽珊疝缮膳膻舢芟苫蟮衫讪赡跚鄯钐闪陕骟鳝|shang:上伤商垧墒尚晌殇熵绱裳觞赏|shao:劭勺哨少捎梢潲烧稍筲绍艄芍苕蛸邵韶|she:佘厍奢射慑摄歙涉滠猞畲社舌舍蛇设赊赦麝|shen:什伸呻哂娠婶审慎椹沈深渖渗甚申矧砷神绅肾胂莘蜃诜谂身|sheng:剩升圣声嵊牲生甥盛省眚笙绳胜|shi:世事仕似使侍势匙十史嗜噬埘士失始实室尸屎市师式弑恃拭拾施时是柿氏湿炻狮矢石示礻筮舐莳蓍虱蚀螫视詩誓识试诗谥豉豕贳轼适逝释铈食饣饰驶鲥鲺|shou:兽受售守寿手扌授收狩瘦绶艏首|shu:书倏叔塾墅姝孰属庶恕戍抒摅数暑曙术束枢树梳殊殳毹沭淑漱澍熟疏秫竖纾署腧舒菽蔬薯蜀赎输述黍鼠|shua:刷唰耍|shuai:帅摔甩蟀衰|shuan:拴栓涮闩|shuang:双孀爽霜|shui:水氵睡税谁|shun:吮瞬舜顺|shuo:妁搠朔槊烁硕蒴说铄|si:丝兕厮厶司咝嗣嘶四姒寺巳思撕斯死汜泗澌祀私笥纟缌耜肆蛳锶饲驷鸶|song:凇宋崧嵩忪怂悚松淞竦耸菘讼诵送颂|sou:叟嗖嗽嗾搜擞溲瞍艘薮螋锼飕馊|su:俗僳嗉塑夙宿愫涑溯稣簌粟素肃苏蔌觫诉谡速酥|suan:狻算蒜酸|sui:岁濉燧眭睢碎祟穗绥荽虽谇遂邃隋随隧髓|sun:孙损榫狲笋荪隼飧|suo:唆唢嗍嗦娑所桫梭琐睃索缩羧蓑锁|ta:他塌塔她它挞榻溻獭趿踏蹋遢铊闼鳎|tai:台太态抬汰泰炱肽胎苔薹跆邰酞钛鲐|tan:叹坍坛坦忐探摊昙檀毯滩潭炭痰瘫碳袒覃谈谭贪郯钽锬|tang:倘傥唐堂塘帑搪棠樘汤淌溏烫瑭糖羰耥膛螗螳趟躺醣铴镗饧|tao:啕套掏桃洮涛淘滔绦萄讨逃陶韬饕鼗|te:忑忒慝特铽|teng:滕疼腾藤誊|ti:体倜剃剔啼嚏屉悌惕提替梯涕绨缇荑裼踢蹄逖醍锑题鹈|tian:填天忝恬掭殄添甜田畋腆舔阗|tiao:佻挑条眺祧窕笤粜蜩跳迢髫鲦龆|tie:帖萜贴铁餮|ting:亭停厅听婷庭廷挺梃汀烃町艇莛葶蜓霆|tong:仝佟僮同嗵彤恸捅桐桶潼痛瞳砼童筒统茼通酮铜|tou:亠偷头投透钭骰|tu:兔凸吐图土堍屠徒涂秃突荼菟途酴钍|tuan:团彖抟湍疃|tui:推煺腿蜕褪退颓|tun:吞屯暾氽臀豚饨|tuo:乇佗唾坨妥庹托拓拖柝椭橐沱沲砣箨脱跎酡陀驮驼鸵鼍|wa:佤哇娃娲挖洼瓦腽蛙袜|wai:外崴歪|wan:万丸剜婉完宛弯惋挽晚湾烷玩琬畹皖碗纨绾脘腕芄菀蜿豌顽|wang:亡妄往忘惘旺望枉汪王网罔辋魍|wei:为伟伪位偎卫危味唯喂囗围圩委威娓尉尾嵬巍帏帷微惟慰未桅沩洧涠渭潍炜煨猥猬玮畏痿纬维胃艉苇萎葳蔚薇诿谓軎违逶闱隈韦韪魏鲔|wen:刎吻文汶温玟璺瘟稳紊纹蚊问闻阌雯|weng:嗡瓮翁蓊蕹|wo:倭卧幄我挝握斡沃涡渥硪窝肟莴蜗龌|wu:乌五仵伍侮兀务勿午吴吾呒呜唔圬坞妩婺寤屋巫庑忤怃悟戊捂无晤杌梧武毋污浯焐物牾痦舞芜芴蜈诬误迕邬鋈钨阢雾骛鹉鹜鼯|xi:习僖兮吸唏喜嘻夕奚媳嬉屣希席徙息悉惜戏昔晰曦析樨檄欷汐洗浠淅溪烯熄熙熹牺犀玺皙矽硒禊禧稀穸粞系细羲翕膝舄舾菥葸蓰蜥螅蟋袭西觋郗醯铣锡阋隙隰饩鼷|xia:下侠匣吓夏峡暇柙狎狭瑕瞎硖罅虾辖遐霞黠|xian:仙先冼县咸娴嫌宪岘弦掀显暹氙涎燹猃献现痫祆筅籼纤线羡腺舷苋莶藓蚬衔贤跣跹酰锨闲限险陷霰馅鲜鹇|xiang:乡享像厢向响巷庠想橡湘相祥箱缃翔芗葙蟓襄详象镶项飨饷香骧鲞|xiao:哓哮啸嚣孝宵小崤效晓枭枵校消淆潇硝笑筱箫绡肖萧逍销霄骁魈|xie:些亵偕写勰协卸屑廨懈挟携撷斜械楔榍榭歇泄泻渫瀣燮獬绁缬胁薤蝎蟹谐谢躞邂邪鞋|xin:信囟心忄忻新昕欣歆芯薪衅辛鑫锌馨|xing:兴刑型姓幸形性悻惺擤星杏猩硎腥荇荥行邢醒陉|xiong:兄凶匈汹熊胸雄|xiu:休修咻嗅岫庥朽溴琇秀绣羞袖貅锈馐髹鸺|xu:勖叙吁嘘墟婿序徐恤戌旭栩洫溆煦盱糈絮绪续胥蓄蓿虚许诩酗醑需须顼|xuan:儇喧宣悬懸揎旋暄楦泫渲漩炫煊玄璇痃癣眩碹绚萱谖轩选铉镟|xue:削学泶穴薛血谑踅雪靴鳕|xun:勋埙寻峋巡巽徇循恂旬曛殉汛洵浔熏獯窨荀荨蕈薰训讯询迅逊醺驯鲟|ya:丫亚伢压吖呀哑垭娅岈崖押揠桠氩涯牙琊痖睚砑芽蚜衙讶轧迓雅鸦鸭|yan:严俨偃兖厌厣咽唁堰奄妍嫣宴岩崦延彦恹掩晏檐沿淹湮滟演炎烟焉焰焱燕琰盐眼研砚筵罨胭腌艳芫菸蜒衍言讠谚谳赝郾鄢酽闫阉阎雁颜餍验魇鼹|yang:仰佯养央徉怏恙扬揚杨样殃氧泱洋漾炀烊疡痒秧羊蛘阳鞅鸯|yao:吆咬夭妖姚尧崾幺徭摇曜杳爻珧瑶窈窑繇耀肴腰舀药要谣轺遥邀钥鳐鹞|ye:业也冶叶噎夜掖揶晔曳椰液烨爷耶腋谒邺野铘靥页|yi:一义乙亦亿以仪伊佚佾依倚刈劓医呓咦咿噫圯埸壹夷奕姨宜屹峄嶷已异弈弋彝役忆怡怿悒意懿抑挹揖旖易椅欹殪毅沂溢漪熠猗疑疫痍瘗癔益眙矣移绎缢羿翊翌翳翼肄胰臆舣艺苡薏蚁蜴衣衤裔议译诒诣谊贻轶迤逸遗邑酏钇铱镒镱颐饴驿黟|yin:印吟吲喑因垠堙夤姻寅尹廴引殷氤洇淫狺瘾胤茚茵荫蚓鄞铟银阴隐霪音饮|ying:嘤婴媵嬴应影撄映楹樱滢潆瀛瑛璎瘿盈硬缨罂膺英茔荧莹莺萤营萦蓥蝇赢迎郢颍颖鹦鹰|yo:哟唷|yong:佣俑勇咏喁墉壅庸恿慵拥永泳涌用甬痈臃蛹踊邕镛雍饔鳙|you:优佑侑卣又友右呦囿宥尢尤幼幽忧悠攸有柚油游牖犹猷由疣莜莠莸蚰蚴蝣诱邮酉釉铀铕鱿黝鼬|yu:与予于伛余俞俣喻圄圉域妤妪娱宇寓屿峪嵛庾御愈愉愚揄於昱榆欤欲毓浴淤渔渝煜燠狱狳玉瑜瘀瘐盂禹禺窬窳竽纡羽聿肀育腴臾舁舆芋萸蓣虞蜮蝓裕觎誉语谀谕豫迂逾遇郁钰阈隅雨雩预饫馀驭鬻鱼鹆鹬龉|yuan:元冤原员园圆垣垸塬媛怨愿掾援橼沅渊源爰猿瑗眢箢缘苑螈袁辕远院鸢鸳鼋|yue:刖岳悦曰月樾瀹粤约越跃钺阅龠|yun:云允匀孕恽愠昀晕殒氲熨狁筠纭耘芸蕴运郓郧酝陨韫韵|za:匝咂咋拶杂砸|zai:仔再哉在宰崽栽灾甾载|zan:咱攒昝暂瓒簪糌赞趱錾|zang:奘脏臧葬赃驵|zao:凿唣噪早枣澡灶燥皂糟藻蚤躁造遭|ze:仄则啧帻择昃泽笮箦舴责赜迮|zei:贼|zen:怎谮|zeng:增憎甑缯罾赠锃|zha:乍吒咤哳喳扎揸札柞栅楂榨渣炸痄眨砟蚱诈铡闸齄|zhai:债宅寨摘斋瘵砦窄|zhan:占展崭战搌斩旃栈毡沾湛盏瞻站粘绽蘸詹谵|zhang:丈仉仗嫜嶂帐幛张彰掌杖樟涨漳獐璋瘴章胀蟑账鄣长障|zhao:兆召啁找招昭棹沼照爪笊罩肇诏赵钊|zhe:哲折摺柘浙着磔者蔗蛰蜇褶谪赭辄辙这遮锗鹧|zhen:侦圳帧振斟朕枕桢榛浈珍甄畛疹真砧祯稹箴缜胗臻蓁诊贞赈轸针镇阵震鸩|zheng:争峥征徵怔拯挣政整正狰症睁筝蒸证诤郑钲铮|zhi:之侄值制卮只吱咫址埴夂峙帙帜彘志忮执指挚掷摭支旨智枝枳栀栉桎植止殖汁治滞炙痔痣直知祉祗秩稚窒絷纸织置职肢胝脂膣至致芝芷蛭蜘觯豸质贽趾跖踬踯轵轾郅酯陟雉骘鸷黹|zhong:中仲众冢忠盅种终肿舯螽衷踵重钟锺|zhou:周咒妯宙州帚昼洲皱籀粥纣绉肘胄舟荮诌轴酎骤|zhu:丶主伫住侏助嘱拄朱杼柱株槠橥注洙渚潴炷烛煮猪珠疰瘃瞩祝竹竺筑箸翥舳苎茱著蛀蛛诛诸贮躅逐邾铢铸驻麈|zhua:抓|zhuai:拽|zhuan:专啭撰砖篆赚转颛馔|zhuang:壮妆庄撞桩状装|zhui:坠惴缀缒赘追锥隹骓|zhun:准窀肫谆|zhuo:倬卓啄拙捉擢斫桌浊浞涿濯灼禚茁诼酌镯|zi:兹咨姊姿子字孜孳嵫恣梓淄渍滋滓眦秭笫籽粢紫缁耔自觜訾谘赀资趑辎锱髭鲻龇|zong:偬宗总棕粽纵综腙踪鬃|zou:奏揍楱诹走邹鄹陬驺鲰|zu:俎卒族祖租组诅足镞阻|zuan:攥纂缵躜钻|zui:嘴最罪蕞醉|zun:尊撙樽遵鳟|zuo:佐作做唑坐左座怍昨琢祚胙阼";
+// ---------- search core: match what was typed or heard to a name ----------
+// Pure functions only (tested in Node with shared/test_search.js). Needs PY_RAW (shared/pinyin.js) in scope.
+const PY = new Map();
+PY_RAW.split('|').forEach(g => { const i = g.indexOf(':'), s = g.slice(0, i); for (const c of g.slice(i + 1)) PY.set(c, s); });
+// toneless pinyin, folded so accent and recogniser slips still meet: zh/z, ch/c, sh/s, l/n, -ng/-n
+const fz = s => s.replace(/^zh/, 'z').replace(/^ch/, 'c').replace(/^sh/, 's').replace(/^l/, 'n').replace(/ng$/, 'n');
+const hanOnly = s => (s || '').replace(/[^一-鿿]/g, '');
+const pySyl = s => [...hanOnly(s)].map(c => PY.get(c)).filter(Boolean).map(fz);
+const grams = a => a.length === 1 ? [a[0]] : a.slice(0, -1).map((x, i) => x + '\u0001' + a[i + 1]);
+const GENERIC = /(新加坡|地铁站|轻轨站|捷运站)/g;
+const FILLER = /(帮我|给我|我要|我想要|我想|麻烦|请你|能不能|可不可以|看一下|看一看|看看|查一下|查查|搜一下|搜索|找一下|找找|定位到|飞到|飞去|带我去|打开|显示|一下|那个|这个|一家|，|。|？|！|,|\?|!)/g;
+const EN_STOP = new Set(['the', 'hotel', 'hotels', 'resort', 'resorts', 'and', 'by', 'a', 'an', 'at', 'of', 'in', 'on', 'singapore', 'mrt', 'station', 'spa', 'sha', 'plus', 'extra']);
+const enTok = s => (s || '').toLowerCase().replace(/[（(].*?[)）]/g, ' ').normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .replace(/[^a-z0-9]+/g, ' ').split(' ').filter(t => t && !EN_STOP.has(t));
+
+// how much of the query is found in the name (weighted 0.7) and how much of the name the query explains (0.3)
+function overlap(q, n) {
+  if (!q.length || !n.length) return 0;
+  const ns = new Set(n), qs = new Set(q);
+  let a = 0, b = 0;
+  for (const g of q) if (ns.has(g)) a++;
+  for (const g of ns) if (qs.has(g)) b++;
+  return 0.7 * a / q.length + 0.3 * b / ns.size;
+}
+function lev1(a, b) {                         // at most one typo
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, e = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++e > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return e + (a.length - i) + (b.length - j) <= 1;
+}
+function enScore(q, n) {
+  if (!q.length || !n.length) return 0;
+  const near = (t, u) => t === u || (t.length >= 3 && u.startsWith(t)) || (t.length >= 5 && lev1(t, u));
+  let a = 0, b = 0;
+  for (const t of q) if (n.some(u => near(t, u))) a++;
+  for (const u of n) if (q.some(t => near(t, u))) b++;
+  return 0.7 * a / q.length + 0.3 * b / n.length;
+}
+
+function qObj(text) {
+  const clean = text.replace(FILLER, ' ').replace(GENERIC, ' ');
+  const han = hanOnly(clean), py = pySyl(han);
+  return {han, hanU: [...han], hanB: grams([...han]), py, pyB: grams(py), en: enTok(clean)};
+}
+
+function buildIndex(hotels, unloc) {
+  const mk = (h, i, loc) => {
+    const cn = hanOnly((h.cn || '').replace(GENERIC, '')), py = pySyl(cn);
+    return {h, i, loc, cn, cnU: [...cn], cnB: grams([...cn]), py, pyB: grams(py), en: enTok(h.en)};
+  };
+  return [...hotels.map((h, i) => mk(h, i, true)), ...(unloc || []).map((h, i) => mk(h, i, false))];
+}
+function scoreHotel(e, q) {
+  let s = 0;
+  if (q.han.length >= 2) {
+    if (e.cn.includes(q.han)) s = 0.8 + 0.2 * Math.min(1, q.han.length / Math.max(1, e.cn.length));
+    // pairs keep word order; single characters / syllables forgive words said in between (芭东…假日)
+    s = Math.max(s, 0.6 * overlap(q.hanB, e.cnB) + 0.4 * overlap(q.hanU, e.cnU), 0.95 * (0.6 * overlap(q.pyB, e.pyB) + 0.4 * overlap(q.py, e.py)));
+  } else if (q.han.length === 1 && e.cn.includes(q.han)) s = 0.3;
+  if (q.en.length) s = Math.max(s, enScore(q.en, e.en));
+  return s;
+}
+// best hotels for one or several transcripts (speech gives alternatives): highest score per hotel wins
+function rank(idx, texts, min = 0.3, n = 12) {
+  const qs = texts.map(t => qObj(t)), best = new Map();
+  for (const e of idx) {
+    let s = 0;
+    for (const q of qs) s = Math.max(s, scoreHotel(e, q));
+    if (s >= min) best.set(e, s);
+  }
+  return [...best].map(([e, s]) => ({e, s})).sort((a, b) => b.s - a.s || (a.e.loc ? 0 : 1) - (b.e.loc ? 0 : 1)).slice(0, n);
+}
+// ---------- place search: box + voice in the top bar; finds places, MRT stations, malls and named buildings ----------
+let SIDX = [], srchItems = [], srchSel = -1, srchFor = '';
+const ALIAS = {mbs: '金沙酒店 无边泳池 空中花园', gardens: '超级树 天空树 滨海湾花园', flowerdome: '云雾林 花穹 温室', flyer: '摩天轮 飞行者', esplanade: '榴莲艺术中心 大剧院', natgallery: '美术馆', uss: '环球影城', oceanarium: '海洋馆 水族馆', airport: '樟宜机场 新加坡机场', jewel: '星耀樟宜 室内瀑布', zoo: '动物园 夜间野生动物园 飞禽公园', southernridges: '亨德森波浪桥', shoppes: '金沙商场', chinatown: '唐人街', maxwell: '天天海南鸡饭', kampongglam: '阿拉伯街 苏丹清真寺', takashimaya: '高岛屋', woodlandscp: '兀兰关口 新山', tuascp: '大士关口', stadium: '国家体育馆 体育城', joochiat: '加东 如切 娘惹街', clarkequay: '克拉码头', satay: '沙爹', faber: '花柏山', psapp: '集装箱码头 港口'};
+function srchSay(msg, ms = 4200) {
+  const el = $('#srch-msg');
+  el.textContent = msg; el.hidden = !msg;
+  clearTimeout(srchSay.t);
+  if (msg) srchSay.t = setTimeout(() => { el.hidden = true; }, ms);
+}
+function buildFind() {
+  const L = [], used = new Set(), low = t => (t || '').toLowerCase();
+  for (const p of D.places) { const m = PLACES[p.key]; L.push({cn: m.zh + ' ' + (ALIAS[p.key] || ''), en: m.en + ' ' + m.zh.replace(/[^\x20-\x7e]/g, ' '), zh: m.zh, sub: m.en, tag: glyphOf(p), c: `var(--${m.type === 'port' ? 'transit' : m.type})`, w: 0.10, go: () => goPlace(p)}); used.add(low(m.en)); }
+  for (const p of D.pois) {
+    const st = p.k === 'station'; if (!st && used.has(low(p.name))) continue; used.add(low(p.name));
+    L.push({cn: p.name_zh || '', en: p.name, zh: p.name_zh || p.name, sub: st ? `${p.name} · ${stLine(p)}` : '商场 · Mall', tag: st ? ROUTE[p.lines[0]].kind : '商', c: st ? ROUTE[p.lines[0]].colour : 'var(--mall)', w: st ? 0.07 : 0.04, go: () => { flyTo(p.x, p.y, (p.z || 0) + 16, 700); openCard(poiCard(p), {bi: -1, pin: p.pin}); ding(); }});
+  }
+  const best = new Map();                    // every named building once: its tallest piece
+  for (let i = 0; i < city.count; i++) { const nm = city.name(i); if (nm < 0) continue; const h = city.h(i), o = best.get(nm); if (!o || h > o.h) best.set(nm, {i, h}); }
+  for (const [nm, {i, h}] of best) {
+    const name = D.names[nm]; if (!name || /^(blk|block)?\s*\d+[a-z]?$/i.test(name) || used.has(low(name))) continue;
+    L.push({cn: name, en: name, zh: name, sub: `${CAT_ZH[city.cat(i)]} · 约 ${Math.round(h)} 米`, tag: '楼', c: 'var(--area)', w: Math.min(0.03, h / 6000), go: () => { const c = city.centre(i); flyTo(c.x, c.y, topOf(i)); showBuilding(i); }});
+  }
+  return buildIndex(L, []);
+}
+// Chinese names typed in pinyin without tones (jinsha, wujielu, niu che shui): must start at the beginning of a syllable
+function pyTyped(text) {
+  const q = text.toLowerCase().trim(); if (!/^[a-z' ]+$/.test(q)) return [];
+  const t = q.replace(/[^a-z]/g, ''), out = []; if (t.length < 4) return out;
+  for (const e of SIDX) {
+    if (!e.pj) e.pj = (e.h.cn || '').split(' ').map(w => [...hanOnly(w)].map(c => PY.get(c) || '')).filter(w => w.length);
+    let s = 0;
+    for (const w of e.pj) for (let i = 0; i < w.length; i++) { const r = w.slice(i).join(''); if (r.startsWith(t)) s = Math.max(s, 0.62 + 0.3 * t.length / w.join('').length); }
+    if (s) out.push({e, s});
+  }
+  return out;
+}
+function find(texts) {
+  const best = new Map();
+  for (const r of [...rank(SIDX, texts, 0.34, 60), ...texts.flatMap(pyTyped)]) best.set(r.e, Math.max(best.get(r.e) || 0, r.s));
+  return [...best].map(([e, s]) => ({e, s: s + e.h.w})).sort((a, b) => b.s - a.s).slice(0, 8);
+}
+function srchRender(items) {
+  srchItems = items; srchSel = items.length ? 0 : -1;
+  const list = $('#srch-list');
+  if (!items.length) { list.hidden = true; list.innerHTML = ''; return; }
+  list.innerHTML = items.map((it, k) => `<button role="option" data-k="${k}" aria-selected="${k === srchSel}"><span class="pb" style="--c:${it.e.h.c}">${esc(it.e.h.tag)}</span><span class="nm">${esc(it.e.h.zh)}<small>${esc(it.e.h.sub)}</small></span><span class="pv"></span></button>`).join('');
+  list.hidden = false;
+  list.querySelectorAll('[data-k]').forEach(b => b.onmousedown = e => { e.preventDefault(); srchChoose(srchItems[+b.dataset.k]); });
+}
+function srchSuggest(text) { const t = text.trim(); srchFor = t; srchRender(t ? find([t]) : []); }
+function srchChoose(it) {
+  if (!it) return;
+  $('#srch-list').hidden = true; $('#srch-q').value = it.e.h.zh; it.e.h.go(); $('#srch-q').blur();
+}
+// Enter, or a finished voice result: act on the clear winner, otherwise leave the choices open
+function srchAct(texts, fromVoice) {
+  const r = find(texts);
+  if (!r.length) { srchRender([]); srchSay(`没找到「${texts[0]}」。可以换个叫法，或者用英文名`); return; }
+  if (!fromVoice || (r[0].s >= 0.6 && r[0].s - (r[1] ? r[1].s : 0) >= 0.08)) return srchChoose(r[0]);
+  srchRender(r); srchSay(`有 ${r.length} 个名字相近，点一下选`);
+}
+
+// ----- voice -----
+// Inside Claude the platform's dictation holds the microphone; on a plain web page (GitHub Pages) the browser's own
+// speech recognition does; with neither, the phone keyboard's microphone still types into the box.
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false, srchLang = 'zh-CN', DICT = null, dictBuf = '', dictNoLang = false;
+try { srchLang = localStorage.getItem('skyline-voice-lang') || 'zh-CN'; } catch (e) {}
+function dictWire(d) {
+  DICT = d;
+  d.onPartial(({text}) => { if (text) { $('#srch-q').value = (dictBuf + text).trim(); srchSuggest($('#srch-q').value); } });
+  d.onFinal(({text}) => { dictBuf += text; $('#srch-q').value = dictBuf.trim(); d.stop().catch(() => {}); });   // one phrase is enough
+  d.onState(({state, reason}) => {
+    const mic = $('#srch-mic'), on = state !== 'idle';
+    mic.classList.toggle('on', on); mic.setAttribute('aria-pressed', String(on));
+    if (state === 'listening') srchSay('在听… 说一个地点、地铁站或楼的名字', 8000);
+    if (on) return;
+    const said = dictBuf.trim(); dictBuf = '';
+    if (said) { srchSay(''); srchAct([said], true); return; }
+    const m = {
+      not_granted: '麦克风没有权限。可以在这个页面的权限菜单里打开，或者直接打字搜索',
+      unavailable: dictNoLang ? '这里用不了语音听写，可以直接打字搜索' : '这个语言的听写用不了，再点一次麦克风改用默认语言',
+      rate_limited: '语音用得太频繁了，稍等一下再试', upstream_error: '语音服务出错了，再点一次试试',
+    }[reason];
+    if (reason === 'unavailable' && !dictNoLang) dictNoLang = true;
+    srchSay(m || '', m ? 7000 : 0);
+  });
+}
+function voiceStart() {
+  const inp = $('#srch-q'), mic = $('#srch-mic');
+  if (DICT) {
+    if (DICT.active()) { DICT.stop().catch(() => {}); return; }
+    dictBuf = ''; inp.value = '';
+    DICT.start(dictNoLang ? {} : {language: srchLang === 'en-US' ? 'en' : 'zh'}).catch(e => {
+      if (e && e.code === 'no_gesture') srchSay('请再点一次麦克风');
+    });
+    return;
+  }
+  if (!SR) { inp.focus(); srchSay('这个浏览器不支持网页语音。点搜索框后，用手机键盘上的麦克风说出地点名也可以', 7000); return; }
+  if (listening) { rec.stop(); return; }
+  rec = new SR();
+  rec.lang = srchLang; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+  rec.onstart = () => { listening = true; mic.classList.add('on'); mic.setAttribute('aria-pressed', 'true'); inp.value = ''; srchSay('在听… 说一个地点、地铁站或楼的名字', 8000); };
+  rec.onresult = ev => {
+    const r = ev.results[ev.results.length - 1], alts = [...r].map(a => a.transcript.trim()).filter(Boolean);
+    if (!alts.length) return;
+    inp.value = alts[0];
+    if (r.isFinal) { srchSay(''); srchAct(alts, true); } else srchSuggest(alts[0]);
+  };
+  rec.onerror = ev => {
+    const m = {
+      'not-allowed': '麦克风没有权限。请在浏览器里允许使用麦克风，或者点搜索框用键盘上的麦克风说',
+      'service-not-allowed': '这个浏览器不让网页用语音识别。点搜索框，用键盘上的麦克风说也可以',
+      'network': '语音识别服务连不上（Chrome 的语音识别要连 Google）。点搜索框，用键盘上的麦克风说也可以',
+      'no-speech': '没听到声音，再点一次麦克风试试',
+      'audio-capture': '没找到麦克风',
+    }[ev.error];
+    if (ev.error !== 'aborted') srchSay(m || '语音识别出错：' + ev.error, 7000);
+  };
+  rec.onend = () => { listening = false; mic.classList.remove('on'); mic.setAttribute('aria-pressed', 'false'); };
+  try { rec.start(); } catch (e) { srchSay('语音没能启动：' + e.message); }
+}
+
+
+function initSearch() {
+  SIDX = buildFind();
+  if (window.claude && typeof window.claude.use === 'function') window.claude.use('dictation').then(d => { if (d) dictWire(d); }).catch(() => {});
+  const box = document.createElement('div'); box.className = 'srch';
+  box.innerHTML = `<div class="srch-box">
+      <svg class="srch-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="srch-q" type="search" placeholder="搜地点、地铁站或楼名" autocomplete="off" enterkeyhint="search" aria-label="搜索地点、地铁站或楼名" aria-controls="srch-list">
+      <button class="srch-lang" id="srch-lang" type="button" title="语音识别的语言（点一下切换）">${srchLang === 'en-US' ? 'EN' : '中'}</button>
+      <button class="srch-mic" id="srch-mic" type="button" aria-label="语音搜索" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </div>
+    <div class="srch-list panel" id="srch-list" role="listbox" hidden></div>
+    <div class="srch-msg" id="srch-msg" role="status" aria-live="polite" hidden></div>`;
+  document.querySelector('.top').appendChild(box);
+  const inp = $('#srch-q'); let t = 0;
+  inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => srchSuggest(inp.value), 90); });
+  inp.addEventListener('focus', () => { if (inp.value.trim()) srchSuggest(inp.value); });
+  inp.addEventListener('blur', () => setTimeout(() => { $('#srch-list').hidden = true; }, 120));
+  inp.addEventListener('keydown', e => {
+    const list = $('#srch-list');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!srchItems.length) return;
+      e.preventDefault(); srchSel = (srchSel + (e.key === 'ArrowDown' ? 1 : -1) + srchItems.length) % srchItems.length;
+      list.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-selected', String(+b.dataset.k === srchSel)));
+      list.querySelector(`[data-k="${srchSel}"]`)?.scrollIntoView({block: 'nearest'});
+    } else if (e.key === 'Enter') {
+      e.preventDefault(); clearTimeout(t);
+      const v = inp.value.trim(); if (srchFor !== v) srchSuggest(v);          // typed faster than the suggestions caught up
+      if (!list.hidden && srchSel >= 0) srchChoose(srchItems[srchSel]); else if (v) srchAct([v], false);
+    } else if (e.key === 'Escape') { list.hidden = true; e.stopPropagation(); }
+  });
+  $('#srch-mic').onclick = voiceStart;
+  $('#srch-lang').onclick = e => {
+    srchLang = srchLang === 'zh-CN' ? 'en-US' : 'zh-CN'; e.currentTarget.textContent = srchLang === 'en-US' ? 'EN' : '中';
+    try { localStorage.setItem('skyline-voice-lang', srchLang); } catch (err) {}
+    dictNoLang = false; srchSay(srchLang === 'en-US' ? '语音改为英文识别：适合直接说英文名' : '语音改为中文识别');
+  };
+}
+// search:end
+
+// ---------- boot ----------
+const LITE = innerWidth < 760 || (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4;      // phones: same island, coarser hills and fewer trees
+const loadBar = k => { const b = $('#load-bar'); if (b) b.style.width = Math.round(k * 100) + '%'; };
+const getJSON = f => fetch(f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); });
+loadBar(0.06);
+Promise.all([getJSON('city.json'), getJSON('city3d.json')]).then(async ([data, E]) => {
+  loadBar(0.35);
+  D = data;
+
+  D.places.forEach(p => { if (p.bi >= 0 && !['area', 'beach'].includes(PLACES[p.key].type)) poiByB.set(p.bi, p); });
+  await initScene(E);
+  buildFilters();
+  applyLook();
+  buildPins();
+  initSearch();
+  new ResizeObserver(() => layout()).observe(wrap);
+  layout();
+  $('#loading').hidden = true;
+  requestAnimationFrame(loop);
+  setTimeout(popPins, 150);
+}).catch(err => {
+  $('#loading').innerHTML = `<div><b>城市数据没有载入</b>刷新页面再试一次（${esc(err.message)}）</div>`;
+});
+})();
+</script>
+
+</body></html>
