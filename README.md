@@ -26,4 +26,6 @@
 
 普吉岛沙盘自带全部资源，放在 `phuket/`（地形高程来自 AWS Terrain Tiles，地图数据 © OpenStreetMap 贡献者，图片署名见各地标卡片）；2026-11-07 经用户确认公开含 P 级、房价和利润的版本，口径与曼谷利润版相同。
 
+2026-12-27：两个沙盘换成用 Blender 重建的真实颜色版（`assets/city3d.js` 是绘制程序，`city3d.json` 是楼、路、树的数据）。地面、海水和屋顶颜色取自 Copernicus Sentinel-2 卫星影像（经处理）；楼的轮廓和道路 © OpenStreetMap 贡献者；没有登记的楼高、多数外墙颜色和窗户是按类型估计的。
+
 原曼谷沙盘资源与图片署名保留在 `skyline.html`、`assets/`、`img/`、`photos/`。原页面位于同级路径，避免相对资源地址变化。
