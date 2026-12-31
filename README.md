@@ -10,12 +10,12 @@
 - [同一视频的 MP4 直链](https://garylxasln1106-sudo.github.io/bangkok-skyline/media/thailand-bd-two-hotels-one-month.mp4)
 - [曼谷天际线沙盘 · 利润版](https://garylxasln1106-sudo.github.io/bangkok-skyline/skyline.html)
 - [普吉岛天际线沙盘 · 利润版](https://garylxasln1106-sudo.github.io/bangkok-skyline/phuket/)
-- [新加坡天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/singapore/)（[效果图](singapore/stills/)）
-- [巴厘岛天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/bali/)（[效果图](bali/stills/)）
-- [胡志明市天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/hochiminh/)（[效果图](hochiminh/stills/)）
-- [河内天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/hanoi/)（[效果图](hanoi/stills/)）
-- [芽庄天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/nhatrang/)（[效果图](nhatrang/stills/)）
-- [富国岛天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/phuquoc/)（[效果图](phuquoc/stills/)）
+- [新加坡天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/singapore/)（[效果图](singapore/stills/) · [酒店底表](https://garylxasln1106-sudo.github.io/bangkok-skyline/singapore/singapore-hotels.xlsx)）
+- [巴厘岛天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/bali/)（[效果图](bali/stills/) · [酒店底表](https://garylxasln1106-sudo.github.io/bangkok-skyline/bali/bali-hotels.xlsx)）
+- [胡志明市天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/hochiminh/)（[效果图](hochiminh/stills/) · [酒店底表](https://garylxasln1106-sudo.github.io/bangkok-skyline/hochiminh/hochiminh-hotels.xlsx)）
+- [河内天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/hanoi/)（[效果图](hanoi/stills/) · [酒店底表](https://garylxasln1106-sudo.github.io/bangkok-skyline/hanoi/hanoi-hotels.xlsx)）
+- [芽庄天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/nhatrang/)（[效果图](nhatrang/stills/) · [酒店底表](https://garylxasln1106-sudo.github.io/bangkok-skyline/nhatrang/nhatrang-hotels.xlsx)）
+- [富国岛天际线沙盘](https://garylxasln1106-sudo.github.io/bangkok-skyline/phuquoc/)（[效果图](phuquoc/stills/) · [酒店底表](https://garylxasln1106-sudo.github.io/bangkok-skyline/phuquoc/phuquoc-hotels.xlsx)）
 
 视频：英文配音，中英字幕，1920 × 1080，30 fps，162.5 秒。
 
@@ -40,5 +40,11 @@
 - 地面、海水和屋顶颜色：Copernicus Sentinel-2 卫星影像（经处理）。
 - 地标照片来自 Wikimedia Commons，作者和许可写在每张卡片里。
 - 没有登记的楼高、多数外墙颜色、窗户、树、车和船是估计或示意的；胡志明市堤岸、新平一带缺房屋数据，看起来比实际空。
+
+2026-12-31：六个城市各加一份酒店底表（`<城市>/<城市>-hotels.xlsx`），经用户要求公开。P 级和负责 BD 两列是空的，没有价格，也没有收电话、邮箱和联系人。
+
+- 新加坡：酒店执照局登记名单（data.gov.sg「Hotels」，Open Data Licence），地址、官网和星级来自 OpenStreetMap。
+- 巴厘岛和越南四地：全部来自 OpenStreetMap，不是官方名单；房间数和星级大多没有填，也可能有已经停业的。
+- 来自 OpenStreetMap 的部分 © OpenStreetMap 贡献者，按 ODbL 许可提供。
 
 原曼谷沙盘资源与图片署名保留在 `skyline.html`、`assets/`、`img/`、`photos/`。原页面位于同级路径，避免相对资源地址变化。
