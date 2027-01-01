@@ -254,6 +254,40 @@ body.photo .rail{display:none}
 .wrap.night{background:linear-gradient(#070b1c,#3a2f4e 52%,#2b2a44 58%,#2b2a44)}
 .load{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:12px;overflow:hidden}
 .load u{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+/* orbit:start */
+/* looking around: toolbar, pivot mark, card button */
+#gl{cursor:grab}
+.pin{touch-action:none}
+#gl:active{cursor:grabbing}
+.turning #gl{cursor:all-scroll}
+.look{position:absolute;left:calc(50% - 69px);bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;user-select:none;-webkit-user-select:none}
+.look button{border:0;background:transparent;border-radius:999px;height:36px;min-width:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none}
+.look button:hover{background:var(--panel-2)}
+.look svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.lk-mode{display:flex;background:var(--panel-2);border:1px solid var(--line);border-radius:999px}
+.look .lk-mode button{padding:0 14px;height:34px}
+.look .lk-mode button[aria-pressed="true"],.look #lk-auto[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.look #lk-auto{padding:0 14px 0 11px;border:1px solid var(--line);background:var(--panel-2);height:36px}
+.look #lk-n svg{width:28px;height:28px;stroke:none}
+.lk-sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+.lk-pv{position:absolute;left:-13px;top:-13px;width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:2px solid var(--accent);box-shadow:0 0 0 1.5px rgba(10,20,30,.55),inset 0 0 0 1.5px rgba(10,20,30,.4);pointer-events:none;opacity:0;transition:opacity .18s}
+.lk-pv::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:var(--accent)}
+.lk-pv.on{opacity:1}
+.orb{display:inline-flex;align-items:center;gap:7px;margin:10px 0 2px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:600;padding:8px 15px 8px 12px;cursor:pointer}
+.orb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lk-s{display:none}
+@media (min-width:761px) and (max-width:1040px){.look .lk-t{display:none}.look #lk-auto{padding:0;min-width:38px}}
+@media (max-width:760px){
+  .look{left:auto;bottom:auto;transform:none;right:max(8px,env(safe-area-inset-right,0px));top:8px;flex-direction:column;border-radius:16px;gap:4px;padding:4px}
+  .look button[data-turn],.lk-sep{display:none}
+  .lk-mode{flex-direction:column;border-radius:13px}
+  .look .lk-mode button,.look #lk-auto{padding:0;width:50px;height:40px;border-radius:12px;font-size:12.5px}
+  .look #lk-auto svg,.look .lk-t{display:none}
+  .look .lk-s{display:inline}
+  .look #lk-n{height:40px;width:50px}
+  .orb{padding:10px 17px 10px 14px}
+}
+/* orbit:end */
 </style>
 
 <div class="app">
@@ -302,10 +336,23 @@ body.photo .rail{display:none}
         <button class="btn" id="b-night" aria-pressed="false">夜景</button>
         <button class="btn" id="b-sound" aria-pressed="true">叮声 开</button>
       </div></div>
-      <p class="hint">像地图一样操作：拖动平移，滚轮或双指捏合缩放（以鼠标/手指位置为中心），右键拖动或双指旋转改变角度。点标签看卡片，点任意一栋楼看它的名字和高度。酒店还没放上来，以后再加。</p>
+      <p class="hint">像地图一样操作：拖动平移，滚轮或双指捏合缩放（以鼠标/手指位置为中心），想换角度看，点地图下方的「旋转」再拖动，左右能转 360°，上下能从俯视转到平视；按住右键拖、手机两根手指转或推也行。点一栋楼，卡片里有「360° 环绕看」，会绕着它慢慢转。点标签看卡片，点任意一栋楼看它的名字和高度。酒店还没放上来，以后再加。</p>
       <p class="hint">地形来自 AWS Terrain Tiles；楼、路和地铁来自 © OpenStreetMap，缺的房子用 Overture Maps（Google Open Buildings、Microsoft ML Buildings）的卫星识别轮廓补上；地面、河水和屋顶颜色取自 Copernicus Sentinel-2 卫星影像（2026，经处理）。市中心的房子逐栋都在，外围把连成一排的窄楼合并成段，很小的棚屋没有放。绝大多数楼的高度按类型和周边估计，外墙颜色和窗户也有估计成分；树、车和船的摆放是示意。</p>
     </aside>
 
+    <!-- orbit:start -->
+    <div class="look panel" id="look" role="toolbar" aria-label="换角度看">
+      <div class="lk-mode" role="group" aria-label="拖动地图时"><button data-m="move" aria-pressed="true" title="拖动 = 移动地图">移动</button><button data-m="turn" aria-pressed="false" title="拖动 = 左右 360° 转，上下换高低">旋转</button></div>
+      <i class="lk-sep"></i>
+      <button data-turn="-1,0" aria-label="向左转" title="向左转（按住连续转）"><svg viewBox="0 0 24 24"><path d="M4 5v5h5"/><path d="M4.6 10A8 8 0 1 1 4 14"/></svg></button>
+      <button id="lk-n" aria-label="转回正北" title="转回正北"><svg viewBox="0 0 28 28"><g id="lk-ng"><path d="M14 3.5 18 14H10z" fill="#E5484D"/><path d="M14 24.5 10 14h8z" fill="#98A4B3"/></g></svg></button>
+      <button data-turn="1,0" aria-label="向右转" title="向右转（按住连续转）"><svg viewBox="0 0 24 24"><path d="M20 5v5h-5"/><path d="M19.4 10A8 8 0 1 0 20 14"/></svg></button>
+      <button data-turn="0,-1" aria-label="看高一点，往下俯视" title="抬高，往下俯视"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+      <button data-turn="0,1" aria-label="看低一点，接近平视" title="压低，接近平视"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <i class="lk-sep"></i>
+      <button id="lk-auto" aria-pressed="false" aria-label="自动环绕" title="绕着选中的楼（或画面中心）慢慢转一圈"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="9" ry="4.2"/><path d="M12 13V5"/><path d="m16 19.5 2.6-2.3-3.2-1.2"/></svg><span class="lk-t">自动环绕</span><span class="lk-s">环绕</span></button>
+    </div>
+<!-- orbit:end -->
     <section class="card panel" id="card" hidden></section>
 
     <div class="lightbox" id="lb" hidden><figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure></div>
@@ -639,9 +686,9 @@ function recolor() {
   if (!city) return;
   city.clear();
   if (S.use) for (let i = 0; i < city.count; i++) { const c = USE_TINT[city.cat(i)]; if (c) { tintC.set(c); city.tint(i, tintC.r, tintC.g, tintC.b, 0.62); } }
-  if (S.poi.mall) for (const bi of PLACE_MALL_BI) paint(bi, PAL['--mall'], 0.42);
+  if (S.poi.mall) for (const bi of PLACE_MALL_BI) if (!O.plain || S.sel?.bi !== bi) paint(bi, PAL['--mall'], 0.42);
 
-  if (S.sel && S.sel.bi >= 0) paint(S.sel.bi, PAL['--accent'], 0.78);
+  if (S.sel && S.sel.bi >= 0 && !O.plain) paint(S.sel.bi, PAL['--accent'], 0.78);
   city.flush();
   dirty = true;
 }
@@ -700,6 +747,7 @@ async function initScene(E) {
   controls.target.set(ax, 0, -ay);
   camera.position.copy(controls.target).add(new THREE.Vector3(...AREAS.all.from).normalize().multiplyScalar(AREAS.all.d * (innerWidth < 760 ? 2.0 : 1)));
   controls.addEventListener('change', () => { dirty = true; });
+  initLook();
 }
 
 function layout() {
@@ -753,7 +801,7 @@ function placePins() {
   const placed = [], up = camera.position.y;
   const order = pins.slice().sort((a, b) => (b === S.selPin) - (a === S.selPin) || b.prio - a.prio);
   for (const p of order) {
-    if (!pinOn(p)) { p.el.hidden = true; continue; }
+    if (!pinOn(p) || O.auto && O.plain && p !== S.selPin) { p.el.hidden = true; continue; }
     pv.copy(p.v).project(camera);
     const dist = camera.position.distanceTo(p.v);
     if (pv.z > 1 || Math.abs(pv.x) > 1.15 || Math.abs(pv.y) > 1.15 || (p !== S.selPin && !S.srch && behindHill(p))) { p.el.hidden = true; continue; }
@@ -907,6 +955,7 @@ function openCard(html, sel) {
     $('#lb-cap').innerHTML = `${esc(m.zh)} · ${esc(m.en || '')}<small>${esc(c.artist || '')} · ${esc(c.license)} · Wikimedia Commons</small>`;
     $('#lb').hidden = false;
   });
+  orbitCard(sel);
   markSel(sel);
 }
 const PHW = {"landmark81": 0, "bitexco": 0, "notredame": 0, "postoffice": 0, "palace": 0, "benthanh": 1, "cityhall": 1, "opera": 1, "nguyenhue": 1, "warmuseum": 2, "finearts": 2, "zoo": 2, "taodan": 2, "bason": 3, "bachdang": 3, "vinhnghiem": 3, "jadeemperor": 3, "tandinh": 4, "thienhau": 4, "giaclam": 4, "mariamman": 4, "dongkhoi": 5, "buivien": 5, "thaodien": 5, "thuthiem": 5, "cholon": 6, "phumyhung": 6, "vinhomes": 6, "binhtay": 6, "tandinhmarket": 7, "turtlelake": 7, "damsen": 7, "suoitien": 7, "secc": 7, "saigoncentre": 8, "unionsquare": 8, "crescentmall": 8, "aeontanphu": 8, "airport": 9, "longthanh": 9, "cuchi": 9, "cangio": 9}, PHP = {};
@@ -921,13 +970,15 @@ function markSel(sel) {
 }
 function closeCard() { card.hidden = true; tmpPin.el.hidden = true; tmpPin.kind = 'off'; markSel(null); }
 
-function flyCam(tgt, end) {
+function flyCam(tgt, end, then) {
+  if (O.auto) setAuto(false); O.py = O.pt = 0; O.moved = false; const id = O.fly = performance.now();
   const p0 = camera.position.clone(), t0v = controls.target.clone(), t0 = performance.now();
   const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
   (function step(now) {
+    if (O.fly !== id) return;
     const k = Math.min(1, (now - t0) / 1000), e = ease(k);
     camera.position.lerpVectors(p0, end, e); controls.target.lerpVectors(t0v, tgt, e); controls.update(); dirty = true;
-    if (k < 1) requestAnimationFrame(step);
+    if (k < 1) requestAnimationFrame(step); else { O.fly = 0; then?.(); }
   })(t0);
 }
 function flyTo(x, y, h, reach) {
@@ -1035,6 +1086,7 @@ stage.addEventListener('wheel', e => {
   ndc.set((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   if (!terrainHit(ray.ray, hitP) && !ray.ray.intersectPlane(groundPlane, hitP)) hitP.copy(controls.target);
+  nearer(hitP);
   const f = Math.pow(1.0018, e.deltaY * (e.deltaMode === 1 ? 33 : 1));
   const dist = camera.position.distanceTo(controls.target);
   const k = THREE.MathUtils.clamp(dist * f, controls.minDistance, controls.maxDistance) / dist;
@@ -1079,8 +1131,200 @@ function retheme() {
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
 new MutationObserver(retheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 
+// orbit:start
+// ---------- looking around: turn 360 degrees and tilt about one building, with mouse, fingers, buttons or arrow keys ----------
+// The view turns about the picked building; without one, about whatever was grabbed; from the buttons, about the middle of the picture.
+const O = {mode: 'move', auto: false, fly: 0, pv: new THREE.Vector3(), py: 0, pt: 0, rate: 16, hold: null, keys: {}, drag: null, two: null, pts: new Map(), want: 1, t: 0, moved: false, on: 0, plain: false};      // plain: the picked building in its own colours while it is looked at from all sides
+const UP = new THREE.Vector3(0, 1, 0), oRay = new THREE.Raycaster(), oV = new THREE.Vector3(), oW = new THREE.Vector3(), clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+const lkPv = document.createElement('i'); lkPv.className = 'lk-pv'; stage.insertBefore(lkPv, pinLayer);
+const polar = () => { oV.copy(camera.position).sub(controls.target); return Math.acos(clampN(oV.y / (oV.length() || 1), -1, 1)); };
+// down to eye level near the ground, a little less from high up
+const maxTilt = () => Math.PI * (0.489 - 0.019 * clampN((camera.position.y - 900) / 2600, 0, 1));
+const rayAt = (nx, ny) => { ndc.set(nx, ny); oRay.setFromCamera(ndc, camera); return oRay.ray; };
+
+// turn the camera and the point it looks at together about P, so P stays where it is on the screen
+function turn(P, yaw, tilt) {
+  const c = camera.position, g = controls.target;
+  if (yaw) for (const v of [c, g]) v.sub(P).applyAxisAngle(UP, yaw).add(P);
+  if (tilt) {
+    const p = polar(), a = clampN(p + tilt, 0.03, maxTilt()) - p;
+    oW.copy(c).sub(g); const ax = new THREE.Vector3().crossVectors(UP, oW);
+    if (ax.lengthSq() > 1e-9 && Math.abs(a) > 1e-7) {
+      ax.normalize(); const c2 = c.clone().sub(P).applyAxisAngle(ax, a).add(P);
+      if (a < 0 || c2.y > hAt(c2.x, -c2.z) + 16) { c.copy(c2); g.sub(P).applyAxisAngle(ax, a).add(P); }
+    }
+  }
+}
+// the view stays as it is, only the point it is tied to goes back to the ground in the middle: moving and zooming then feel right again
+function reseat() {
+  const dir = oW.copy(controls.target).sub(camera.position).normalize().clone(), dp = Math.max(camera.position.distanceTo(O.pv), controls.minDistance * 1.05);
+  const d = terrainHit({origin: camera.position, direction: dir}, oV) ? clampN(camera.position.distanceTo(oV), controls.minDistance * 1.05, dp * 3) : dp;
+  controls.target.copy(camera.position).addScaledVector(dir, Math.min(d, controls.maxDistance * 0.99));
+}
+
+// size and middle of what a card is about
+function focusOf(sel) {
+  const pl = sel?.pin?.d, m = pl && PLACES[pl.key], wide = m && (m.type === 'area' || m.type === 'beach');
+  if (sel && sel.bi >= 0 && !wide) {
+    const o = city.centre(sel.bi), ps = city.group(sel.bi).filter(i => Math.hypot(city.centre(i).x - o.x, city.centre(i).y - o.y) < 220);
+    const mid = k => { const v = ps.map(i => city.centre(i)[k]); return (Math.min(...v) + Math.max(...v)) / 2; }, x = ps.length ? mid('x') : o.x, y = ps.length ? mid('y') : o.y;
+    const own = new Set(ps.length ? ps : [sel.bi]), base = city.z(sel.bi), top = Math.max(...[...own].map(i => city.z(i) + city.h(i))); let r = 8;
+    for (let a = 0; a < 24; a++) for (let q = 240; q > r; q -= 12) {      // how far it reaches: look straight down on a few points around it
+      oV.set(x + q * Math.cos(a * Math.PI / 12), top + 4, -y + q * Math.sin(a * Math.PI / 12));
+      if (own.has(city.pick({origin: oV, direction: {x: 1e-3, y: -1, z: 1e-3}}, null))) { r = q; break; }
+    }
+    return {x, y, base, h: Math.max(4, top - base), r, own};
+  }
+  if (!sel?.pin) return null;
+  const x = pl?.x ?? sel.pin.x, y = pl?.y ?? sel.pin.y, base = hAt(x, y), h = clampN((pl?.bh || 0) - base, 0, 500);
+  return {x, y, base, h, r: 0, reach: REACH[pl?.key] || (wide ? 900 : Math.max(320, h * 3.2))};
+}
+const pivotOf = f => new THREE.Vector3(f.x, f.base + f.h * 0.45, -f.y);
+function inView(v, lim) { oV.copy(v).project(camera); return oV.z < 1 && Math.abs(oV.x) < 1.02 && Math.abs(oV.y) < 1.02 && camera.position.distanceTo(v) < lim; }
+function pivotFor(nx, ny) {
+  const mid = terrainHit(rayAt(0, 0), oW) ? oW.clone() : null, dm = mid ? camera.position.distanceTo(mid) : camera.position.distanceTo(controls.target);
+  const f = S.sel && focusOf(S.sel);
+  if (f) { const c = pivotOf(f); if (inView(c, Math.max(2500, dm * 2))) return c; }
+  const r = rayAt(nx, ny), bi = city.pick(r, null);
+  if (bi >= 0) { const c = city.centre(bi), v = new THREE.Vector3(c.x, city.z(bi) + city.h(bi) * 0.45, -c.y); if (camera.position.distanceTo(v) < Math.max(1500, dm * 3)) return v; }
+  if (terrainHit(r, oW) && camera.position.distanceTo(oW) < Math.max(800, dm * 3)) return oW.clone();
+  return mid || controls.target.clone();
+}
+const pivotHere = (nx = 0, ny = 0) => { O.pv.copy(pivotFor(nx, ny)); };
+
+function setMode(m) {
+  O.mode = m; stage.classList.toggle('turning', m === 'turn');
+  document.querySelectorAll('#look [data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+  controls.mouseButtons.LEFT = m === 'turn' ? -1 : THREE.MOUSE.PAN; controls.touches.ONE = m === 'turn' ? -1 : THREE.TOUCH.PAN;
+}
+const ORB = '<svg viewBox="0 0 24 24"><path d="M20 5v5h-5"/><path d="M19.4 10A8 8 0 1 0 20 14"/></svg>';
+function setAuto(on) {
+  O.auto = on; if (on) { O.py = O.pt = 0; O.want = polar(); }
+  $('#lk-auto').setAttribute('aria-pressed', String(on));
+  const b = card.querySelector('.orb'); if (b) b.innerHTML = ORB + (on ? '停下来' : '360° 环绕看');
+  dirty = true;
+}
+function stopLook() { if (O.auto) setAuto(false); O.fly = 0; O.py = O.pt = 0; O.hold = null; }
+
+// fly to it and go round it: as low as possible while the buildings next door stay out of the way
+function orbitAt(sel) {
+  const f = focusOf(sel); if (!f) return;
+  const P = pivotOf(f), low = innerWidth < 760, asp = Math.min(1, camera.aspect), half = Math.tan(camera.fov * Math.PI / 360);
+  const d = Math.max(controls.minDistance * 1.3, f.reach ? f.reach : Math.max(f.h / (2 * half * 0.5), (f.r * 2 + f.h * 0.3) / (2 * half * 0.62 * asp)));
+  const from = camera.position.clone().sub(P), a0 = Math.atan2(from.x, from.z), at = (a, e) => new THREE.Vector3(P.x + Math.sin(a) * Math.cos(e) * d, P.y + Math.sin(e) * d, P.z + Math.cos(a) * Math.cos(e) * d);
+  let best = [-1, 0.6];
+  for (const deg of f.own ? [18, 24, 30, 37, 45, 54] : [30, 38, 46, 56]) {
+    const e = deg * Math.PI / 180; let ok = 0;
+    for (let k = 0; k < 16; k++) {
+      const c = at(a0 + k * Math.PI / 8, e); if (c.y < hAt(c.x, -c.z) + 30) continue;
+      if (!f.own) { ok++; continue; }
+      oW.set(P.x, f.base + f.h * 0.7, P.z).sub(c).normalize(); const hit = city.pick({origin: c, direction: oW}, null); if (hit < 0 || f.own.has(hit) || Math.hypot(city.centre(hit).x - f.x, city.centre(hit).y - f.y) < f.r + 15) ok++;
+    }
+    if (ok > best[0]) best = [ok, e];
+    if (ok >= 13) break;
+  }
+  const end = at(a0, best[1]), tgt = P.clone();
+  if (low) card.hidden = true;      // phones: the card would cover the building; a tap on its label brings it back
+  setMode('turn'); O.plain = true; recolor(); flyCam(tgt, end, () => { O.pv.copy(P); setAuto(true); });
+}
+function orbitCard(sel) {
+  if (O.auto) setAuto(false); if (O.plain) { O.plain = false; if (S.sel?.bi >= 0 && S.sel.bi === sel?.bi) recolor(); }
+  if (!sel || !focusOf(sel)) return;
+  const b = document.createElement('button'); b.className = 'orb'; b.innerHTML = ORB + '360° 环绕看';
+  b.onclick = () => O.auto ? setAuto(false) : orbitAt(sel);
+  const a = card.querySelector('.en') || card.querySelector('h2'); if (a) a.after(b); else card.appendChild(b);
+}
+
+// one frame: what is left of a drag, a button held down, the slow round trip
+function lookTick() {
+  const now = performance.now(), dt = Math.min(0.1, (now - O.t) / 1000); O.t = now;
+  let y = 0, t = 0; const k = 1 - Math.exp(-dt * O.rate), h = O.hold || (O.keys.x || O.keys.y ? [O.keys.x || 0, O.keys.y || 0] : null);
+  if (h) { y += h[0] * 0.95 * dt; t += h[1] * 0.55 * dt; }
+  y += O.py * k; t += O.pt * k; O.py *= 1 - k; O.pt *= 1 - k; if (Math.abs(O.py) < 2e-4) O.py = 0; if (Math.abs(O.pt) < 2e-4) O.pt = 0;
+  controls.maxPolarAngle = maxTilt();
+  if (O.auto) { if (t) O.want = clampN(polar() + t, 0.03, maxTilt()); else t = clampN(O.want - polar(), -0.3 * dt, 0.3 * dt); y += 0.2 * dt; }      // about 30 seconds a round; over a hill it rises, then comes down again
+  if (y || Math.abs(t) > 1e-6) { turn(O.pv, y, t); O.moved = true; dirty = true; }
+  else if (O.moved && !O.drag && !O.two) { O.moved = false; reseat(); }
+  const show = !!(O.moved && (O.drag || O.two || h || O.py || O.pt) && !O.auto); if (show) O.on = now; lkPv.classList.toggle('on', now - O.on < 260);
+}
+function lookDraw() {
+  oV.copy(controls.target).sub(camera.position); const a = Math.atan2(oV.x, -oV.z);
+  $('#lk-ng').setAttribute('transform', `rotate(${(-a * 180 / Math.PI).toFixed(1)} 14 14)`);
+  if (lkPv.classList.contains('on')) { oV.copy(O.pv).project(camera); lkPv.style.transform = `translate(${((oV.x + 1) / 2 * sw).toFixed(1)}px,${((1 - oV.y) / 2 * sh).toFixed(1)}px)`; }
+}
+// looking along the ground the pointer is over something many kilometres off: zoom towards a nearer point on the same line, not all the way there
+function nearer(v) { const l = camera.position.distanceTo(v), d = camera.position.distanceTo(controls.target) * 1.6; if (l > d) v.sub(camera.position).multiplyScalar(d / l).add(camera.position); return v; }
+function zoomAt(x, y, f) {
+  if (!terrainHit(rayAt(x, y), oW)) oW.copy(controls.target);
+  nearer(oW); const d = camera.position.distanceTo(controls.target), k = clampN(d * f, controls.minDistance, controls.maxDistance) / d;
+  camera.position.sub(oW).multiplyScalar(k).add(oW); controls.target.sub(oW).multiplyScalar(k).add(oW); dirty = true;
+}
+
+function initLook() {
+  controls.enableRotate = false; controls.mouseButtons.RIGHT = -1; controls.touches.TWO = -1; controls.minDistance = 80; O.t = performance.now();
+  const nd = (x, y) => { const r = canvas.getBoundingClientRect(); return [(x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2]; }, kx = () => innerWidth < 760 ? 0.0098 : 0.0062, ky = () => innerWidth < 760 ? 0.0062 : 0.0044;
+  const pair = () => { const [a, b] = [...O.pts.values()]; return {x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, a: Math.atan2(b[1] - a[1], b[0] - a[0])}; };
+  canvas.addEventListener('pointerdown', e => {
+    stopLook();
+    if (e.pointerType === 'touch') {
+      O.pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (O.pts.size === 2) { down = null; O.drag = null; O.two = {s: pair(), l: pair(), k: '', tw: 0}; return; }
+      if (O.pts.size > 2) { O.two = null; return; }
+    }
+    if (O.mode === 'turn' && e.button === 0 || e.button === 2 || e.button === 0 && (e.ctrlKey || e.metaKey || e.shiftKey)) O.drag = {id: e.pointerId, x: e.clientX, y: e.clientY, go: false};
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (O.pts.has(e.pointerId)) O.pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (O.two && O.pts.size === 2) {
+      const p = pair(), s = O.two.s; let da = p.a - O.two.l.a; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
+      if (!O.two.k) {                        // what are the two fingers doing: moving side by side (turn and tilt), or pinching and twisting
+        let ta = p.a - s.a; if (ta > Math.PI) ta -= 2 * Math.PI; if (ta < -Math.PI) ta += 2 * Math.PI;
+        const mv = Math.hypot(p.x - s.x, p.y - s.y), pc = Math.max(Math.abs(p.d - s.d), Math.abs(ta) * p.d / 2);
+        if (Math.max(mv, pc) < 9) return;
+        O.two.k = mv > pc ? 'tilt' : 'pinch'; pivotHere(...nd(p.x, p.y)); O.rate = 22; O.two.l = p; return;
+      }
+      if (O.two.k === 'tilt') { O.py -= (p.x - O.two.l.x) * kx(); O.pt -= (p.y - O.two.l.y) * ky(); }
+      else { zoomAt(...nd(p.x, p.y), O.two.l.d / p.d); O.two.tw += da; if (O.two.on) O.py += da; else if (Math.abs(O.two.tw) > 0.1) O.two.on = true; }
+      O.two.l = p; return;
+    }
+    const g = O.drag; if (!g || g.id !== e.pointerId) return;
+    if (!g.go) { if (Math.hypot(e.clientX - g.x, e.clientY - g.y) < 4) return; g.go = true; pivotHere(...nd(g.x, g.y)); O.rate = 16; }
+    O.py -= (e.clientX - g.x) * kx(); O.pt -= (e.clientY - g.y) * ky(); g.x = e.clientX; g.y = e.clientY;
+  });
+  // a drag that starts on a label belongs to the map underneath; a tap still opens the card
+  let lab = null;
+  pinLayer.addEventListener('pointerdown', e => { lab = {id: e.pointerId, x: e.clientX, y: e.clientY, button: e.button}; });
+  addEventListener('pointermove', e => {
+    if (!lab || lab.id !== e.pointerId) return; if (!e.buttons) { lab = null; return; } if (Math.hypot(e.clientX - lab.x, e.clientY - lab.y) < 7) return;
+    const l = lab; lab = null; canvas.dispatchEvent(new PointerEvent('pointerdown', {pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, clientX: l.x, clientY: l.y, button: l.button, buttons: e.buttons, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey}));
+  });
+  for (const k of ['pointerup', 'pointercancel']) addEventListener(k, e => { if (lab?.id === e.pointerId) lab = null; });
+  const up = e => { O.pts.delete(e.pointerId); if (O.pts.size < 2) O.two = null; if (O.drag?.id === e.pointerId) O.drag = null; };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('lostpointercapture', up);
+  document.querySelectorAll('#look [data-m]').forEach(b => b.onclick = () => setMode(b.dataset.m));
+  document.querySelectorAll('#look [data-turn]').forEach(b => {
+    const v = b.dataset.turn.split(',').map(Number); let t0 = 0, step = false;
+    const start = () => { if (!O.auto) { O.fly = 0; pivotHere(); } };
+    b.addEventListener('pointerdown', e => { if (e.button) return; try { b.setPointerCapture(e.pointerId); } catch (x) {} start(); O.hold = v; t0 = performance.now(); });
+    const end = () => { if (O.hold !== v) return; O.hold = null; const s = (performance.now() - t0) / 1000; if (s < 0.3) { O.rate = 7; O.py += v[0] * Math.max(0, Math.PI / 6 - s * 0.95); O.pt += v[1] * Math.max(0, 0.16 - s * 0.55); } step = true; setTimeout(() => step = false, 50); };
+    b.addEventListener('pointerup', end); b.addEventListener('pointercancel', () => { if (O.hold === v) O.hold = null; });
+    b.addEventListener('click', () => { if (step) return; start(); O.rate = 7; O.py += v[0] * Math.PI / 6; O.pt += v[1] * 0.16; });      // from the keyboard
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  });
+  $('#lk-n').onclick = () => { if (O.auto) setAuto(false); O.fly = 0; pivotHere(); oV.copy(controls.target).sub(camera.position); O.rate = 7; O.py = Math.atan2(oV.x, -oV.z); O.pt = 0; };
+  $('#lk-auto').onclick = () => { if (O.auto) return setAuto(false); O.fly = 0; pivotHere(); setAuto(true); };
+  const K = {ArrowLeft: ['x', -1], ArrowRight: ['x', 1], ArrowUp: ['y', -1], ArrowDown: ['y', 1]};
+  addEventListener('keydown', e => {
+    const k = K[e.key]; if (!k || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.closest?.('.card,.rail,.srch') || !$('#lb').hidden) return;
+    e.preventDefault(); if (!O.keys.x && !O.keys.y && !O.auto) { O.fly = 0; pivotHere(); } O.keys[k[0]] = k[1];
+  });
+  addEventListener('keyup', e => { const k = K[e.key]; if (k && O.keys[k[0]] === k[1]) O.keys[k[0]] = 0; });
+  addEventListener('blur', () => { O.keys = {}; O.hold = null; });
+}
+// orbit:end
 // ---------- loop ----------
 function loop() {
+  lookTick();
   if (mode === 'sky' && controls.enabled && controls.update()) dirty = true;
   if (dirty) {
     const low = hAt(camera.position.x, -camera.position.z) + 14; if (camera.position.y < low) camera.position.y = low;      // never fly into a hill
@@ -1088,7 +1332,7 @@ function loop() {
     if (Math.abs(camera.near - n) > n * 0.2) { camera.near = n; camera.updateProjectionMatrix(); }
     const from = Math.max(9000, d * 1.05), far = Math.max(60000, d * 2.1); scene.fog.near = from; scene.fog.far = far; city.fog(from, far);      // from high up the air must not swallow the island
     const more = city.update(camera, controls.target.x, controls.target.z);
-    renderer.render(scene, camera); placePins(); dirty = more;      // more: the woods near the camera are still growing
+    renderer.render(scene, camera); placePins(); lookDraw(); dirty = more;      // more: the woods near the camera are still growing
   }
   requestAnimationFrame(loop);
 }
